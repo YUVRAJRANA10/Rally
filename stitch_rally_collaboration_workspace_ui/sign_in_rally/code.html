@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-primary-fixed-variant":"#2f2ebe","surface-container-low":"#181c22","on-error":"#690005","secondary-fixed":"#6ffbbe","on-surface-variant":"#c7c4d7","on-error-container":"#ffdad6","inverse-on-surface":"#2d3137","secondary":"#4edea3","on-background":"#dfe2eb","surface":"#10141a","on-secondary-fixed-variant":"#005236","outline-variant":"#464554","surface-dim":"#10141a","on-primary-fixed":"#07006c","on-primary":"#1000a9","tertiary-fixed-dim":"#ffb95f","tertiary-fixed":"#ffddb8","secondary-container":"#00a572","error-container":"#93000a","primary-fixed-dim":"#c0c1ff","primary-fixed":"#e1e0ff","surface-tint":"#c0c1ff","surface-variant":"#31353c","on-tertiary-fixed":"#2a1700","surface-container":"#1c2026","secondary-fixed-dim":"#4edea3","on-tertiary-fixed-variant":"#653e00","inverse-primary":"#494bd6","on-secondary-container":"#00311f","on-tertiary-container":"#3e2400","on-primary-container":"#0d0096","surface-container-highest":"#31353c","surface-bright":"#353940","surface-container-lowest":"#0a0e14","on-secondary":"#003824","tertiary":"#ffb95f","outline":"#908fa0","on-surface":"#dfe2eb","on-secondary-fixed":"#002113","primary":"#c0c1ff","primary-container":"#8083ff","error":"#ffb4ab","on-tertiary":"#472a00","surface-container-high":"#262a31","inverse-surface":"#dfe2eb","tertiary-container":"#ca8100","background":"#10141a"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-desktop":"2rem","space-md":"0.75rem","space-sm":"0.5rem",margin:"1rem","space-xl":"2rem","space-lg":"1.25rem","space-xs":"0.25rem",gutter:"1rem","gutter-desktop":"1.5rem"},fontFamily:{"headline-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"code-inline":["JetBrains Mono"],"headline-sm":["Plus Jakarta Sans"],"label-sm":["JetBrains Mono"],"body-md":["Plus Jakarta Sans"],"headline-xl":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-md":["JetBrains Mono"],"headline-lg":["Plus Jakarta Sans"]},fontSize:{"headline-md":["18px",{lineHeight:"26px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"400"}],"code-inline":["12px",{lineHeight:"16px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["15px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"500"}],"body-md":["13px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.025em",fontWeight:"700"}],"headline-xl-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.02em",fontWeight:"700"}],"body-lg":["15px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-surface-container-lowest font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between p-gutter"><header class="w-full flex items-center justify-between max-w-5xl mx-auto pt-space-md"><a class="flex items-center gap-space-sm" data-path="sign-in" href="#"><div class="w-8 h-8 rounded bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">terminal</span></div><span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Rally</span></a><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span><span>Devnet Online</span></div></header><main class="w-full flex-1 flex items-center justify-center py-space-xl"><div class="flex flex-col w-full max-w-4xl mx-auto py-space-sm px-space-md">
+<!-- Subtle decorative ambient glow behind auth card -->
+<div class="relative w-full">
+<div class="absolute -top-16 left-1/2 -translate-x-1/2 w-96 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-1/3 -right-24 w-72 h-48 bg-secondary/5 rounded-full blur-2xl pointer-events-none -z-10"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Main Authentication Card (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container rounded-xl shadow-xl p-space-lg sm:p-space-xl flex flex-col gap-space-md">
+<!-- Header & Identity Context -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Sign in to Rally</span>
+<span class="bg-primary/15 text-primary text-label-sm font-label-sm px-2 py-0.5 rounded font-mono uppercase tracking-wider">v2.4-BETA</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Assemble your dream team &amp; build the future. Low-latency squad formation.
+          </p>
+</div>
+<!-- 1-Click Fast Auth Methods -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<!-- GitHub (Primary Recommended Auth) -->
+<button class="group relative flex items-center justify-between w-full p-3 bg-surface-container-high hover:bg-surface-container-highest transition-all duration-150 rounded text-left shadow-sm" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-8 h-8 rounded bg-[#24292e] flex items-center justify-center flex-shrink-0 text-white shadow-inner">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-1.5">
+                  Continue with GitHub
+                  <span class="bg-secondary/15 text-secondary text-label-sm font-label-sm px-1.5 py-0.2 rounded font-mono">Recommended</span>
+</span>
+<span class="font-code-inline text-code-inline text-outline truncate">Fast-track commit &amp; squad repo verification</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all text-[20px]">arrow_forward</span>
+</button>
+<!-- Secondary Social Grid -->
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="flex items-center justify-center gap-2 p-2.5 bg-surface-container-high hover:bg-surface-container-highest transition-colors rounded text-on-surface font-headline-sm text-headline-sm" type="button">
+<svg class="w-4 h-4 flex-shrink-0" viewbox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+</svg>
+<span>Google</span>
+</button>
+<button class="flex items-center justify-center gap-2 p-2.5 bg-surface-container-high hover:bg-surface-container-highest transition-colors rounded text-on-surface font-headline-sm text-headline-sm" type="button">
+<svg class="w-4 h-4 fill-[#5865F2] flex-shrink-0" viewbox="0 0 24 24">
+<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+</svg>
+<span>Discord</span>
+</button>
+</div>
+</div>
+<!-- Distinct Tonal Divider -->
+<div class="relative flex items-center py-space-xs">
+<div class="flex-grow h-[1px] bg-surface-variant"></div>
+<span class="flex-shrink mx-3 text-label-sm font-label-sm text-outline uppercase tracking-wider">or handle / email</span>
+<div class="flex-grow h-[1px] bg-surface-variant"></div>
+</div>
+<!-- Standard Credentials Form -->
+<form class="flex flex-col gap-space-sm" id="auth-form" onsubmit="event.preventDefault(); handleSignIn();">
+<!-- Handle/Email Input -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface flex justify-between items-center" for="identity">
+<span>Developer Handle or Email</span>
+<span class="text-outline text-label-sm font-label-sm font-mono">e.g. @octocat or user@dev.io</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">alternate_email</span>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md pl-10 pr-3 py-2 rounded focus:outline-none focus:ring-1 focus:ring-primary placeholder-outline transition-all" id="identity" placeholder="gh_handle or verified email" required="" type="text" value="rivera.arch"/>
+</div>
+</div>
+<!-- Password Input with Show/Hide -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center">
+<label class="font-label-md text-label-md text-on-surface" for="password">Password</label>
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="#">Forgot password?</a>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">lock</span>
+<input class="w-full bg-surface-container-low text-on-surface font-code-inline text-code-inline pl-10 pr-10 py-2 rounded focus:outline-none focus:ring-1 focus:ring-primary placeholder-outline transition-all" id="password" placeholder="••••••••••••" required="" type="password" value="developer-session-token"/>
+<button aria-label="Toggle password visibility" class="absolute right-3 text-outline hover:text-on-surface transition-colors flex items-center" id="toggle-pwd-btn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[18px]" id="toggle-pwd-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Magic Link & Remember Row -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded bg-surface-container-low accent-primary cursor-pointer" type="checkbox"/>
+<span class="font-label-md text-label-md text-on-surface-variant">Remember hardware fingerprint</span>
+</label>
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary hover:underline cursor-pointer" onclick="triggerMagicLink()" type="button">
+<span class="material-symbols-outlined text-[14px]">send</span>
+<span>Magic link to terminal</span>
+</button>
+</div>
+<!-- Primary Submit CTA with keyboard enter cue -->
+<button class="group relative mt-space-xs w-full bg-primary text-on-primary hover:bg-primary-fixed-dim transition-all duration-150 py-2.5 px-4 rounded font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-primary/20" id="submit-cta" type="submit">
+<span>Sign In to Workspace</span>
+<kbd class="inline-flex items-center justify-center px-1.5 py-0.5 text-label-sm font-label-sm font-mono bg-on-primary/10 text-on-primary rounded">↵ Enter</kbd>
+</button>
+</form>
+<!-- Dynamic inline feedback console -->
+<div class="hidden p-2.5 rounded bg-surface-container-low font-code-inline text-code-inline text-secondary flex items-center gap-2" id="auth-status-console">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span id="auth-status-msg">Validating cryptographic credentials...</span>
+</div>
+</div>
+<!-- Quick Session Switcher & Workspace Teaser (5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Multi-Account Quick Switcher Card -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">cached</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Active Local Sessions</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-mono">1 Detected</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded flex items-center justify-between group hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative flex-shrink-0">
+<img class="w-9 h-9 rounded object-cover" data-alt="Close up developer portrait avatar of Alex Rivera, focused tech worker with dark studio lighting, subtle blue ambient backlight, high fidelity photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKTOm82KM-3qsBlpyy1MURpbZMdtFyjFR29A6zVbz5G0bhYGkiy0vGvexESHMUgI9NzvLZC_vQ095VLwDSlzZJJMOk6SXuLqEnb84_sFZHTe1DUD5kkhbSBD7Miu2tO_CTyc01bOTbrDXxfrGLoYSHhM4X34Fs4R-MXCP6CWejP0_1jgKYQKQWACAJrg6R9rGhet3ZOrgTQWb4o0KKtUWcHL1cz7TXBFbGiuQYsg"/>
+<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-medium truncate">@alexdev</span>
+<span class="bg-surface-variant text-on-surface-variant font-label-sm text-label-sm px-1 py-0.2 rounded font-mono">Lead</span>
+</div>
+<span class="font-code-inline text-code-inline text-outline truncate">Alex Rivera • Systems &amp; Core</span>
+</div>
+</div>
+<button class="flex-shrink-0 bg-primary/10 hover:bg-primary text-primary hover:text-on-primary font-label-md text-label-md px-2.5 py-1 rounded transition-colors" onclick="fastSwitchUser('alexdev')" type="button">
+              Resume
+            </button>
+</div>
+<div class="font-body-sm text-body-sm text-outline flex items-center gap-1.5 px-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">key</span>
+<span>SSH-agent hardware token recognized on this port.</span>
+</div>
+</div>
+<!-- Terminal Quick-Launch Banner / Telemetry snippet -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-xs font-code-inline text-code-inline">
+<div class="flex items-center justify-between text-outline text-label-sm font-label-sm">
+<span>RALLY CLI AUTH</span>
+<span class="text-secondary font-mono">READY</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded text-on-surface-variant flex items-center justify-between">
+<code>$ rally login --token</code>
+<button class="text-outline hover:text-on-surface transition-colors p-1" onclick="copyCommand(this)" title="Copy to clipboard" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+<span class="text-outline font-label-sm text-label-sm">Generate temporary ephemeral passkey straight to stdout.</span>
+</div>
+<!-- Squad Velocity Live Stats Mini-Card -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span class="uppercase tracking-wider">Devnet Squad Activity</span>
+<span class="text-secondary font-mono flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> 14.8k online
+            </span>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-1">
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">128</span>
+<span class="font-label-sm text-label-sm text-outline">Open Squads</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">3.2m</span>
+<span class="font-label-sm text-label-sm text-outline">Avg Match</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">99.9%</span>
+<span class="font-label-sm text-label-sm text-outline">CI Passing</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Page Footer & Credential Security Badge -->
+<div class="mt-space-lg pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-1 text-body-md font-body-md text-on-surface-variant">
+<span>Don't have an account?</span>
+<a class="text-primary font-semibold hover:underline flex items-center gap-0.5" href="#">
+<span>Create a Rally ID</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<div class="flex items-center gap-space-sm text-label-sm font-label-sm text-outline">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+<span>SOC2 Type II Certified</span>
+</span>
+<span>•</span>
+<span>Zero credential sharing in squads</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggle-pwd-icon');
+    if (!pwdInput || !toggleIcon) return;
+
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      toggleIcon.textContent = 'visibility_off';
+    } else {
+      pwdInput.type = 'password';
+      toggleIcon.textContent = 'visibility';
+    }
+  }
+
+  function handleSignIn() {
+    const consoleBox = document.getElementById('auth-status-console');
+    const statusMsg = document.getElementById('auth-status-msg');
+    const submitBtn = document.getElementById('submit-cta');
+
+    if (!consoleBox || !statusMsg || !submitBtn) return;
+
+    consoleBox.classList.remove('hidden');
+    submitBtn.setAttribute('disabled', 'true');
+    submitBtn.classList.add('opacity-70');
+    statusMsg.textContent = 'Authenticating with hardware key & verifying repos...';
+
+    setTimeout(() => {
+      statusMsg.textContent = 'Session handshake complete. Redirecting to squads...';
+      statusMsg.classList.remove('text-secondary');
+      statusMsg.classList.add('text-primary');
+    }, 1100);
+  }
+
+  function fastSwitchUser(handle) {
+    const idInput = document.getElementById('identity');
+    const consoleBox = document.getElementById('auth-status-console');
+    const statusMsg = document.getElementById('auth-status-msg');
+
+    if (idInput) idInput.value = handle;
+    if (consoleBox && statusMsg) {
+      consoleBox.classList.remove('hidden');
+      statusMsg.textContent = 'Switching profile to @' + handle + '...';
+      setTimeout(() => {
+        statusMsg.textContent = 'Active profile restored: @' + handle;
+      }, 600);
+    }
+  }
+
+  function triggerMagicLink() {
+    const consoleBox = document.getElementById('auth-status-console');
+    const statusMsg = document.getElementById('auth-status-msg');
+    if (consoleBox && statusMsg) {
+      consoleBox.classList.remove('hidden');
+      statusMsg.textContent = 'Magic login challenge broadcasted to local CLI & email.';
+    }
+  }
+
+  function copyCommand(btn) {
+    const text = 'rally login --token';
+    navigator.clipboard?.writeText(text);
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (icon) {
+      const prev = icon.textContent;
+      icon.textContent = 'done';
+      setTimeout(() => { icon.textContent = prev; }, 1400);
+    }
+  }
+</script></main><footer class="w-full max-w-5xl mx-auto pb-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-outline"><div class="flex items-center gap-space-md"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>All Systems Operational</span><span class="text-surface-variant">•</span><span>Latency: 24ms</span></div><div class="flex items-center gap-space-lg"><a class="hover:text-on-surface transition-colors" data-path="terms-of-service" href="#">Terms of Service</a><a class="hover:text-on-surface transition-colors" data-path="privacy-policy" href="#">Privacy Policy</a><a class="hover:text-on-surface transition-colors" data-path="system-status" href="#">System Status</a></div></footer></body></html>

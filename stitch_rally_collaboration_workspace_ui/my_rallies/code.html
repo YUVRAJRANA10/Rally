@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error":"#ffb4ab","on-tertiary-fixed-variant":"#653e00","on-secondary-fixed":"#002113","tertiary-fixed-dim":"#ffb95f","secondary-fixed-dim":"#4edea3","outline":"#908fa0","surface-container-highest":"#31353c","surface-container-high":"#262a31","surface-container":"#1c2026","primary-fixed-dim":"#c0c1ff","inverse-on-surface":"#2d3137","tertiary":"#ffb95f","on-tertiary-fixed":"#2a1700","background":"#10141a","inverse-primary":"#494bd6","secondary-container":"#00a572","secondary-fixed":"#6ffbbe","surface-dim":"#10141a","primary":"#c0c1ff","on-primary-container":"#0d0096","on-error-container":"#ffdad6","surface-container-low":"#181c22","on-surface":"#dfe2eb","primary-container":"#8083ff","on-surface-variant":"#c7c4d7","error-container":"#93000a","on-primary-fixed-variant":"#2f2ebe","on-secondary":"#003824","secondary":"#4edea3","tertiary-fixed":"#ffddb8","inverse-surface":"#dfe2eb","on-primary":"#1000a9","on-tertiary-container":"#3e2400","surface-variant":"#31353c","primary-fixed":"#e1e0ff","on-secondary-fixed-variant":"#005236","on-primary-fixed":"#07006c","on-secondary-container":"#00311f","on-background":"#dfe2eb","surface-container-lowest":"#0a0e14","on-tertiary":"#472a00","on-error":"#690005","tertiary-container":"#ca8100","outline-variant":"#464554","surface-tint":"#c0c1ff","surface-bright":"#353940","surface":"#10141a"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter-desktop":"1.5rem","space-xl":"2rem","margin-desktop":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.25rem","gutter":"1rem","space-md":"0.75rem"},fontFamily:{"headline-xl":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"label-sm":["JetBrains Mono"],"label-md":["JetBrains Mono"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"code-inline":["JetBrains Mono"]},fontSize:{"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.025em","fontWeight":"700"}],"body-md":["13px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-inline":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest z-50 flex flex-col justify-between select-none"><div class="flex flex-col w-full"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Rally Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAI_jPKciB1jKa-fVKdHrJSppTqEI8pXNMkoXiR7RvqN-2yhXeLamGtALzOJegHqGe4fFFq1oE1GaYSXYOdTFFSiroROxKuCBqaD2_0bcu6R2sJvKbV6rFRWvzxVt9szyunJ3PjM6a-CTkiZqfutXgeCBYGkw7vat1zpMn7CgmVLQfyb7ixBM0_k1qp-82Lc667b0hgpYKth9IybVdwzxPEO4ynQl0xawRMcyZx0Q"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Rally</span><span class="px-space-xs py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-primary tracking-wide">BETA</span></div></div><div class="px-space-md py-space-xs"><button class="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 transition-opacity" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Rally</span></button></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Workspace</span></div><nav class="flex flex-col gap-0.5 px-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-medium"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="discover" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">explore</span><span class="font-body-md text-body-md">Discover</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-secondary">42</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-surface-container-high text-on-surface font-medium" data-path="my-rallies" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-body-md text-body-md">My Rallies</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant">3</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="invitations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group_add</span><span class="font-body-md text-body-md">Invitations</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-medium">2</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="font-body-md text-body-md">Notifications</span></div><span class="w-2 h-2 rounded-full bg-primary"></span></a></nav><div class="px-space-md pt-space-lg pb-space-xs flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Pinned Rallies</span><span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">add</span></div><div class="flex flex-col gap-0.5 px-space-xs"><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ai-campus-navigator" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">AI Campus Navigator</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-tertiary">Hackathon · 3d left</span></div></a><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="open-source-tracker" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">Open Source Tracker</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-outline">Active Team</span></div></a></div></div><div class="p-space-xs mb-space-xs"><div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-low"></span></div><div class="min-w-0 flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight">Alex Rivera</span><span class="font-label-sm text-label-sm text-outline truncate">@alexdev · Founder</span></div></div><a class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span></a></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 px-space-xl flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm font-label-md text-label-md text-outline"><span class="hover:text-on-surface transition-colors cursor-pointer">Workspace</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-on-surface font-body-md text-body-md">Sprint Cockpit</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg bg-surface-container text-outline hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm pr-space-md">Search rallies, tags, creators...</span><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">⌘K</kbd></div><div class="flex items-center gap-space-xs"><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">tune</span></button><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><div class="h-4 w-px bg-surface-container-high mx-space-xs"></div><div class="flex items-center gap-space-xs p-1 rounded-lg hover:bg-surface-container cursor-pointer transition-colors"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="material-symbols-outlined text-[18px] text-outline">unfold_more</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-lg"><div class="flex flex-col w-full gap-space-lg pb-space-xl">
+<!-- Top Command & Action Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Workspace Node / Command</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Sync Active
+        </span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mt-0.5">My Rallies</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Active collaboration spaces, teams you lead, and incoming recruitment requests.</p>
+</div>
+<!-- Quick Action Cluster -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="relative">
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm" id="filterBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">tune</span>
+<span>Filter: All (3)</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</button>
+</div>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm shadow-md hover:bg-primary-fixed hover:text-on-primary-fixed transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Create New Rally</span>
+<span class="font-label-sm text-label-sm ml-1 px-1.5 py-0.5 rounded bg-on-primary/15">N</span>
+</button>
+</div>
+</div>
+<!-- Engineering KPI Telemetry Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between hover:bg-surface-container transition-colors shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Active Workspaces</span>
+<span class="material-symbols-outlined text-[18px] text-primary">lan</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">2</span>
+<span class="font-label-sm text-label-sm text-outline">/ 4 allocated</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 50%;"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between hover:bg-surface-container transition-colors shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Teams Leading</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">verified_user</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">1</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Owner privilege</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between hover:bg-surface-container transition-colors shadow-sm">
+<div class="flex items-center justify-between text-tertiary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Pending Inbound</span>
+<span class="material-symbols-outlined text-[18px]">group_add</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-tertiary">3</span>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-container/30 px-1.5 py-0.5 rounded">Action required</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 75%;"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between hover:bg-surface-container transition-colors shadow-sm">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Next Deadline</span>
+<span class="material-symbols-outlined text-[18px] text-error">timer</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface truncate">HackMIT 2025</span>
+</div>
+<div class="flex items-center justify-between mt-space-xs font-label-sm text-label-sm">
+<span class="text-tertiary font-code-inline font-semibold">T-minus 3d 14h</span>
+<span class="text-outline">Code Freeze</span>
+</div>
+</div>
+</div>
+<!-- Segmented Navigation Filters -->
+<div class="flex items-center justify-between border-b-0 overflow-x-auto no-scrollbar py-1">
+<div class="flex items-center gap-space-xs bg-surface-container-low p-1 rounded-lg">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high text-on-surface font-headline-sm text-headline-sm shadow-sm flex items-center gap-2" type="button">
+<span>All Rallies</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-primary">3</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-headline-sm text-headline-sm flex items-center gap-2" type="button">
+<span>Leading / Owned</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant">1</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-headline-sm text-headline-sm flex items-center gap-2" type="button">
+<span>Member</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant">2</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-headline-sm text-headline-sm flex items-center gap-2" type="button">
+<span>Pending Outgoing</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-tertiary-container/40 text-tertiary">2</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors font-headline-sm text-headline-sm flex items-center gap-2" type="button">
+<span>Archived</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-surface-container text-outline">4</span>
+</button>
+</div>
+<div class="hidden md:flex items-center gap-space-xs text-outline font-label-sm text-label-sm">
+<span>Sort:</span>
+<button class="text-on-surface font-medium hover:underline flex items-center gap-1">
+        Most Recent Activity <span class="material-symbols-outlined text-[14px]">arrow_downward</span>
+</button>
+</div>
+</div>
+<!-- SECTION 1: TEAMS YOU LEAD (Owner Controls & Recruitment Pipeline) -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary/20"></span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Teams You Lead</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-primary uppercase">Maintainer Rights</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">1 Project</span>
+</div>
+<!-- Lead Project Card (Bento/Linear Grid) -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md shadow-md hover:bg-surface-container/90 transition-all">
+<!-- Top Meta Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[28px]">radar</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h3 class="font-headline-md text-headline-md text-on-surface hover:text-primary transition-colors cursor-pointer">AI-Powered Campus Navigator</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">bolt</span> Hackathon
+              </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Recruitment Open (3/5)
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-1">
+              Autonomous SLAM indoor localization with visual positioning system for multi-floor academic halls.
+            </p>
+</div>
+</div>
+<!-- Maintainer Action Group -->
+<div class="flex items-center gap-space-xs self-start lg:self-center">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">groups</span>
+<span>Manage Team</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<a class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors font-headline-sm text-headline-sm flex items-center gap-1 shadow-sm" href="#">
+<span>Open Workspace</span>
+<span class="material-symbols-outlined text-[16px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Applicant Urgent Callout Banner -->
+<div class="w-full bg-surface-container-high/60 rounded-lg p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">person_alert</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">2 pending applicant requests waiting for your review</span>
+<span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Candidates matching: Computer Vision / ROS2 Stack</span>
+</div>
+</div>
+<button class="self-start sm:self-center px-space-md py-1.5 rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary-fixed-dim transition-colors font-headline-sm text-headline-sm flex items-center gap-1 flex-shrink-0" type="button">
+<span>Review Applicants</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+<!-- Tactical Details & Roster Line -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-xs">
+<!-- Roster Slots -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm uppercase text-outline">Current Roster Composition</span>
+<div class="flex items-center gap-space-xs">
+<div class="flex -space-x-2 overflow-hidden">
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-low object-cover" data-alt="Profile photo of Elena Rostova, lead perception researcher with short brown hair against dark background in tech hoodie" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsL7TIVdMGYNZ_q0hN2sW-Dv7u1vZPfKlT7PA54RER5IdsDzTxF6JZRcSaNk19loLgmDK4L8huCZNd6OATIHuDvzCR9WjRgM3GaHPeautN2JuXFx8WlXQE7fCMQszm1sI56cpWXq5ifXzbGOdTegSKjL8P0Q-Bw8VjckKtmcXTwXpl7kAK8FQ4lAGpkNfLpVicdyqTH-bg-m5h2AdpS2jOLezC6IQcTGi3jCsVTQ"/>
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-low object-cover" data-alt="Portrait of Marcus Vance, systems programmer wearing wire-rim glasses under soft cinematic blue key light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4NXWvjYfj918CQQKasmUistjkCdupG9tHBs6R6DGPAoul0CzpgJ9HlnYqHWL-BO7B6ZhnwloArrkothsRuEYSa1qqNY7xl3Mwn5XP1RUTNXyaGfmzIu5_nUL4PHda45cBoUNdsvU4yqCMYr0S2ZRxcfMWoPEoyMOI4-rSEIytV3U702l8tZ7UaYPE8wxNWz-jzzuE6vv2RdOdsCLEd7cr9z9erRRMN8AEVy-ouA"/>
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-low object-cover" data-alt="Portrait of Kenji Sato, roboticist in front of workshop hardware tools with warm ambient rim light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBix4XQwXwK90CgCI1fRadffjS_JowUAsRBvfYri9yILQRbNtkSBruM1WEK7wNdEvvg8dGmf2X8cetwPkFHaILDWdRpijMc56_of2wrZtZon8PU8FDjZpntty34fZ1BV4_bDwUx_S5bgiGeVOFO4PpIO1ABGYXRd2ckQ_jiiFrc7e7vjAMlWASLpfFK3vc0Jo3bmWvWT8jfxN6VrFkzWTqLU560Zffoau5_yZwjcA"/>
+</div>
+<!-- Open Slots -->
+<div class="flex items-center gap-1 pl-1">
+<span class="h-8 px-2.5 rounded-lg bg-surface-container-highest/60 text-secondary font-label-sm text-label-sm flex items-center gap-1" title="Open: CV Engineer">
+<span class="material-symbols-outlined text-[14px]">person_add</span> CV Eng
+              </span>
+<span class="h-8 px-2.5 rounded-lg bg-surface-container-highest/60 text-outline font-label-sm text-label-sm flex items-center gap-1" title="Open: Embedded Lead">
+<span class="material-symbols-outlined text-[14px]">person_add</span> Embedded
+              </span>
+</div>
+</div>
+</div>
+<!-- Tech Stack Pill Group -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm uppercase text-outline">Deployment Stack</span>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-code-inline">Python 3.11</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-code-inline">ROS2 Humble</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-code-inline">PyTorch</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-code-inline">WebRTC</span>
+</div>
+</div>
+<!-- Dynamic Activity Feed String -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm uppercase text-outline">Last Repository Activity</span>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[16px] text-secondary flex-shrink-0">commit</span>
+<span class="truncate"><span class="text-on-surface font-code-inline">@elena_r</span> pushed 3 commits to <span class="text-primary font-code-inline">feature/slam</span></span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">5 minutes ago · CI build passing</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: TEAMS YOU HAVE JOINED -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-secondary/20"></span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Teams You Have Joined</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-secondary uppercase">Active Contributor</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">2 Spaces</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Card 1: Open Source Tracker -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between gap-space-md hover:bg-surface-container/90 transition-all shadow-md group">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">source_environment</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">Open Source Contribution Tracker</h3>
+<span class="font-label-sm text-label-sm text-outline">Global Infrastructure Utility</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm flex items-center gap-1 flex-shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> 4/4 Members
+            </span>
+</div>
+<!-- Role Indicator & Sprint Status -->
+<div class="bg-surface-container-high/40 rounded-lg p-space-sm flex items-center justify-between text-body-sm text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">Assigned Role:</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Frontend Engineer</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]">flag</span> Sprint 4 (v0.4.0-RC)
+            </div>
+</div>
+<!-- Sprint Progress Bar -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-outline">Release Candidate Sprint</span>
+<span class="text-on-surface font-code-inline">7/10 Tasks Completed</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 70%;"></div>
+</div>
+</div>
+<!-- Dynamic Unread Alert Indicator -->
+<div class="flex items-center gap-space-xs py-1 px-2.5 rounded bg-primary-container/20 text-primary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">chat</span>
+<span>4 new unread messages in <span class="font-code-inline font-medium">#general</span></span>
+</div>
+</div>
+<!-- Footer Actions & Avatars -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<div class="flex -space-x-1.5 overflow-hidden">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">JD</span>
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center justify-center font-bold">AK</span>
+<span class="w-6 h-6 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm flex items-center justify-center font-bold">SR</span>
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">YOU</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline pl-1">Full team synced</span>
+</div>
+<a class="px-space-md py-1.5 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary transition-all font-headline-sm text-headline-sm flex items-center gap-1 text-on-surface" href="#">
+<span>Launch Workspace</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Card 2: Smart Expense Intelligence -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between gap-space-md hover:bg-surface-container/90 transition-all shadow-md group">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">Smart Expense Intelligence</h3>
+<span class="font-label-sm text-label-sm text-outline">College Capstone · Financial ML</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm flex items-center gap-1 flex-shrink-0">
+<span>3/4 Members</span>
+</span>
+</div>
+<!-- Role Indicator & Sprint Status -->
+<div class="bg-surface-container-high/40 rounded-lg p-space-sm flex items-center justify-between text-body-sm text-body-sm">
+<div class="flex items-center gap-space-xs">
+<span class="text-outline">Assigned Role:</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">ML Contributor</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-outline">
+<span class="material-symbols-outlined text-[14px]">update</span> Sprint 2: Feature Engineering
+            </div>
+</div>
+<!-- Milestone / Deadline Card -->
+<div class="p-2.5 rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-tertiary">calendar_clock</span>
+<span>Final Semester Report</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-container/30 px-2 py-0.5 rounded">Due in 12 days</span>
+</div>
+<!-- Tech stack line -->
+<div class="flex items-center gap-1 flex-wrap pt-0.5">
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm font-code-inline">XGBoost</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm font-code-inline">FastAPI</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm font-code-inline">Supabase</span>
+</div>
+</div>
+<!-- Footer Actions & Avatars -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<div class="flex -space-x-1.5 overflow-hidden">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">TC</span>
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-tertiary font-label-sm text-label-sm flex items-center justify-center font-bold">ML</span>
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">YOU</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline pl-1">1 slot open for UX</span>
+</div>
+<a class="px-space-md py-1.5 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary transition-all font-headline-sm text-headline-sm flex items-center gap-1 text-on-surface" href="#">
+<span>Open Workspace</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: YOUR OUTGOING APPLICATIONS -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary ring-4 ring-tertiary/20"></span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Your Outgoing Applications</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-tertiary uppercase">In Transit</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">2 Submissions</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Item 1: Accepted & Waiting for Action -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm hover:bg-surface-container transition-all">
+<div class="flex items-start md:items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">mark_email_read</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">Solidity Neural Security Auditor</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Invitation Ready
+              </span>
+<span class="text-outline font-label-sm text-label-sm">· HackMIT 2025</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5 font-medium">
+              Accepted! The team lead reviewed your smart-contract auditing portfolio and invited you.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-center flex-shrink-0">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high text-outline hover:text-on-surface transition-colors font-headline-sm text-headline-sm" type="button">
+            View Invite
+          </button>
+<button class="px-space-md py-1.5 rounded-lg bg-secondary text-on-secondary font-headline-sm text-headline-sm hover:bg-secondary-fixed transition-colors flex items-center gap-1 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Accept &amp; Join Workspace</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Pending Review -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm hover:bg-surface-container transition-all">
+<div class="flex items-start md:items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">hourglass_top</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">OmniVector: Sub-millisecond Edge Embedding Store</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-label-sm text-label-sm">
+                Pending Review
+              </span>
+<span class="text-outline font-label-sm text-label-sm">· High-Performance Startup</span>
+</div>
+<div class="flex items-center gap-space-xs text-body-sm text-body-sm text-on-surface-variant mt-0.5">
+<span>Applied for: <span class="text-on-surface font-code-inline font-medium">Rust Systems Engineer</span></span>
+<span class="text-outline">·</span>
+<span class="text-outline font-label-sm text-label-sm">Submitted 1 day ago</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs self-start md:self-center flex-shrink-0">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm" type="button">
+            View Application
+          </button>
+<button class="px-space-md py-1.5 rounded-lg bg-error-container/20 text-error hover:bg-error-container/40 transition-colors font-headline-sm text-headline-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+<span>Withdraw</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Filter Modal / Dropdown Layer (Hidden by default, triggered via script) -->
+<div class="hidden fixed inset-0 bg-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-space-md" id="filterDropdown">
+<div class="w-full max-w-md bg-surface-container-low rounded-xl p-space-lg shadow-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface">Filter Rallies</h3>
+<button class="p-1 rounded text-outline hover:text-on-surface" id="closeFilter">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase">By Ecosystem</span>
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center gap-2 p-2 rounded bg-surface-container text-body-sm text-body-sm cursor-pointer hover:bg-surface-container-high">
+<input checked="" class="rounded bg-surface-container-highest text-primary focus:ring-0" type="checkbox"/>
+<span>Hackathons (2)</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-container text-body-sm text-body-sm cursor-pointer hover:bg-surface-container-high">
+<input checked="" class="rounded bg-surface-container-highest text-primary focus:ring-0" type="checkbox"/>
+<span>Open Source (1)</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-container text-body-sm text-body-sm cursor-pointer hover:bg-surface-container-high">
+<input checked="" class="rounded bg-surface-container-highest text-primary focus:ring-0" type="checkbox"/>
+<span>Startups (1)</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-container text-body-sm text-body-sm cursor-pointer hover:bg-surface-container-high">
+<input checked="" class="rounded bg-surface-container-highest text-primary focus:ring-0" type="checkbox"/>
+<span>Academic (1)</span>
+</label>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-1.5 rounded-lg text-outline hover:text-on-surface font-headline-sm text-headline-sm" id="resetFilter">Reset</button>
+<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm hover:bg-primary-fixed" id="applyFilter">Apply Filters</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initDashboard() {
+    const filterBtn = document.getElementById('filterBtn');
+    const filterDropdown = document.getElementById('filterDropdown');
+    const closeFilter = document.getElementById('closeFilter');
+    const applyFilter = document.getElementById('applyFilter');
+    const resetFilter = document.getElementById('resetFilter');
+
+    if (filterBtn && filterDropdown) {
+      filterBtn.addEventListener('click', () => {
+        filterDropdown.classList.remove('hidden');
+      });
+
+      const closeHandler = () => {
+        filterDropdown.classList.add('hidden');
+      };
+
+      if (closeFilter) closeFilter.addEventListener('click', closeHandler);
+      if (applyFilter) applyFilter.addEventListener('click', closeHandler);
+      if (resetFilter) resetFilter.addEventListener('click', closeHandler);
+
+      filterDropdown.addEventListener('click', (e) => {
+        if (e.target === filterDropdown) closeHandler();
+      });
+    }
+
+    // Keyboard shortcut 'N' for new rally
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'n' || e.key === 'N') && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        const createBtn = document.querySelector('button span.font-label-sm');
+        if (createBtn) {
+          createBtn.parentElement.classList.add('ring-2', 'ring-primary');
+          setTimeout(() => createBtn.parentElement.classList.remove('ring-2', 'ring-primary'), 300);
+        }
+      }
+    });
+  })();
+</script></main></div></body></html>

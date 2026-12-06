@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error":"#ffb4ab","on-tertiary-fixed-variant":"#653e00","on-secondary-fixed":"#002113","tertiary-fixed-dim":"#ffb95f","secondary-fixed-dim":"#4edea3","outline":"#908fa0","surface-container-highest":"#31353c","surface-container-high":"#262a31","surface-container":"#1c2026","primary-fixed-dim":"#c0c1ff","inverse-on-surface":"#2d3137","tertiary":"#ffb95f","on-tertiary-fixed":"#2a1700","background":"#10141a","inverse-primary":"#494bd6","secondary-container":"#00a572","secondary-fixed":"#6ffbbe","surface-dim":"#10141a","primary":"#c0c1ff","on-primary-container":"#0d0096","on-error-container":"#ffdad6","surface-container-low":"#181c22","on-surface":"#dfe2eb","primary-container":"#8083ff","on-surface-variant":"#c7c4d7","error-container":"#93000a","on-primary-fixed-variant":"#2f2ebe","on-secondary":"#003824","secondary":"#4edea3","tertiary-fixed":"#ffddb8","inverse-surface":"#dfe2eb","on-primary":"#1000a9","on-tertiary-container":"#3e2400","surface-variant":"#31353c","primary-fixed":"#e1e0ff","on-secondary-fixed-variant":"#005236","on-primary-fixed":"#07006c","on-secondary-container":"#00311f","on-background":"#dfe2eb","surface-container-lowest":"#0a0e14","on-tertiary":"#472a00","on-error":"#690005","tertiary-container":"#ca8100","outline-variant":"#464554","surface-tint":"#c0c1ff","surface-bright":"#353940","surface":"#10141a"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter-desktop":"1.5rem","space-xl":"2rem","margin-desktop":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.25rem","gutter":"1rem","space-md":"0.75rem"},fontFamily:{"headline-xl":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"label-sm":["JetBrains Mono"],"label-md":["JetBrains Mono"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"code-inline":["JetBrains Mono"]},fontSize:{"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.025em","fontWeight":"700"}],"body-md":["13px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-inline":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest z-50 flex flex-col justify-between select-none"><div class="flex flex-col w-full"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Rally Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAI_jPKciB1jKa-fVKdHrJSppTqEI8pXNMkoXiR7RvqN-2yhXeLamGtALzOJegHqGe4fFFq1oE1GaYSXYOdTFFSiroROxKuCBqaD2_0bcu6R2sJvKbV6rFRWvzxVt9szyunJ3PjM6a-CTkiZqfutXgeCBYGkw7vat1zpMn7CgmVLQfyb7ixBM0_k1qp-82Lc667b0hgpYKth9IybVdwzxPEO4ynQl0xawRMcyZx0Q"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Rally</span><span class="px-space-xs py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-primary tracking-wide">BETA</span></div></div><div class="px-space-md py-space-xs"><button class="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 transition-opacity" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Rally</span></button></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Workspace</span></div><nav class="flex flex-col gap-0.5 px-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-medium"><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-surface-container-high text-on-surface font-medium" data-path="discover" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">explore</span><span class="font-body-md text-body-md">Discover</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-secondary">42</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="my-rallies" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-body-md text-body-md">My Rallies</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant">3</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="invitations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group_add</span><span class="font-body-md text-body-md">Invitations</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-medium">2</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="font-body-md text-body-md">Notifications</span></div><span class="w-2 h-2 rounded-full bg-primary"></span></a></nav><div class="px-space-md pt-space-lg pb-space-xs flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Pinned Rallies</span><span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">add</span></div><div class="flex flex-col gap-0.5 px-space-xs"><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ai-campus-navigator" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">AI Campus Navigator</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-tertiary">Hackathon · 3d left</span></div></a><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="open-source-tracker" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">Open Source Tracker</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-outline">Active Team</span></div></a></div></div><div class="p-space-xs mb-space-xs"><div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-low"></span></div><div class="min-w-0 flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight">Alex Rivera</span><span class="font-label-sm text-label-sm text-outline truncate">@alexdev · Founder</span></div></div><a class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span></a></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 px-space-xl flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm font-label-md text-label-md text-outline"><span class="hover:text-on-surface transition-colors cursor-pointer">Workspace</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-on-surface font-body-md text-body-md">Sprint Cockpit</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg bg-surface-container text-outline hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm pr-space-md">Search rallies, tags, creators...</span><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">⌘K</kbd></div><div class="flex items-center gap-space-xs"><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">tune</span></button><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><div class="h-4 w-px bg-surface-container-high mx-space-xs"></div><div class="flex items-center gap-space-xs p-1 rounded-lg hover:bg-surface-container cursor-pointer transition-colors"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="material-symbols-outlined text-[18px] text-outline">unfold_more</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-lg"><div class="flex flex-col w-full">
+<!-- Breadcrumbs & Tactical Sub-Nav Bar -->
+<div class="flex flex-wrap items-center justify-between gap-y-space-sm pb-space-md">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md">
+<a class="text-outline hover:text-on-surface transition-colors" href="#">Discover</a>
+<span class="text-outline-variant">/</span>
+<a class="text-outline hover:text-on-surface transition-colors" href="#">Hackathons</a>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-body-sm text-body-sm px-1.5 py-0.5 rounded bg-surface-container">AI-Powered Campus Navigator</span>
+</nav>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline">REF: <span class="text-primary font-code-inline text-code-inline">HMIT-25-8849</span></span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-secondary">SYNCED REALTIME</span>
+</div>
+</div>
+<!-- Tactical Metadata Banner -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-md shadow-md mb-space-lg">
+<div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary-container/10 blur-3xl pointer-events-none"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md relative z-10">
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container-high text-tertiary">
+<span class="material-symbols-outlined text-[16px] text-tertiary">bolt</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">HackMIT 2025 Submission</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-tertiary-container/20 text-tertiary">
+<span class="material-symbols-outlined text-[16px]">timer</span>
+<span class="font-label-sm text-label-sm">Deadline in 3d 14h 22m</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-secondary-container/20 text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm font-semibold">Recruiting: 2 open roles</span>
+</div>
+<div class="flex items-center gap-1.5 text-outline pl-space-xs font-label-sm text-label-sm">
+<span>Created 2d ago by</span>
+<a class="text-on-surface hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="font-code-inline text-code-inline text-primary">@marcus_chen</span>
+</a>
+</div>
+</div>
+<!-- Action CTAs -->
+<div class="flex items-center gap-space-sm self-start lg:self-auto">
+<button class="group flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors shadow-sm" id="starBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary transition-transform group-hover:scale-110" id="starIcon">star</span>
+<span class="font-label-md text-label-md">Star</span>
+<span class="ml-1 px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm" id="starCounter">42</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 shadow-md transition-all active:scale-[0.98]" id="openApplyModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">group_add</span>
+<span>Request to Join Team</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Grid: 65% Workspace & Spec vs 35% Team Roster & Fast Pitch -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+<!-- LEFT COLUMN: Project Architecture, Live Demo Concept, Milestones (8 Cols = 66%) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg min-w-0">
+<!-- Project Header Card -->
+<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm">
+<div class="flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm">Indoor Navigation</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm">Computer Vision</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm">Edge SLAM</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm">Open Source Apache 2.0</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mt-space-xs">
+            AI-Powered Campus Navigator
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+            Autonomous spatial mapping and conversational campus guidance powered by multimodal Vision LLMs and edge SLAM. Solves labyrinthine multi-level navigations where standard GNSS &amp; GPS fail completely.
+          </p>
+<!-- Interactive Visualization Card / Tech Preview -->
+<div class="mt-space-md rounded-lg bg-surface-container-lowest overflow-hidden shadow-inner relative">
+<div class="h-64 sm:h-80 w-full relative">
+<img class="w-full h-full object-cover" data-alt="Futuristic 3D wireframe point cloud representation of an interconnected university building atrium with skybridges and stairwells, glowing electric indigo nodes, emerald path trajectory lines, high precision lidar spatial map visual, architectural technical modernist dark rendering." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgaeFbaIM4Ds9SrB5HOgp8dxwitVqEj1G04Kl_0d6WzHSgWVQQCcEnhIZ0lRLVv8baJ98y2czsUju9xbZz6Mrw2jBeJhLGlkX4DLAm1RMd_3WYIu0ggCeaHFDIzRJ51YgAesPgBpGN3j7lGF8HS9XhnYDyf3EN2kVe-wgWtnHWK3148aMMHGBzDxB3JKivemzy1nnHfxocDAEbQC5MVLq4ktN_14748_O1yJaqgw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/40 to-transparent"></div>
+<!-- HUD Overlays inside the Preview -->
+<div class="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-sm text-label-sm text-secondary">LiDAR D435i FEED // ACTIVE SIMULATION</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 p-space-sm rounded-lg bg-surface-container-low/90 backdrop-blur-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">view_in_ar</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Sub-floor Stata Center Tunnel Network</div>
+<div class="font-label-sm text-label-sm text-outline font-code-inline text-code-inline">Coordinates: 42.3618° N, 71.0906° W · Alt: -4.2m MSL</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-1 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">32.4k Vertices</span>
+<span class="px-2 py-1 rounded bg-surface-container font-label-sm text-label-sm text-secondary">Latency: 18ms</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Problem Statement & Solution Breakdown -->
+<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">target</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Problem Statement &amp; Scope</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Engineering Brief</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-error">
+<span class="material-symbols-outlined text-[18px]">signal_disconnected</span>
+<span class="font-headline-sm text-headline-sm">The Campus Navigation Bottleneck</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Standard turn-by-turn navigation applications assume uniform 2D ground elevation and uninhibited satellite line-of-sight. Modern university campuses feature multi-tiered skyways, underground subterranean corridors, and complex ADA accessibility hurdles where indoor positioning drifts up to 40 meters.
+            </p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[18px]">smart_toy</span>
+<span class="font-headline-sm text-headline-sm">Hackathon Minimum Viable Demo</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              We are packaging three interconnected systems: (1) low-latency WebGL point-cloud rendering directly in mobile browsers, (2) visual-inertial odometry for instant drift correction via camera frames, and (3) an on-device Whisper/VLM voice agent providing conversational landmarks ("Turn left at the glass robotics lab").
+            </p>
+</div>
+</div>
+</div>
+<!-- Architecture & Tech Stack Matrix -->
+<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">developer_board</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">System Architecture &amp; Repository Stack</h2>
+</div>
+<a class="flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline" href="#">
+<span class="font-code-inline text-code-inline">github.com/hackmit25-campus-nav</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Column 1: Client & Presentation -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded bg-primary-container"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Client / AR HUD</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-md text-label-md">
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">React 19 &amp; Vite</span>
+<span class="font-label-sm text-label-sm text-outline">UI Core</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">Three.js / WebGL</span>
+<span class="font-label-sm text-label-sm text-outline">3D Mesh View</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">WebRTC / Canvas</span>
+<span class="font-label-sm text-label-sm text-outline">Stream Sync</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">TailwindCSS</span>
+<span class="font-label-sm text-label-sm text-outline">Layout</span>
+</div>
+</div>
+</div>
+<!-- Column 2: Backend & AI Engine -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded bg-secondary"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Inference &amp; Graph</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-md text-label-md">
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">FastAPI (Python 3.12)</span>
+<span class="font-label-sm text-label-sm text-outline">Async Engine</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">PyTorch (YOLOv11)</span>
+<span class="font-label-sm text-label-sm text-outline">Signpost Detect</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">MobileSAM / ONNX</span>
+<span class="font-label-sm text-label-sm text-outline">Segmentation</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">NetworkX + KD-Tree</span>
+<span class="font-label-sm text-label-sm text-outline">Routing Core</span>
+</div>
+</div>
+</div>
+<!-- Column 3: Edge & Hardware Feeds -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded bg-tertiary"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Hardware &amp; SLAM</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-md text-label-md">
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">RealSense D435i</span>
+<span class="font-label-sm text-label-sm text-outline">RGB-D Feed</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">iOS LiDAR Session</span>
+<span class="font-label-sm text-label-sm text-outline">Mesh Export</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">WebSockets</span>
+<span class="font-label-sm text-label-sm text-outline">Binary Telemetry</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-high">
+<span class="text-on-surface">Whisper.cpp</span>
+<span class="font-label-sm text-label-sm text-outline">Voice STT</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Deliverables & Sprint Milestones -->
+<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">checklist</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Sprint Milestones &amp; Work Breakdown</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container/20 px-2 py-0.5 rounded">Sprint Progress: 45%</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Phase 1 -->
+<div class="p-space-md rounded-lg bg-surface-container flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px] mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Phase 1: Point Cloud Ingestion Pipeline</span>
+<span class="px-2 py-0.2 rounded bg-surface-container-highest text-secondary font-label-sm text-label-sm">COMPLETED</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Automated conversion script from .PLY / .E57 lidar scans into decimated octree tiles with level-of-detail support.
+                </p>
+</div>
+</div>
+<span class="font-code-inline text-code-inline text-outline whitespace-nowrap">Commit #e92b1a</span>
+</div>
+<!-- Phase 2 -->
+<div class="p-space-md rounded-lg bg-surface-container flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[22px] mt-0.5">pending</span>
+<div class="flex flex-col w-full">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Phase 2: Dijkstra / A* Routing Solver with Accessibility Weights</span>
+<span class="px-2 py-0.2 rounded bg-surface-container-highest text-tertiary font-label-sm text-label-sm">IN PROGRESS (60%)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Pathfinding dynamically accounts for stairs vs. elevators, automated door openers, and temporary corridor obstacles.
+                </p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-tertiary h-full rounded-full" style="width: 60%;"></div>
+</div>
+</div>
+</div>
+<span class="font-code-inline text-code-inline text-outline whitespace-nowrap">Active PR #4</span>
+</div>
+<!-- Phase 3 -->
+<div class="p-space-md rounded-lg bg-surface-container flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px] mt-0.5">radio_button_unchecked</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Phase 3: Conversational Voice Guidance Agent</span>
+<span class="px-2 py-0.2 rounded bg-primary-container/30 text-primary font-label-sm text-label-sm">OPEN ROLE SPEC</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Synthesize navigation prompts via lightweight on-device LLM with contextual landmark grounding and natural fallback instructions.
+                </p>
+</div>
+</div>
+<span class="font-code-inline text-code-inline text-outline whitespace-nowrap">Unassigned</span>
+</div>
+<!-- Phase 4 -->
+<div class="p-space-md rounded-lg bg-surface-container flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-outline-variant text-[22px] mt-0.5">schedule</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Phase 4: Live Pitch Deck &amp; Multi-Floor Demonstration Video</span>
+<span class="px-2 py-0.2 rounded bg-surface-container-highest text-outline font-label-sm text-label-sm">SCHEDULED (SUN 10:00)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Final submission packaging, 2-minute demo walk recorded in MIT Building 32, slide deck design.
+                </p>
+</div>
+</div>
+<span class="font-code-inline text-code-inline text-outline whitespace-nowrap">Sunday</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Team Roster, Needed Roles & Fast Application (4 Cols = 34%) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Capacity Card -->
+<div class="rounded-xl bg-surface-container-low p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-semibold">Team Roster Capacity</span>
+<span class="font-code-inline text-code-inline text-secondary font-bold">3 of 5 Filled</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-space-xs">
+<div class="bg-secondary h-full rounded-full" style="width: 60%;"></div>
+</div>
+<div class="flex items-center justify-between mt-space-xs text-outline font-label-sm text-label-sm">
+<span>2 spots remaining</span>
+<span>Target squad: 5 builders</span>
+</div>
+</div>
+<!-- Current Roster -->
+<div class="rounded-xl bg-surface-container-low p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Confirmed Teammates (3)</span>
+<span class="material-symbols-outlined text-[16px] text-outline">groups</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Marcus Chen -->
+<div class="p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait photo of a focused East Asian young robotics engineer wearing wireframe glasses in a workshop setting with ambient violet workshop lighting, professional headshot styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2Bv3RBp1gugwvVJNkh2bx4iF7O8pYJHcVe0GfZhGgzS0BQBH3mq5riQru_nrU2T_Xb3lTtuXzH3q3NzB5fX9NftUpdnPGzpJHpsTqwEpKx_tzt-G-4mjE1_xXf4KLSXloggFsViKoIz6q3lnPeHKPArdJ4m1F1GzxbSlQ3Tqkj-aeWlT_dx29IT19WhbUYvEfBKgWZ9eH9jmBhvPVa6IFLt5tdcLLOa69sk8ogg"/>
+<div class="min-w-0 flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Marcus Chen</span>
+<span class="px-1 py-0.2 rounded bg-tertiary-container/30 text-tertiary text-[10px] font-label-sm font-bold">LEAD</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">ML &amp; Robotics · MIT CS '26</span>
+</div>
+</div>
+<a class="p-1 rounded text-outline hover:text-primary transition-colors shrink-0" href="#" title="GitHub Profile">
+<span class="material-symbols-outlined text-[18px]">code</span>
+</a>
+</div>
+<!-- Elena Rostova -->
+<div class="p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Close-up portrait of a woman software developer with dark hair pulled back, subtle cyan screen reflection, crisp studio lighting, technical dark aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByzbQn1hsXyEv5L0n9nQqetUDFJA25khSFUESSFthZizmcBEXmlwx0x6C2vTxqDgTz9vyI8tdADOZb9yavl6bp0SOYj_VUzGo-EVcv6U_LXnAtboSP2_fD6xSoe22lv-d-kiBsapXwJHVRw_LJxUzrLaxltkYBnkH4k8qoVwdxn9PUH3jT0JuofvWtX5X933tWyuW7Hl416UahdzHOP9Or3NYhwkLlQNGrwDX5Jg"/>
+<div class="min-w-0 flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Elena Rostova</span>
+<span class="font-label-sm text-label-sm text-outline truncate">Frontend &amp; 3D WebGL Eng</span>
+</div>
+</div>
+<a class="p-1 rounded text-outline hover:text-primary transition-colors shrink-0" href="#" title="GitHub Profile">
+<span class="material-symbols-outlined text-[18px]">code</span>
+</a>
+</div>
+<!-- David Kim -->
+<div class="p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait photo of a male systems programmer in a dark hoodie with subtle indigo backlight, professional developer profile headshot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNyaBXvDT0UE8wsH-zzFvZzYIlWPZmhASEk2KZwah8epkwO8PSaFPv0bt1mE6TNXlc4ps4awp69V5lGZVBAiuhh4XgFRjJoBdiWpJKdN9lcB54CZ3tQVa4ON9t7VeX6q83B1OZknaiy5DOfbDRhUMVKeSI8tHXBSQxFeA5IFdeRje6JcZZR0SCaKajmVeFTryKxcyOQNb1ToagTiPCWiI81z0Qa-uazR7A7Yl_yg"/>
+<div class="min-w-0 flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">David Kim</span>
+<span class="font-label-sm text-label-sm text-outline truncate">Systems &amp; Network Engineer</span>
+</div>
+</div>
+<a class="p-1 rounded text-outline hover:text-primary transition-colors shrink-0" href="#" title="GitHub Profile">
+<span class="material-symbols-outlined text-[18px]">code</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Roles Needed Section -->
+<div class="rounded-xl bg-surface-container-low p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold">Open Roles (2 Needed)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container/10 px-2 py-0.5 rounded">High Priority</span>
+</div>
+<!-- Role 1 Card -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">Fast Inference Engineer</span>
+<span class="px-1.5 py-0.5 rounded bg-error-container/30 text-error font-label-sm text-label-sm">Urgent</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Optimize sub-30ms model serving for high-res indoor camera frames streaming through WebSockets.
+          </p>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">TensorRT</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">ONNX</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">FastAPI</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">WebSockets</span>
+</div>
+<button class="mt-space-xs w-full py-1.5 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary text-on-surface font-label-md text-label-md transition-colors text-center" onclick="selectRole('Fast Inference Engineer')" type="button">
+            Apply for this Role
+          </button>
+</div>
+<!-- Role 2 Card -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">Mobile &amp; AR Integrator</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Core UX</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Build reactive HUD overlays in browser or React Native, linking device gyro, compass, and camera stream.
+          </p>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">WebXR</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">React Native</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-code-inline text-code-inline text-on-surface">Sensors API</span>
+</div>
+<button class="mt-space-xs w-full py-1.5 rounded bg-surface-container-high hover:bg-secondary hover:text-on-secondary text-on-surface font-label-md text-label-md transition-colors text-center" onclick="selectRole('Mobile &amp; AR Integrator')" type="button">
+            Apply for this Role
+          </button>
+</div>
+</div>
+<!-- Quick Fast Application Form -->
+<div class="rounded-xl bg-surface-container-low p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">send</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Fast Track Pitch</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+          Send a direct note to Marcus &amp; the team with your GitHub profile and relevant project experience.
+        </p>
+<form class="flex flex-col gap-space-xs mt-space-xs" id="quickPitchForm" onsubmit="handleQuickPitch(event)">
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">SELECTED ROLE</label>
+<input class="w-full px-space-sm py-1.5 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" id="selectedRoleInput" type="text" value="Fast Inference Engineer"/>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">GITHUB / PORTFOLIO URL</label>
+<input class="w-full px-space-sm py-1.5 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-outline-variant" placeholder="https://github.com/username" required="" type="url"/>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">ONE-LINE PITCH &amp; AVAILABILITY</label>
+<textarea class="w-full px-space-sm py-1.5 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-outline-variant resize-none" placeholder="Shipped TensorRT models at HackDuke; free 20hrs this weekend..." required="" rows="2"></textarea>
+</div>
+<button class="mt-space-xs w-full py-2 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 transition-opacity flex items-center justify-center gap-1.5" type="submit">
+<span class="material-symbols-outlined text-[16px]">rocket_launch</span>
+<span>Submit Team Request</span>
+</button>
+</form>
+<div class="hidden p-space-sm rounded bg-secondary-container/20 text-secondary font-label-sm text-label-sm text-center" id="pitchSuccessMessage">
+          Request dispatched to @marcus_chen via Discord webhook.
+        </div>
+<!-- Commitment & Cadence Footnote -->
+<div class="mt-space-sm pt-space-sm border-t border-surface-container-high/40 flex flex-col gap-1 text-outline font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">pace</span>
+<span>15–20 hours total hackathon effort</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">groups</span>
+<span>Daily sync: 10:00 AM EST (Discord Voice)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Join Modal (Hidden by default) -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center bg-background/80 backdrop-blur-md p-space-md" id="joinModal">
+<div class="relative w-full max-w-lg rounded-xl bg-surface-container-low p-space-lg shadow-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">contact_mail</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Apply to Join Rally</h3>
+</div>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="closeModalBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        You are requesting to join <span class="text-on-surface font-semibold">AI-Powered Campus Navigator</span>. Your developer card, verified badges, and profile links will be attached.
+      </p>
+<form class="flex flex-col gap-space-md" onsubmit="handleModalSubmit(event)">
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">DESIRED TEAM CAPACITY / ROLE</label>
+<select class="w-full px-space-sm py-2 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary">
+<option>Backend / Fast Inference Engineer</option>
+<option>Mobile &amp; AR Integrator</option>
+<option>Pitch Custom Technical Contribution</option>
+</select>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">RELEVANT REPOSITORIES OR RECENT HACKATHON PROJECTS</label>
+<input class="w-full px-space-sm py-2 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-outline-variant" placeholder="e.g. github.com/username/slam-realtime" type="text"/>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-outline mb-1">MESSAGE TO MARCUS &amp; SQUAD</label>
+<textarea class="w-full px-space-sm py-2 rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-outline-variant resize-none" placeholder="Tell the team what you want to tackle during the 48-hour sprint..." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm" id="cancelModalBtn" type="button">
+            Cancel
+          </button>
+<button class="px-space-lg py-2 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 transition-opacity" type="submit">
+            Send Official Invitation Request
+          </button>
+</div>
+</form>
+</div>
+</div>
+<script>
+    // Star bookmark toggle
+    const starBtn = document.getElementById('starBtn');
+    const starIcon = document.getElementById('starIcon');
+    const starCounter = document.getElementById('starCounter');
+    let isStarred = false;
+
+    starBtn.addEventListener('click', () => {
+      isStarred = !isStarred;
+      if (isStarred) {
+        starIcon.style.fontVariationSettings = "'FILL' 1";
+        starCounter.textContent = '43';
+        starCounter.classList.add('text-tertiary');
+      } else {
+        starIcon.style.fontVariationSettings = "'FILL' 0";
+        starCounter.textContent = '42';
+        starCounter.classList.remove('text-tertiary');
+      }
+    });
+
+    // Select Role shortcut
+    function selectRole(roleName) {
+      const input = document.getElementById('selectedRoleInput');
+      if (input) {
+        input.value = roleName;
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.classList.add('ring-2', 'ring-primary');
+        setTimeout(() => input.classList.remove('ring-2', 'ring-primary'), 1200);
+      }
+    }
+
+    // Modal Control
+    const joinModal = document.getElementById('joinModal');
+    const openApplyModalBtn = document.getElementById('openApplyModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+    openApplyModalBtn.addEventListener('click', () => joinModal.classList.remove('hidden'));
+    closeModalBtn.addEventListener('click', () => joinModal.classList.add('hidden'));
+    cancelModalBtn.addEventListener('click', () => joinModal.classList.add('hidden'));
+
+    function handleQuickPitch(e) {
+      e.preventDefault();
+      const success = document.getElementById('pitchSuccessMessage');
+      success.classList.remove('hidden');
+      setTimeout(() => success.classList.add('hidden'), 5000);
+      e.target.reset();
+    }
+
+    function handleModalSubmit(e) {
+      e.preventDefault();
+      joinModal.classList.add('hidden');
+      alert('Application sent successfully to Marcus Chen! You will be notified on the dashboard.');
+    }
+  </script>
+</div></main></div></body></html>

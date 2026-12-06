@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error":"#ffb4ab","on-tertiary-fixed-variant":"#653e00","on-secondary-fixed":"#002113","tertiary-fixed-dim":"#ffb95f","secondary-fixed-dim":"#4edea3","outline":"#908fa0","surface-container-highest":"#31353c","surface-container-high":"#262a31","surface-container":"#1c2026","primary-fixed-dim":"#c0c1ff","inverse-on-surface":"#2d3137","tertiary":"#ffb95f","on-tertiary-fixed":"#2a1700","background":"#10141a","inverse-primary":"#494bd6","secondary-container":"#00a572","secondary-fixed":"#6ffbbe","surface-dim":"#10141a","primary":"#c0c1ff","on-primary-container":"#0d0096","on-error-container":"#ffdad6","surface-container-low":"#181c22","on-surface":"#dfe2eb","primary-container":"#8083ff","on-surface-variant":"#c7c4d7","error-container":"#93000a","on-primary-fixed-variant":"#2f2ebe","on-secondary":"#003824","secondary":"#4edea3","tertiary-fixed":"#ffddb8","inverse-surface":"#dfe2eb","on-primary":"#1000a9","on-tertiary-container":"#3e2400","surface-variant":"#31353c","primary-fixed":"#e1e0ff","on-secondary-fixed-variant":"#005236","on-primary-fixed":"#07006c","on-secondary-container":"#00311f","on-background":"#dfe2eb","surface-container-lowest":"#0a0e14","on-tertiary":"#472a00","on-error":"#690005","tertiary-container":"#ca8100","outline-variant":"#464554","surface-tint":"#c0c1ff","surface-bright":"#353940","surface":"#10141a"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter-desktop":"1.5rem","space-xl":"2rem","margin-desktop":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","space-lg":"1.25rem","gutter":"1rem","space-md":"0.75rem"},fontFamily:{"headline-xl":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"label-sm":["JetBrains Mono"],"label-md":["JetBrains Mono"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"code-inline":["JetBrains Mono"]},fontSize:{"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.025em","fontWeight":"700"}],"body-md":["13px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-inline":["12px",{"lineHeight":"16px","letterSpacing":"0em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest z-50 flex flex-col justify-between select-none"><div class="flex flex-col w-full"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Rally Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAI_jPKciB1jKa-fVKdHrJSppTqEI8pXNMkoXiR7RvqN-2yhXeLamGtALzOJegHqGe4fFFq1oE1GaYSXYOdTFFSiroROxKuCBqaD2_0bcu6R2sJvKbV6rFRWvzxVt9szyunJ3PjM6a-CTkiZqfutXgeCBYGkw7vat1zpMn7CgmVLQfyb7ixBM0_k1qp-82Lc667b0hgpYKth9IybVdwzxPEO4ynQl0xawRMcyZx0Q"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Rally</span><span class="px-space-xs py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-primary tracking-wide">BETA</span></div></div><div class="px-space-md py-space-xs"><button class="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-95 transition-opacity" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Rally</span></button></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Workspace</span></div><nav class="flex flex-col gap-0.5 px-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-medium"><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-surface-container-high text-on-surface font-medium" data-path="discover" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">explore</span><span class="font-body-md text-body-md">Discover</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-secondary">42</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="my-rallies" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-body-md text-body-md">My Rallies</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant">3</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="invitations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group_add</span><span class="font-body-md text-body-md">Invitations</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-medium">2</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="notifications" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="font-body-md text-body-md">Notifications</span></div><span class="w-2 h-2 rounded-full bg-primary"></span></a></nav><div class="px-space-md pt-space-lg pb-space-xs flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Pinned Rallies</span><span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">add</span></div><div class="flex flex-col gap-0.5 px-space-xs"><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ai-campus-navigator" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">AI Campus Navigator</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-tertiary">Hackathon · 3d left</span></div></a><a class="flex flex-col px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="open-source-tracker" href="#"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-md text-body-md text-on-surface truncate">Open Source Tracker</span></div><div class="flex items-center gap-space-xs pl-space-md mt-0.5"><span class="font-label-sm text-label-sm text-outline">Active Team</span></div></a></div></div><div class="p-space-xs mb-space-xs"><div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-low"></span></div><div class="min-w-0 flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight">Alex Rivera</span><span class="font-label-sm text-label-sm text-outline truncate">@alexdev · Founder</span></div></div><a class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span></a></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 px-space-xl flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm font-label-md text-label-md text-outline"><span class="hover:text-on-surface transition-colors cursor-pointer">Workspace</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-on-surface font-body-md text-body-md">Sprint Cockpit</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg bg-surface-container text-outline hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm pr-space-md">Search rallies, tags, creators...</span><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">⌘K</kbd></div><div class="flex items-center gap-space-xs"><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">tune</span></button><button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><div class="h-4 w-px bg-surface-container-high mx-space-xs"></div><div class="flex items-center gap-space-xs p-1 rounded-lg hover:bg-surface-container cursor-pointer transition-colors"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/><span class="material-symbols-outlined text-[18px] text-outline">unfold_more</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-lg"><div class="flex flex-col w-full">
+<!-- Command Header & Breadcrumb Ribbon -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">
+<span class="text-primary font-semibold">Studio Flow</span>
+<span>/</span>
+<span>Initiate Roster</span>
+<span>/</span>
+<span class="text-secondary font-code-inline text-code-inline">v0.9.4-live</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight flex items-center gap-space-sm">
+        Create New Rally
+        <span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-medium">Realtime Engine</span>
+</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+        Define technical scope, assemble ideal builder archetypes, and stream invitations directly to discover feeds.
+      </p>
+</div>
+<!-- Quick Telemetry Chips -->
+<div class="flex items-center gap-space-xs flex-wrap">
+<div class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span>Discover Feed Index: Ready</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] text-tertiary">bolt</span>
+<span id="completion-telemetry">Form Completion: 78%</span>
+</div>
+</div>
+</div>
+<!-- Stepper Progress Bar (Technical Rail) -->
+<div class="w-full bg-surface-container-low p-space-sm rounded-xl mb-space-xl shadow-sm">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<!-- Step 1 -->
+<button class="group flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container text-left transition-all" type="button">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm font-bold flex-shrink-0">
+          01
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Project Essentials</span>
+<span class="font-label-sm text-label-sm text-primary">Active Editor</span>
+</div>
+</button>
+<!-- Step 2 -->
+<button class="group flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container text-left transition-all" type="button">
+<div class="w-7 h-7 rounded-lg bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold flex-shrink-0">
+          02
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Stack &amp; Logistics</span>
+<span class="font-label-sm text-label-sm text-secondary">Configured</span>
+</div>
+</button>
+<!-- Step 3 -->
+<button class="group flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-high text-left transition-all" type="button">
+<div class="w-7 h-7 rounded-lg bg-secondary/20 text-secondary flex items-center justify-center font-label-sm text-label-sm font-bold flex-shrink-0">
+          03
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Team &amp; Roles</span>
+<span class="font-label-sm text-label-sm text-outline">Recruiting specs</span>
+</div>
+</button>
+<!-- Step 4 -->
+<button class="group flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container text-left opacity-60" type="button">
+<div class="w-7 h-7 rounded-lg bg-surface-container-highest text-outline flex items-center justify-center font-label-sm text-label-sm font-semibold flex-shrink-0">
+          04
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Review &amp; Launch</span>
+<span class="font-label-sm text-label-sm text-outline">Terminal dispatch</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Studio 2-Column Responsive Matrix -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- LEFT COLUMN (60%): Interactive Multi-Step Builder -->
+<div class="lg:col-span-7 flex flex-col gap-space-xl">
+<!-- SECTION 1: ESSENTIALS -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">1. Core Specification</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline px-2 py-0.5 rounded bg-surface-container">REQUIRED</span>
+</div>
+<!-- Project Title -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-headline-sm text-headline-sm text-on-surface" for="project-title-input">Project Title</label>
+<span class="font-label-sm text-label-sm text-outline"><span id="title-char-count">48</span>/80</span>
+</div>
+<input class="h-10 px-space-md rounded-lg bg-surface-container text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-highest transition-colors" id="project-title-input" placeholder="e.g. Distributed Vector Database for Edge Nodes" type="text" value="Distributed Vector Database for Edge Nodes"/>
+</div>
+<!-- Elevator Pitch / Tagline -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-headline-sm text-headline-sm text-on-surface" for="project-tagline-input">Elevator Pitch / Mission Statement</label>
+<span class="font-label-sm text-label-sm text-outline"><span id="tagline-char-count">94</span>/140</span>
+</div>
+<textarea class="p-space-md rounded-lg bg-surface-container text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-highest transition-colors resize-none" id="project-tagline-input" placeholder="One sentence summarizing what you are building and why." rows="2">Zero-dependency ultra-lightweight HNSW indexing runtime engineered for battery-constrained WebAssembly devices.</textarea>
+</div>
+<!-- Project Type Archetype Grid -->
+<div class="flex flex-col gap-space-sm">
+<label class="font-headline-sm text-headline-sm text-on-surface">Classification &amp; Operational Track</label>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-space-xs" id="type-selector-container">
+<!-- Hackathon (Active) -->
+<button class="project-type-card active flex flex-col p-space-sm rounded-lg bg-primary-container text-on-primary-container text-left transition-all" data-type="hackathon" type="button">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="material-symbols-outlined text-[20px]">trophy</span>
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm">Hackathon</span>
+<span class="font-label-sm text-label-sm opacity-90 mt-0.5">High velocity · Prize focus</span>
+</button>
+<!-- Open Source -->
+<button class="project-type-card flex flex-col p-space-sm rounded-lg bg-surface-container text-on-surface text-left hover:bg-surface-container-high transition-all" data-type="opensource" type="button">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="material-symbols-outlined text-[20px] text-secondary">terminal</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-0">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm">Open Source</span>
+<span class="font-label-sm text-label-sm text-outline mt-0.5">Public repo · Contributor ops</span>
+</button>
+<!-- Startup / MVP -->
+<button class="project-type-card flex flex-col p-space-sm rounded-lg bg-surface-container text-on-surface text-left hover:bg-surface-container-high transition-all" data-type="startup" type="button">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="material-symbols-outlined text-[20px] text-tertiary">rocket_launch</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-0">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm">Startup / MVP</span>
+<span class="font-label-sm text-label-sm text-outline mt-0.5">Equity/Co-founder pathway</span>
+</button>
+<!-- College Project -->
+<button class="project-type-card flex flex-col p-space-sm rounded-lg bg-surface-container text-on-surface text-left hover:bg-surface-container-high transition-all" data-type="college" type="button">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="material-symbols-outlined text-[20px] text-primary">school</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-0">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm">College Capstone</span>
+<span class="font-label-sm text-label-sm text-outline mt-0.5">Coursework &amp; Research</span>
+</button>
+<!-- Personal Lab -->
+<button class="project-type-card flex flex-col p-space-sm rounded-lg bg-surface-container text-on-surface text-left hover:bg-surface-container-high transition-all" data-type="personal" type="button">
+<div class="flex items-center justify-between w-full mb-1">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">science</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-0">check_circle</span>
+</div>
+<span class="font-headline-sm text-headline-sm">Hobby &amp; Lab</span>
+<span class="font-label-sm text-label-sm text-outline mt-0.5">Experimental skunkworks</span>
+</button>
+</div>
+</div>
+<!-- Conditional Hackathon Section -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col gap-space-md" id="hackathon-subpanel">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-tertiary">
+<span class="material-symbols-outlined text-[18px]">event_upcoming</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Hackathon Parameters</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-medium">Verified Circuit</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Hackathon Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="hackathon-name-input">Target Event</label>
+<div class="relative">
+<input class="w-full h-9 pl-8 pr- space-md rounded-lg bg-surface-container-high text-on-surface font-body-sm text-body-sm focus:outline-none" id="hackathon-name-input" type="text" value="HackMIT 2025"/>
+<span class="material-symbols-outlined absolute left-2 top-2 text-[16px] text-primary">verified</span>
+</div>
+</div>
+<!-- Submission Deadline -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="hackathon-deadline-input">Submission Hard Deadline</label>
+<div class="relative">
+<input class="w-full h-9 pl-8 pr- space-md rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm focus:outline-none" id="hackathon-deadline-input" type="text" value="Nov 17, 2025 · 11:59 PM EST"/>
+<span class="material-symbols-outlined absolute left-2 top-2 text-[16px] text-tertiary">schedule</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Target Track &amp; Category</label>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Best Distributed Systems</span>
+<span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">AI Infrastructure Prize ($15,000)</span>
+<button class="text-primary hover:text-primary-fixed-dim font-label-sm text-label-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span> Add Track
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 2: TECH STACK PIPELINE -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">2. Architecture &amp; Technology Stack</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-code-inline">MULTI-TAG SELECT</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="font-headline-sm text-headline-sm text-on-surface">Active Stack Tags</label>
+<div class="flex flex-wrap items-center gap-space-xs p-space-sm rounded-lg bg-surface-container min-h-[46px]" id="selected-tags-box">
+<span class="tag-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+              React
+              <button class="remove-tag text-outline hover:text-error transition-colors" data-tag="React" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="tag-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+              FastAPI
+              <button class="remove-tag text-outline hover:text-error transition-colors" data-tag="FastAPI" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="tag-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+              PyTorch
+              <button class="remove-tag text-outline hover:text-error transition-colors" data-tag="PyTorch" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="tag-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+              TailwindCSS
+              <button class="remove-tag text-outline hover:text-error transition-colors" data-tag="TailwindCSS" type="button"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<input class="bg-transparent border-0 text-on-surface font-label-sm text-label-sm placeholder:text-outline focus:outline-none flex-1 min-w-[120px]" id="custom-tag-input" placeholder="Type tag + Enter..." type="text"/>
+</div>
+</div>
+<!-- Quick Stack Suggestion Pills -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-outline">Frequently paired in hackathons:</span>
+<div class="flex flex-wrap gap-1.5" id="suggested-tags-wrapper">
+<button class="suggest-tag-btn px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add</span> Rust
+            </button>
+<button class="suggest-tag-btn px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add</span> Go
+            </button>
+<button class="suggest-tag-btn px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add</span> PostgreSQL
+            </button>
+<button class="suggest-tag-btn px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add</span> WebAssembly
+            </button>
+<button class="suggest-tag-btn px-2.5 py-1 rounded-md bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add</span> Docker
+            </button>
+</div>
+</div>
+</div>
+<!-- SECTION 3: TEAM FORMATION & ROLES -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-sm bg-tertiary"></span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">3. Squad Matrix &amp; Recruiting Roles</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline">CAPACITY ALLOCATION</span>
+</div>
+<!-- Stepper Team Size -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Target Squad Ceiling</span>
+<span class="font-body-sm text-body-sm text-outline">Including yourself. 5 builders is the gold standard for high-performance hackathons.</span>
+</div>
+<div class="flex items-center gap-space-xs self-start sm:self-auto bg-surface-container-high p-1 rounded-lg">
+<button class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-highest transition-colors" id="btn-team-decrement" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<div class="w-12 text-center font-headline-md text-headline-md text-primary" id="team-size-display">5</div>
+<button class="w-8 h-8 rounded bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-highest transition-colors" id="btn-team-increment" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+<!-- Role Roster Builder -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<label class="font-headline-sm text-headline-sm text-on-surface">Open Roles to Recruit</label>
+<span class="font-label-sm text-label-sm text-secondary" id="roles-counter-badge">2 open slots specified</span>
+</div>
+<div class="flex flex-col gap-space-xs" id="roles-list-container">
+<!-- Role Item 1 -->
+<div class="role-entry p-space-sm rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-7 h-7 rounded bg-secondary/15 text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">dns</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate role-title-text">Backend Developer</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
+<span class="role-exp-badge px-1.5 py-0.2 rounded bg-surface-container-high text-tertiary">Intermediate</span>
+<span>·</span>
+<span class="role-skill-text truncate text-on-surface-variant">FastAPI / Async / Vectors</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs self-end sm:self-auto">
+<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm">Recruiting</span>
+<button class="btn-delete-role p-1 text-outline hover:text-error transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</div>
+<!-- Role Item 2 -->
+<div class="role-entry p-space-sm rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-7 h-7 rounded bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate role-title-text">Computer Vision Engineer</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
+<span class="role-exp-badge px-1.5 py-0.2 rounded bg-surface-container-high text-secondary">Any Experience</span>
+<span>·</span>
+<span class="role-skill-text truncate text-on-surface-variant">PyTorch / OpenCV / Quantization</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs self-end sm:self-auto">
+<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm">Recruiting</span>
+<button class="btn-delete-role p-1 text-outline hover:text-error transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Add Another Open Position Dynamic Form Row -->
+<button class="w-full py-2.5 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-headline-sm text-headline-sm flex items-center justify-center gap-1.5 transition-colors" id="btn-add-role" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+            Add another open position
+          </button>
+</div>
+<!-- Recruitment Approval Switch -->
+<div class="p-space-md rounded-xl bg-surface-container flex items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">verified_user</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Screening Protocol</span>
+<span class="font-body-sm text-body-sm text-outline">Require creator review &amp; portfolio clearance before granting sprint access.</span>
+</div>
+</div>
+<!-- Radio Mode Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" id="gatekeeper-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (40%): Sticky Live Discovery Preview -->
+<div class="lg:col-span-5 flex flex-col gap-space-md lg:sticky lg:top-20">
+<!-- Studio Control Bar for Preview -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] animate-spin">sync</span>
+<span>⚡ Live Discover Feed Card Preview</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-outline">Live Broadcast</span>
+</div>
+</div>
+<!-- THE LIVE CARD PREVIEW COMPONENT -->
+<div class="relative group bg-surface-container-low rounded-xl overflow-hidden shadow-xl transition-all flex flex-col">
+<!-- Accent Glow Backdrop -->
+<div class="absolute -top-16 -right-16 w-36 h-36 bg-primary/10 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Banner Media Placeholder -->
+<div class="relative w-full h-36 bg-surface-container-high overflow-hidden">
+<div class="bg-cover bg-center w-full h-full opacity-60 group-hover:scale-105 transition-transform duration-500" data-alt="Futuristic high performance server node rack glowing with neon indigo and emerald telemetry lights in a dark data center, high detail, technical modernist, 8k" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDK0re2Ki8dUboW6PufUMytJ4diHIeO6HHku-P09ySazsVGde5GWMyFpAxsOnxZXcen38l6s0xpdEzaWWaIhQY3JKr-ldMXA4HN0waTxwuTjuIwRLAOG0T54eKgZdOfeBGANC0fHnGtAMMGjMa2CBf0CuahlABU-rT27GoGRgYfQt1mTqfY2LyPcif0k--rZ20AmnxtLftaMN8lksFMOptfpZdA5mPi2ZynNpR_Xw')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/40 to-transparent"></div>
+<!-- Event Flag Badge -->
+<div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[14px]">emoji_events</span>
+<span id="preview-event-badge">HackMIT 2025</span>
+</div>
+<!-- Urgent Countdown / Deadline Badge -->
+<div class="absolute top-3 right-3 flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[13px]">timer</span>
+<span id="preview-countdown">3d 14h left</span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Title & Pitch -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm" id="preview-recruiting-status">RECRUITING (2)</span>
+<span class="font-label-sm text-label-sm text-outline" id="preview-stage-badge">Hackathon Sprint</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface line-clamp-1" id="preview-card-title">
+              Distributed Vector Database for Edge Nodes
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2" id="preview-card-tagline">
+              Zero-dependency ultra-lightweight HNSW indexing runtime engineered for battery-constrained WebAssembly devices.
+            </p>
+</div>
+<!-- Open Roles Highlight Strip -->
+<div class="flex flex-col gap-1.5 p-space-sm rounded-lg bg-surface-container">
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span class="uppercase tracking-wider">Seeking Specialists</span>
+<span class="text-primary font-semibold" id="preview-roles-count">2 open</span>
+</div>
+<div class="flex flex-wrap gap-1" id="preview-roles-badges">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Backend Developer</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Computer Vision Engineer</span>
+</div>
+</div>
+<!-- Tech Stack Pill Group -->
+<div class="flex items-center gap-1.5 flex-wrap" id="preview-stack-badges">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-code-inline">React</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-code-inline">FastAPI</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-code-inline">PyTorch</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-code-inline">TailwindCSS</span>
+</div>
+<!-- Roster Slot Avatar Bar -->
+<div class="pt-space-xs flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Squad Allocation</span>
+<span class="font-headline-sm text-headline-sm text-on-surface" id="preview-slot-fraction">1 / 5 builders</span>
+</div>
+<!-- Avatar Slots Visualizer -->
+<div class="flex items-center -space-x-2" id="preview-avatar-slots">
+<!-- Creator (Filled) -->
+<div class="relative w-8 h-8 rounded-full overflow-hidden shadow">
+<img alt="Alex Rivera" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxoK6r7cWVSAaZ8X0J7ZMuT-ZajQaVYHCaFqpGvGjAmiUHLeMt4a60pf4YoEVpXcIZOXWbxdOlczjfOzo7H8aGEUonKAVi-OaEG4h_bKqn1o7IJzmG-nIJMkt1RP2unSj-MbbPT7kLvp_dLsNawHedoDsY4td7ieA0w0JksV_716cKIZc8KgtyzeIuLWbvzBxKiLFwujcqrL4X27zLIJxxZUGRfrs1kSyzSAvYvg"/>
+</div>
+<!-- Empty Slot 1 -->
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+</div>
+<!-- Empty Slot 2 -->
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+</div>
+<!-- Empty Slot 3 -->
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+</div>
+<!-- Empty Slot 4 -->
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Simulator on Card -->
+<div class="pt-2 flex items-center gap-2">
+<button class="w-full py-2 px-space-md rounded-lg bg-surface-container text-on-surface font-headline-sm text-headline-sm flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+              Inspect Rally
+            </button>
+<button class="w-full py-2 px-space-md rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity" type="button">
+<span class="material-symbols-outlined text-[16px]">send</span>
+              Apply to Role
+            </button>
+</div>
+</div>
+</div>
+<!-- Quick Guidance & Safety Checklist -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-space-xs text-primary font-headline-sm text-headline-sm">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+          Rally Formation Principles
+        </div>
+<p class="text-outline">
+          Teams specifying exact technical constraints receive <strong class="text-on-surface">3.8x faster</strong> high-intent applications from GitHub and LinkedIn builder networks.
+        </p>
+<div class="flex items-center gap-2 pt-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-secondary">Auto-sync with Hackathon Discord channels</span>
+</div>
+</div>
+</div>
+</div>
+<!-- FIXED BOTTOM ACTION BAR / DOCK -->
+<div class="sticky bottom-0 z-30 w-full mt-space-xl p-space-md rounded-xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<button class="text-outline hover:text-on-surface font-body-md text-body-md transition-colors px-2 py-1" type="button">
+        Discard Form
+      </button>
+<div class="h-4 w-px bg-surface-container-highest hidden sm:block"></div>
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-outline">
+<span class="material-symbols-outlined text-[16px] text-secondary">cloud_done</span>
+<span>Local snapshot saved 24s ago</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="px-space-lg py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-headline-sm transition-colors" type="button">
+        Save as Draft
+      </button>
+<button class="px-space-xl py-2.5 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm flex items-center justify-center gap-2 hover:opacity-95 shadow-md transition-all" id="btn-submit-rally" type="button">
+<span>Continue to Review &amp; Launch</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Micro-Modal for Quick Role Adding -->
+<div class="fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-sm flex items-center justify-center hidden p-4" id="role-modal">
+<div class="w-full max-w-md bg-surface-container-low rounded-xl p-space-lg shadow-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-md text-headline-md text-on-surface">Add Builder Archetype</h4>
+<button class="text-outline hover:text-on-surface" id="btn-close-modal" type="button"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="new-role-name">Role Specialization</label>
+<input class="h-9 px-space-md rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none" id="new-role-name" placeholder="e.g. Smart Contract Auditor" type="text"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="new-role-exp">Experience Expectation</label>
+<select class="h-9 px-space-md rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none" id="new-role-exp">
+<option value="Any Experience">Any Experience (Mentorship available)</option>
+<option selected="" value="Intermediate">Intermediate (Independent shipping)</option>
+<option value="Senior / Lead">Senior / Architecture Lead</option>
+</select>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="new-role-skills">Primary Stack Focus</label>
+<input class="h-9 px-space-md rounded bg-surface-container text-on-surface font-body-sm text-body-sm focus:outline-none" id="new-role-skills" placeholder="e.g. Solidity / Foundry / Slither" type="text"/>
+</div>
+<div class="flex items-center justify-end gap-space-xs mt-2">
+<button class="px-space-md py-2 rounded text-outline hover:text-on-surface font-body-sm text-body-sm" id="btn-cancel-role" type="button">Cancel</button>
+<button class="px-space-lg py-2 rounded bg-primary-container text-on-primary-container font-headline-sm text-headline-sm" id="btn-save-role" type="button">Append Role</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initRallyStudio() {
+    // Inputs & Preview DOM elements
+    const titleInput = document.getElementById('project-title-input');
+    const taglineInput = document.getElementById('project-tagline-input');
+    const titlePreview = document.getElementById('preview-card-title');
+    const taglinePreview = document.getElementById('preview-card-tagline');
+    const titleCount = document.getElementById('title-char-count');
+    const taglineCount = document.getElementById('tagline-char-count');
+
+    const hackathonSubpanel = document.getElementById('hackathon-subpanel');
+    const hackathonNameInput = document.getElementById('hackathon-name-input');
+    const previewEventBadge = document.getElementById('preview-event-badge');
+    const previewStageBadge = document.getElementById('preview-stage-badge');
+
+    const teamSizeDisplay = document.getElementById('team-size-display');
+    const btnTeamDec = document.getElementById('btn-team-decrement');
+    const btnTeamInc = document.getElementById('btn-team-increment');
+    const previewSlotFraction = document.getElementById('preview-slot-fraction');
+    const previewAvatarSlots = document.getElementById('preview-avatar-slots');
+
+    const selectedTagsBox = document.getElementById('selected-tags-box');
+    const customTagInput = document.getElementById('custom-tag-input');
+    const suggestedTagsWrapper = document.getElementById('suggested-tags-wrapper');
+    const previewStackBadges = document.getElementById('preview-stack-badges');
+
+    const rolesListContainer = document.getElementById('roles-list-container');
+    const previewRolesBadges = document.getElementById('preview-roles-badges');
+    const previewRolesCount = document.getElementById('preview-roles-count');
+    const rolesCounterBadge = document.getElementById('roles-counter-badge');
+    const previewRecruitingStatus = document.getElementById('preview-recruiting-status');
+
+    let currentTeamSize = 5;
+    let tags = ['React', 'FastAPI', 'PyTorch', 'TailwindCSS'];
+
+    // 1. Text sync
+    if (titleInput && titlePreview) {
+      titleInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        titlePreview.textContent = val || 'Untitled Rally Project';
+        if (titleCount) titleCount.textContent = e.target.value.length;
+      });
+    }
+
+    if (taglineInput && taglinePreview) {
+      taglineInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        taglinePreview.textContent = val || 'No elevator pitch defined yet.';
+        if (taglineCount) taglineCount.textContent = e.target.value.length;
+      });
+    }
+
+    // 2. Project Type Selector
+    const typeCards = document.querySelectorAll('.project-type-card');
+    typeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        typeCards.forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary-container');
+          c.classList.add('bg-surface-container', 'text-on-surface');
+          const check = c.querySelector('.material-symbols-outlined:last-child');
+          if (check) check.classList.add('opacity-0');
+        });
+        card.classList.remove('bg-surface-container', 'text-on-surface');
+        card.classList.add('bg-primary-container', 'text-on-primary-container');
+        const check = card.querySelector('.material-symbols-outlined:last-child');
+        if (check) check.classList.remove('opacity-0');
+
+        const type = card.getAttribute('data-type');
+        if (type === 'hackathon') {
+          if (hackathonSubpanel) hackathonSubpanel.style.display = 'flex';
+          if (previewEventBadge) previewEventBadge.style.display = 'inline-flex';
+          if (previewStageBadge) previewStageBadge.textContent = 'Hackathon Sprint';
+        } else {
+          if (hackathonSubpanel) hackathonSubpanel.style.display = 'none';
+          if (previewEventBadge) previewEventBadge.style.display = 'none';
+          if (previewStageBadge) previewStageBadge.textContent = type.toUpperCase() + ' Track';
+        }
+      });
+    });
+
+    if (hackathonNameInput && previewEventBadge) {
+      hackathonNameInput.addEventListener('input', (e) => {
+        previewEventBadge.textContent = e.target.value || 'Featured Hackathon';
+      });
+    }
+
+    // 3. Team Stepper
+    function renderAvatarSlots() {
+      if (teamSizeDisplay) teamSizeDisplay.textContent = currentTeamSize;
+      if (previewSlotFraction) previewSlotFraction.textContent = `1 / ${currentTeamSize} builders`;
+      
+      if (!previewAvatarSlots) return;
+      // Preserve Creator Avatar (first child)
+      const creatorAvatar = previewAvatarSlots.firstElementChild;
+      previewAvatarSlots.innerHTML = '';
+      if (creatorAvatar) previewAvatarSlots.appendChild(creatorAvatar);
+
+      const emptyCount = Math.max(0, currentTeamSize - 1);
+      for (let i = 0; i < emptyCount; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-outline font-label-sm text-label-sm';
+        slot.innerHTML = '<span class="material-symbols-outlined text-[14px]">person_add</span>';
+        previewAvatarSlots.appendChild(slot);
+      }
+    }
+
+    if (btnTeamDec) {
+      btnTeamDec.addEventListener('click', () => {
+        if (currentTeamSize > 2) {
+          currentTeamSize--;
+          renderAvatarSlots();
+        }
+      });
+    }
+
+    if (btnTeamInc) {
+      btnTeamInc.addEventListener('click', () => {
+        if (currentTeamSize < 8) {
+          currentTeamSize++;
+          renderAvatarSlots();
+        }
+      });
+    }
+
+    // 4. Tags Pipeline
+    function refreshTags() {
+      if (!selectedTagsBox || !previewStackBadges) return;
+      
+      // Update interactive tag container (except the input)
+      const pills = selectedTagsBox.querySelectorAll('.tag-pill');
+      pills.forEach(p => p.remove());
+
+      tags.forEach(tag => {
+        const pill = document.createElement('span');
+        pill.className = 'tag-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm';
+        pill.innerHTML = `${tag} <button type="button" class="remove-tag text-outline hover:text-error transition-colors" data-tag="${tag}"><span class="material-symbols-outlined text-[14px]">close</span></button>`;
+        selectedTagsBox.insertBefore(pill, customTagInput);
+      });
+
+      // Update Preview Card Badges
+      previewStackBadges.innerHTML = '';
+      tags.forEach(tag => {
+        const previewBadge = document.createElement('span');
+        previewBadge.className = 'px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-code-inline';
+        previewBadge.textContent = tag;
+        previewStackBadges.appendChild(previewBadge);
+      });
+
+      // Re-bind remove buttons
+      document.querySelectorAll('.remove-tag').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const t = btn.getAttribute('data-tag');
+          tags = tags.filter(x => x !== t);
+          refreshTags();
+        });
+      });
+    }
+
+    if (customTagInput) {
+      customTagInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = customTagInput.value.trim();
+          if (val && !tags.includes(val)) {
+            tags.push(val);
+            customTagInput.value = '';
+            refreshTags();
+          }
+        }
+      });
+    }
+
+    if (suggestedTagsWrapper) {
+      suggestedTagsWrapper.addEventListener('click', (e) => {
+        const btn = e.target.closest('.suggest-tag-btn');
+        if (!btn) return;
+        const text = btn.textContent.trim().replace(/^add\s+/, '');
+        if (!tags.includes(text)) {
+          tags.push(text);
+          refreshTags();
+        }
+      });
+    }
+
+    // 5. Dynamic Roles Engine & Sync
+    function syncRolesToPreview() {
+      if (!rolesListContainer || !previewRolesBadges) return;
+      const roleTitles = [];
+      const roleElements = rolesListContainer.querySelectorAll('.role-entry');
+      
+      roleElements.forEach(elem => {
+        const t = elem.querySelector('.role-title-text');
+        if (t) roleTitles.push(t.textContent.trim());
+      });
+
+      previewRolesBadges.innerHTML = '';
+      roleTitles.forEach(title => {
+        const b = document.createElement('span');
+        b.className = 'px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm';
+        b.textContent = title;
+        previewRolesBadges.appendChild(b);
+      });
+
+      const count = roleTitles.length;
+      if (previewRolesCount) previewRolesCount.textContent = `${count} open`;
+      if (rolesCounterBadge) rolesCounterBadge.textContent = `${count} open slots specified`;
+      if (previewRecruitingStatus) previewRecruitingStatus.textContent = `RECRUITING (${count})`;
+    }
+
+    // Role deletion event delegation
+    if (rolesListContainer) {
+      rolesListContainer.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.btn-delete-role');
+        if (delBtn) {
+          const entry = delBtn.closest('.role-entry');
+          if (entry) {
+            entry.remove();
+            syncRolesToPreview();
+          }
+        }
+      });
+    }
+
+    // Role Add Modal Triggers
+    const roleModal = document.getElementById('role-modal');
+    const btnAddRole = document.getElementById('btn-add-role');
+    const btnCloseModal = document.getElementById('btn-close-modal');
+    const btnCancelRole = document.getElementById('btn-cancel-role');
+    const btnSaveRole = document.getElementById('btn-save-role');
+
+    const newRoleName = document.getElementById('new-role-name');
+    const newRoleExp = document.getElementById('new-role-exp');
+    const newRoleSkills = document.getElementById('new-role-skills');
+
+    function toggleRoleModal(show) {
+      if (!roleModal) return;
+      if (show) {
+        roleModal.classList.remove('hidden');
+        if (newRoleName) newRoleName.focus();
+      } else {
+        roleModal.classList.add('hidden');
+        if (newRoleName) newRoleName.value = '';
+        if (newRoleSkills) newRoleSkills.value = '';
+      }
+    }
+
+    if (btnAddRole) btnAddRole.addEventListener('click', () => toggleRoleModal(true));
+    if (btnCloseModal) btnCloseModal.addEventListener('click', () => toggleRoleModal(false));
+    if (btnCancelRole) btnCancelRole.addEventListener('click', () => toggleRoleModal(false));
+
+    if (btnSaveRole) {
+      btnSaveRole.addEventListener('click', () => {
+        const rName = newRoleName.value.trim() || 'Frontend Architect';
+        const rExp = newRoleExp.value || 'Intermediate';
+        const rSkills = newRoleSkills.value.trim() || 'Next.js / WebGL / Canvas';
+
+        const newRow = document.createElement('div');
+        newRow.className = 'role-entry p-space-sm rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm animate-fade-in';
+        newRow.innerHTML = `
+          <div class="flex items-center gap-space-sm min-w-0">
+            <div class="w-7 h-7 rounded bg-tertiary/15 text-tertiary flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-[16px]">code_blocks</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline-sm text-headline-sm text-on-surface truncate role-title-text">${rName}</span>
+              <div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
+                <span class="role-exp-badge px-1.5 py-0.2 rounded bg-surface-container-high text-tertiary">${rExp}</span>
+                <span>·</span>
+                <span class="role-skill-text truncate text-on-surface-variant">${rSkills}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-space-xs self-end sm:self-auto">
+            <span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm">Recruiting</span>
+            <button type="button" class="btn-delete-role p-1 text-outline hover:text-error transition-colors"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </div>
+        `;
+
+        rolesListContainer.appendChild(newRow);
+        toggleRoleModal(false);
+        syncRolesToPreview();
+      });
+    }
+
+    // Launch Dispatch Simulation
+    const btnSubmitRally = document.getElementById('btn-submit-rally');
+    if (btnSubmitRally) {
+      btnSubmitRally.addEventListener('click', () => {
+        btnSubmitRally.innerHTML = `
+          <span class="material-symbols-outlined text-[18px] animate-spin">refresh</span>
+          <span>Broadcasting Rally...</span>
+        `;
+        setTimeout(() => {
+          btnSubmitRally.classList.remove('bg-primary-container', 'text-on-primary-container');
+          btnSubmitRally.classList.add('bg-secondary-container', 'text-on-secondary-container');
+          btnSubmitRally.innerHTML = `
+            <span class="material-symbols-outlined text-[18px]">check</span>
+            <span>Rally Published to Feed!</span>
+          `;
+        }, 800);
+      });
+    }
+
+    // Initial sync run
+    refreshTags();
+    renderAvatarSlots();
+    syncRolesToPreview();
+  })();
+</script></main></div></body></html>
