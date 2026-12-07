@@ -19,6 +19,10 @@ spring:
 server:
   forward-headers-strategy: native
 
+jwt:
+  # Must be provided via JWT_SECRET env var in production (Base64-encoded, >= 32 decoded bytes); no fallback.
+  secret: ${JWT_SECRET}
+
 logging:
   level:
     com.rally: INFO

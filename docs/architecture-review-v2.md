@@ -1231,7 +1231,7 @@ Each phase has a gate: nothing in the next phase begins until the gate is verifi
 | #       | Decision                                   | Recommended                                             | Alternative        | Status                |
 | ------- | ------------------------------------------ | ------------------------------------------------------- | ------------------ | --------------------- |
 | **D1**  | Redis timing                               | Defer to Phase 7                                        | Add in Phase 1     | **Requires approval** |
-| **D2**  | JWT signing algorithm                      | HS256                                                   | RS256              | **Requires approval** |
+| **D2**  | JWT signing algorithm                      | HS256                                                   | RS256              | **Approved (HS256)**  |
 | **D3**  | Reapplication after rejection              | Allow (new row)                                         | Block permanently  | **Requires approval** |
 | **D4**  | Rejoining after leaving                    | Allow (new membership row via normal flow)              | Block permanently  | **Requires approval** |
 | **D5**  | Auto-reopen recruitment when member leaves | Yes                                                     | Manual only        | **Requires approval** |
@@ -1262,6 +1262,7 @@ Each phase has a gate: nothing in the next phase begins until the gate is verifi
 | Testcontainers for integration tests                              | ✅        |
 | Render.com for initial deployment                                 | ✅        |
 | Do not include roles in JWT claims                                | ✅        |
+| JWT signing algorithm: HS256 (D2)                                 | ✅        |
 
 ### Technical Risks
 
@@ -1698,6 +1699,7 @@ What should **not** exist yet:
 - [x] Flyway for migrations from day one
 - [x] Testcontainers for integration tests
 - [x] Do not include roles in JWT claims
+- [x] JWT signing algorithm: HS256 (D2 — approved)
 - [x] Refresh token rotation on use
 - [x] Reuse detection: revoke all tokens on reuse
 - [x] LiveKit for video meetings (later phase)
@@ -1709,7 +1711,7 @@ What should **not** exist yet:
 | #      | Decision                                   | Recommended           | Alternative                    |
 | ------ | ------------------------------------------ | --------------------- | ------------------------------ |
 | **D1** | Redis timing                               | Defer to Phase 7      | Add in Phase 1                 |
-| **D2** | JWT algorithm                              | HS256                 | RS256                          |
+| **D2** | JWT algorithm                              | HS256 (**Approved**)  | RS256                          |
 | **D3** | Reapplication after rejection              | Allow (new row)       | Block permanently              |
 | **D4** | Rejoining after leaving                    | Allow via normal flow | Block permanently              |
 | **D5** | Auto-reopen recruitment when member leaves | Yes                   | Manual only                    |

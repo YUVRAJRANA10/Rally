@@ -54,7 +54,7 @@ class AuthServiceTest {
     void setUp() {
         passwordEncoder = new BCryptPasswordEncoder(4);
         jwtService = new JwtService(
-                "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970",
+                "cmFsbHktdGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5ISE=",
                 900_000L,
                 2_592_000_000L
         );

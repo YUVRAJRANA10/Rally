@@ -16,6 +16,10 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+jwt:
+  # Development-only Base64 secret (32 bytes / 256 bits). Override via JWT_SECRET if needed.
+  secret: ${JWT_SECRET:cmFsbHktbG9jYWwtZGV2LW9ubHktand0LXNlY3JldCE=}
+
 logging:
   level:
     com.rally: DEBUG
