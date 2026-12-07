@@ -2,6 +2,8 @@ package com.rally.auth.controller;
 
 import com.rally.auth.dto.AuthResponse;
 import com.rally.auth.dto.LoginRequest;
+import com.rally.auth.dto.LogoutRequest;
+import com.rally.auth.dto.RefreshRequest;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.dto.UserIdentityResponse;
 import com.rally.auth.service.AuthService;
@@ -37,6 +39,19 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        AuthResponse response = authService.refresh(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody LogoutRequest request) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        authService.logout(currentUserId, request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")

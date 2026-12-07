@@ -3,10 +3,13 @@ package com.rally.auth;
 import com.rally.auth.domain.User;
 import com.rally.auth.dto.AuthResponse;
 import com.rally.auth.dto.LoginRequest;
+import com.rally.auth.dto.LogoutRequest;
+import com.rally.auth.dto.RefreshRequest;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.dto.UserIdentityResponse;
 import com.rally.auth.repository.UserRepository;
 import com.rally.auth.service.AuthService;
+import com.rally.auth.service.RefreshTokenService;
 import com.rally.profile.domain.UserProfile;
 import com.rally.profile.service.ProfileService;
 import com.rally.shared.exception.ConflictException;
@@ -46,6 +49,9 @@ class AuthServiceTest {
     @Mock
     private ProfileService profileService;
 
+    @Mock
+    private RefreshTokenService refreshTokenService;
+
     private PasswordEncoder passwordEncoder;
     private JwtService jwtService;
     private AuthService authService;
@@ -58,11 +64,11 @@ class AuthServiceTest {
                 900_000L,
                 2_592_000_000L
         );
-        authService = new AuthService(userRepository, profileService, passwordEncoder, jwtService);
+        authService = new AuthService(userRepository, profileService, refreshTokenService, passwordEncoder, jwtService);
     }
 
     @Test
-    @DisplayName("Should normalize email, hash password, create profile, and return access token on register")
+    @DisplayName("Should normalize email, hash password, create profile, and return tokens on register")
     void registerSuccess() {
         UUID userId = UUID.randomUUID();
         when(userRepository.existsByEmail("alice@example.com")).thenReturn(false);
@@ -73,6 +79,7 @@ class AuthServiceTest {
             return u;
         });
         when(profileService.createInitialProfile(userId, "Alice")).thenReturn(new UserProfile(userId, "Alice"));
+        when(refreshTokenService.issueRefreshToken(userId)).thenReturn("opaque-refresh-token");
 
         AuthResponse response = authService.register(new RegisterRequest("  Alice@Example.com ", "StrongPass123", " Alice "));
 
@@ -85,7 +92,9 @@ class AuthServiceTest {
         assertThat(passwordEncoder.matches("StrongPass123", saved.getPasswordHash())).isTrue();
 
         verify(profileService).createInitialProfile(userId, "Alice");
+        verify(refreshTokenService).issueRefreshToken(userId);
         assertThat(response.accessToken()).isNotBlank();
+        assertThat(response.refreshToken()).isEqualTo("opaque-refresh-token");
         assertThat(response.tokenType()).isEqualTo("Bearer");
         assertThat(response.expiresIn()).isEqualTo(900L);
         assertThat(response.user().id()).isEqualTo(userId);
@@ -120,7 +129,7 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Should authenticate valid credentials and return access token")
+    @DisplayName("Should authenticate valid credentials and return access and refresh tokens")
     void loginSuccess() {
         UUID userId = UUID.randomUUID();
         User user = new User("alice@example.com", passwordEncoder.encode("StrongPass123"));
@@ -128,12 +137,41 @@ class AuthServiceTest {
 
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
         when(profileService.getDisplayName(userId)).thenReturn("Alice");
+        when(refreshTokenService.issueRefreshToken(userId)).thenReturn("login-refresh-token");
 
         AuthResponse response = authService.login(new LoginRequest("ALICE@example.com", "StrongPass123"));
 
         assertThat(jwtService.validateToken(response.accessToken())).isTrue();
         assertThat(jwtService.extractUserId(response.accessToken())).isEqualTo(userId);
+        assertThat(response.refreshToken()).isEqualTo("login-refresh-token");
         assertThat(response.user().displayName()).isEqualTo("Alice");
+    }
+
+    @Test
+    @DisplayName("Should rotate refresh token and issue new access token")
+    void refreshSuccess() {
+        UUID userId = UUID.randomUUID();
+        User user = new User("alice@example.com", "hash");
+        ReflectionTestUtils.setField(user, "id", userId);
+
+        when(refreshTokenService.rotateRefreshToken("old-refresh"))
+                .thenReturn(new RefreshTokenService.RotatedToken(userId, "new-refresh"));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(profileService.getDisplayName(userId)).thenReturn("Alice");
+
+        AuthResponse response = authService.refresh(new RefreshRequest("old-refresh"));
+
+        assertThat(jwtService.validateToken(response.accessToken())).isTrue();
+        assertThat(response.refreshToken()).isEqualTo("new-refresh");
+    }
+
+    @Test
+    @DisplayName("Should delegate logout revocation to RefreshTokenService")
+    void logoutDelegatesToRefreshTokenService() {
+        UUID userId = UUID.randomUUID();
+        authService.logout(userId, new LogoutRequest("my-refresh-token"));
+
+        verify(refreshTokenService).revokeOnLogout(userId, "my-refresh-token");
     }
 
     @Test

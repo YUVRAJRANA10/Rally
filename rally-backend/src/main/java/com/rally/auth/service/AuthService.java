@@ -3,6 +3,8 @@ package com.rally.auth.service;
 import com.rally.auth.domain.User;
 import com.rally.auth.dto.AuthResponse;
 import com.rally.auth.dto.LoginRequest;
+import com.rally.auth.dto.LogoutRequest;
+import com.rally.auth.dto.RefreshRequest;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.dto.UserIdentityResponse;
 import com.rally.auth.repository.UserRepository;
@@ -28,16 +30,19 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final ProfileService profileService;
+    private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
             ProfileService profileService,
+            RefreshTokenService refreshTokenService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService) {
         this.userRepository = userRepository;
         this.profileService = profileService;
+        this.refreshTokenService = refreshTokenService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -62,10 +67,11 @@ public class AuthService {
         }
 
         UserProfile profile = profileService.createInitialProfile(savedUser.getId(), normalizedDisplayName);
-        return buildAuthResponse(savedUser, profile.getDisplayName());
+        String refreshToken = refreshTokenService.issueRefreshToken(savedUser.getId());
+        return buildAuthResponse(savedUser, profile.getDisplayName(), refreshToken);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         String normalizedEmail = normalizeEmail(request.email());
 
@@ -81,7 +87,29 @@ public class AuthService {
         }
 
         String displayName = profileService.getDisplayName(user.getId());
-        return buildAuthResponse(user, displayName);
+        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
+        return buildAuthResponse(user, displayName, refreshToken);
+    }
+
+    @Transactional(noRollbackFor = {RefreshTokenReuseException.class, DisabledException.class})
+    public AuthResponse refresh(RefreshRequest request) {
+        RefreshTokenService.RotatedToken rotated = refreshTokenService.rotateRefreshToken(request.refreshToken());
+
+        User user = userRepository.findById(rotated.userId())
+                .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+
+        if (!user.isActive()) {
+            refreshTokenService.revokeAllForUser(user.getId());
+            throw new DisabledException("Account is disabled");
+        }
+
+        String displayName = profileService.getDisplayName(user.getId());
+        return buildAuthResponse(user, displayName, rotated.refreshToken());
+    }
+
+    @Transactional
+    public void logout(UUID currentUserId, LogoutRequest request) {
+        refreshTokenService.revokeOnLogout(currentUserId, request.refreshToken());
     }
 
     @Transactional(readOnly = true)
@@ -102,7 +130,7 @@ public class AuthService {
         );
     }
 
-    private AuthResponse buildAuthResponse(User user, String displayName) {
+    private AuthResponse buildAuthResponse(User user, String displayName, String refreshToken) {
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail());
         long expiresInSeconds = jwtService.getAccessTokenExpirationMs() / 1000;
         UserIdentityResponse identity = new UserIdentityResponse(
@@ -111,7 +139,7 @@ public class AuthService {
                 displayName,
                 user.getCreatedAt()
         );
-        return new AuthResponse(accessToken, TOKEN_TYPE, expiresInSeconds, identity);
+        return new AuthResponse(accessToken, refreshToken, TOKEN_TYPE, expiresInSeconds, identity);
     }
 
     private String normalizeEmail(String email) {
