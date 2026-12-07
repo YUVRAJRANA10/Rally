@@ -5,6 +5,7 @@ import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.GlobalExceptionHandler;
 import com.rally.shared.exception.NotFoundException;
+import com.rally.shared.security.AuthRateLimitFilter;
 import com.rally.shared.security.JwtAuthenticationFilter;
 import com.rally.shared.security.JwtService;
 import jakarta.validation.Valid;
@@ -34,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
     SecurityConfig.class,
     JwtAuthenticationFilter.class,
+    AuthRateLimitFilter.class,
     GlobalExceptionHandlerTest.TestController.class,
     GlobalExceptionHandler.class
 })

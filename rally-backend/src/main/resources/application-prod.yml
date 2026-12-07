@@ -19,6 +19,12 @@ spring:
 server:
   forward-headers-strategy: native
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 jwt:
   # Must be provided via JWT_SECRET env var in production (Base64-encoded, >= 32 decoded bytes); no fallback.
   secret: ${JWT_SECRET}

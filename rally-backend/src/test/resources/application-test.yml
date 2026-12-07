@@ -25,3 +25,7 @@ jwt:
   secret: cmFsbHktdGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5ISE=
   access-token-expiration-ms: 900000
   refresh-token-expiration-ms: 2592000000
+
+rally:
+  rate-limit:
+    enabled: false

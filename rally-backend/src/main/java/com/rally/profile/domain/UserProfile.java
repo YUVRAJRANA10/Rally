@@ -2,7 +2,14 @@ package com.rally.profile.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.PrePersist;
@@ -12,6 +19,8 @@ import jakarta.persistence.Transient;
 import org.springframework.data.domain.Persistable;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -37,8 +46,18 @@ public class UserProfile implements Persistable<UUID> {
     @Column(name = "portfolio_url", length = 2048)
     private String portfolioUrl;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "availability", length = 30)
-    private String availability;
+    private Availability availability;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "profile_skills",
+            joinColumns = @JoinColumn(name = "profile_user_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    @OrderBy("name ASC")
+    private Set<Skill> skills = new LinkedHashSet<>();
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -120,12 +139,23 @@ public class UserProfile implements Persistable<UUID> {
         this.portfolioUrl = portfolioUrl;
     }
 
-    public String getAvailability() {
+    public Availability getAvailability() {
         return availability;
     }
 
-    public void setAvailability(String availability) {
+    public void setAvailability(Availability availability) {
         this.availability = availability;
+    }
+
+    public Set<Skill> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(Set<Skill> skills) {
+        this.skills.clear();
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public Instant getUpdatedAt() {
