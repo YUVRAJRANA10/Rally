@@ -1,0 +1,65 @@
+package com.rally.membership.service;
+
+import com.rally.membership.domain.MemberRole;
+import com.rally.membership.domain.Membership;
+import com.rally.membership.dto.MemberResponse;
+import com.rally.membership.repository.MembershipRepository;
+import com.rally.profile.service.ProfileService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class MembershipService {
+
+    private final MembershipRepository membershipRepository;
+    private final ProfileService profileService;
+
+    public MembershipService(MembershipRepository membershipRepository, ProfileService profileService) {
+        this.membershipRepository = membershipRepository;
+        this.profileService = profileService;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Membership createOwnerMembership(UUID rallyId, UUID ownerId) {
+        Membership ownerMembership = new Membership(rallyId, ownerId, MemberRole.OWNER, null);
+        return membershipRepository.save(ownerMembership);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isActiveMember(UUID rallyId, UUID userId) {
+        if (userId == null) {
+            return false;
+        }
+        return membershipRepository.existsByRallyIdAndUserIdAndLeftAtIsNull(rallyId, userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MemberResponse> getActiveMembers(UUID rallyId) {
+        List<Membership> memberships = membershipRepository.findAllByRallyIdAndLeftAtIsNullOrderByJoinedAtAsc(rallyId);
+        Set<UUID> userIds = memberships.stream().map(Membership::getUserId).collect(Collectors.toSet());
+        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+
+        return memberships.stream()
+                .map(m -> new MemberResponse(
+                        m.getUserId(),
+                        displayNames.getOrDefault(m.getUserId(), "Unknown"),
+                        m.getRole(),
+                        m.getJoinedAt()
+                ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> getActiveRallyIdsForUser(UUID userId) {
+        return membershipRepository.findAllByUserIdAndLeftAtIsNullOrderByJoinedAtDesc(userId).stream()
+                .map(Membership::getRallyId)
+                .toList();
+    }
+}

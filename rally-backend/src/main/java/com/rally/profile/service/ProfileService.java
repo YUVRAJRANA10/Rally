@@ -13,10 +13,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class ProfileService {
@@ -80,6 +84,34 @@ public class ProfileService {
         return skills.stream()
                 .map(skill -> new SkillResponse(skill.getId(), skill.getName()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Integer, SkillResponse> getSkillsByIds(Collection<Integer> skillIds) {
+        if (skillIds == null || skillIds.isEmpty()) {
+            return Map.of();
+        }
+        Set<Integer> uniqueIds = new LinkedHashSet<>(skillIds);
+        List<Skill> found = skillRepository.findAllByIdIn(uniqueIds);
+        if (found.size() != uniqueIds.size()) {
+            throw new NotFoundException("One or more requested skills were not found");
+        }
+        return found.stream()
+                .collect(Collectors.toMap(
+                        Skill::getId,
+                        skill -> new SkillResponse(skill.getId(), skill.getName()),
+                        (a, b) -> a,
+                        LinkedHashMap::new
+                ));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getDisplayNamesByUserIds(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        return profileRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(UserProfile::getUserId, UserProfile::getDisplayName));
     }
 
     private Set<Skill> resolveSkills(Set<Integer> skillIds) {

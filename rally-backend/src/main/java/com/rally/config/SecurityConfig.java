@@ -69,6 +69,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/users/me/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/users/*/profile").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/skills").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/rallies", "/api/v1/rallies/*").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()
             )

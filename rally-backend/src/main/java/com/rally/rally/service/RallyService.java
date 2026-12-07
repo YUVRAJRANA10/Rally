@@ -1,0 +1,209 @@
+package com.rally.rally.service;
+
+import com.rally.membership.dto.MemberResponse;
+import com.rally.membership.service.MembershipService;
+import com.rally.profile.service.ProfileService;
+import com.rally.rally.domain.OpenRole;
+import com.rally.rally.domain.Rally;
+import com.rally.rally.domain.RallyStatus;
+import com.rally.rally.domain.RecruitmentStatus;
+import com.rally.rally.dto.CreateRallyRequest;
+import com.rally.rally.dto.OpenRoleRequest;
+import com.rally.rally.dto.RallyResponse;
+import com.rally.rally.dto.UpdateRallyRequest;
+import com.rally.rally.dto.UpdateRallyStatusRequest;
+import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
+import com.rally.rally.repository.RallyRepository;
+import com.rally.shared.exception.BadRequestException;
+import com.rally.shared.exception.ConflictException;
+import com.rally.shared.exception.NotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class RallyService {
+
+    private final RallyRepository rallyRepository;
+    private final MembershipService membershipService;
+    private final ProfileService profileService;
+    private final RallyMapper rallyMapper;
+
+    public RallyService(
+            RallyRepository rallyRepository,
+            MembershipService membershipService,
+            ProfileService profileService,
+            RallyMapper rallyMapper) {
+        this.rallyRepository = rallyRepository;
+        this.membershipService = membershipService;
+        this.profileService = profileService;
+        this.rallyMapper = rallyMapper;
+    }
+
+    @Transactional
+    public RallyResponse createRally(UUID ownerId, CreateRallyRequest request) {
+        validateDeadlines(request.recruitmentDeadline(), request.projectDeadline());
+        validateRoleSkills(request.openRoles());
+
+        boolean isPublic = request.isPublic() == null || request.isPublic();
+        Rally rally = new Rally(
+                ownerId,
+                request.title().trim(),
+                request.description().trim(),
+                request.category(),
+                request.maxMembers(),
+                request.recruitmentDeadline(),
+                request.projectDeadline(),
+                isPublic
+        );
+
+        attachOpenRoles(rally, request.openRoles());
+        Rally saved = rallyRepository.saveAndFlush(rally);
+
+        membershipService.createOwnerMembership(saved.getId(), ownerId);
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, ownerId, members);
+    }
+
+    @Transactional
+    public RallyResponse updateRally(UUID rallyId, UUID currentUserId, UpdateRallyRequest request) {
+        Rally rally = findRallyOrThrow(rallyId);
+
+        if (rally.getStatus() == RallyStatus.ARCHIVED) {
+            throw new ConflictException("Archived rallies cannot be modified");
+        }
+        if (request.maxMembers() < rally.getCurrentMemberCount()) {
+            throw new ConflictException(
+                    "Max members cannot be less than current member count (" + rally.getCurrentMemberCount() + ")");
+        }
+
+        validateDeadlines(request.recruitmentDeadline(), request.projectDeadline());
+        validateRoleSkills(request.openRoles());
+
+        rally.setTitle(request.title().trim());
+        rally.setDescription(request.description().trim());
+        rally.setCategory(request.category());
+        rally.setMaxMembers(request.maxMembers());
+        rally.setRecruitmentDeadline(request.recruitmentDeadline());
+        rally.setProjectDeadline(request.projectDeadline());
+        if (request.isPublic() != null) {
+            rally.setPublic(request.isPublic());
+        }
+
+        if (rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
+            rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
+        }
+
+        if (request.openRoles() != null) {
+            rally.getOpenRoles().clear();
+            rallyRepository.flush();
+            attachOpenRoles(rally, request.openRoles());
+        }
+
+        Rally saved = rallyRepository.saveAndFlush(rally);
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, currentUserId, members);
+    }
+
+    @Transactional
+    public RallyResponse updateStatus(UUID rallyId, UUID currentUserId, UpdateRallyStatusRequest request) {
+        Rally rally = findRallyOrThrow(rallyId);
+        RallyStatus current = rally.getStatus();
+        RallyStatus target = request.status();
+
+        if (!isValidStatusTransition(current, target)) {
+            throw new ConflictException("Invalid rally status transition from " + current + " to " + target);
+        }
+
+        rally.setStatus(target);
+        if (target != RallyStatus.ACTIVE) {
+            rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
+        }
+
+        Rally saved = rallyRepository.saveAndFlush(rally);
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, currentUserId, members);
+    }
+
+    @Transactional
+    public RallyResponse updateRecruitmentStatus(
+            UUID rallyId,
+            UUID currentUserId,
+            UpdateRecruitmentStatusRequest request) {
+        Rally rally = findRallyOrThrow(rallyId);
+
+        if (rally.getStatus() != RallyStatus.ACTIVE) {
+            throw new ConflictException("Cannot change recruitment status for a " + rally.getStatus() + " rally");
+        }
+
+        RecruitmentStatus target = request.recruitmentStatus();
+        if (target == RecruitmentStatus.OPEN && rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
+            throw new ConflictException("Cannot open recruitment when team is already at capacity");
+        }
+
+        rally.setRecruitmentStatus(target);
+        Rally saved = rallyRepository.saveAndFlush(rally);
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, currentUserId, members);
+    }
+
+    private Rally findRallyOrThrow(UUID rallyId) {
+        return rallyRepository.findById(rallyId)
+                .orElseThrow(() -> new NotFoundException("Rally not found: " + rallyId));
+    }
+
+    private boolean isValidStatusTransition(RallyStatus current, RallyStatus target) {
+        if (current == RallyStatus.ACTIVE) {
+            return target == RallyStatus.COMPLETED || target == RallyStatus.CANCELLED;
+        }
+        if (current == RallyStatus.COMPLETED || current == RallyStatus.CANCELLED) {
+            return target == RallyStatus.ARCHIVED;
+        }
+        return false;
+    }
+
+    private void validateDeadlines(Instant recruitmentDeadline, Instant projectDeadline) {
+        if (recruitmentDeadline != null && projectDeadline != null && recruitmentDeadline.isAfter(projectDeadline)) {
+            throw new BadRequestException("Recruitment deadline cannot be after project deadline");
+        }
+    }
+
+    private void validateRoleSkills(List<OpenRoleRequest> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return;
+        }
+        Set<Integer> allSkillIds = new LinkedHashSet<>();
+        for (OpenRoleRequest role : roles) {
+            if (role.requiredSkillIds() != null) {
+                allSkillIds.addAll(role.requiredSkillIds());
+            }
+        }
+        if (!allSkillIds.isEmpty()) {
+            profileService.getSkillsByIds(allSkillIds);
+        }
+    }
+
+    private void attachOpenRoles(Rally rally, List<OpenRoleRequest> roleRequests) {
+        if (roleRequests == null || roleRequests.isEmpty()) {
+            return;
+        }
+        for (OpenRoleRequest roleReq : roleRequests) {
+            int slots = roleReq.slotsTotal() != null ? roleReq.slotsTotal() : 1;
+            String desc = StringUtils.hasText(roleReq.description()) ? roleReq.description().trim() : null;
+            OpenRole openRole = new OpenRole(
+                    rally,
+                    roleReq.title().trim(),
+                    desc,
+                    slots,
+                    roleReq.requiredSkillIds()
+            );
+            rally.getOpenRoles().add(openRole);
+        }
+    }
+}

@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 2 — Rally Management and Discovery
-**Overall status:** In Progress
+**Current phase:** Phase 3 — Recruitment (Ready to start)
+**Overall status:** Phase 2 Complete
 
 ---
 
 ## Current Task
 
-Implement Phase 2: `rallies`, `open_roles`, `role_skills`, and `memberships` migrations (`V5`, `V6`), core `membership` domain/authorization (`RallyAuthorizationService`), and `rally` CRUD, lifecycle transitions, and discovery APIs.
+Phase 2 complete and verified. Next: confirm Phase 3 recruitment policies (`D3`, `D4`, `D5`) or begin Phase 3 implementation.
 
 ---
 
@@ -29,6 +29,14 @@ Implement Phase 2: `rallies`, `open_roles`, `role_skills`, and `memberships` mig
 - `GET/PUT /api/v1/users/me/profile`, public `GET /api/v1/users/{id}/profile`, public `GET /api/v1/skills`
 - OpenAPI (`/v3/api-docs`, disabled in `prod`) and Bucket4j in-memory rate limiting on auth endpoints (`429`)
 - Automated suite (`.\mvnw.cmd test`): **38/38 passed** (0 failures, 0 errors, 0 skipped)
+
+### Phase 2 — Rally Management and Discovery ✅
+**Completed:** 2026-12-07
+**Verified:**
+- Flyway migrations `V5` (`rallies`, `open_roles`, `role_skills` + GIN FTS index) and `V6` (`memberships` with partial unique index `WHERE left_at IS NULL`) applied on local PostgreSQL 18.4 with Hibernate `ddl-auto: validate`
+- `membership` core (`Membership`, `MemberRole`, `MembershipRepository`, `MembershipService`, `RallyAuthorizationService`) creating owner membership atomically on rally creation
+- `rally` CRUD, independent project vs. recruitment lifecycle transitions (`ACTIVE` → `COMPLETED`/`CANCELLED` → `ARCHIVED`, `OPEN`/`CLOSED`), public vs. member visibility (`GET /api/v1/rallies/{id}`), `GET /api/v1/users/me/rallies`, and paginated discovery (`GET /api/v1/rallies`) with category, keyword, and skill filters
+- Automated suite (`.\mvnw.cmd test`): **44/44 passed** (0 failures, 0 errors, 0 skipped)
 
 ---
 
@@ -56,4 +64,4 @@ Implement Phase 2: `rallies`, `open_roles`, `role_skills`, and `memberships` mig
 
 ## Next Step
 
-Implement and verify Phase 2 (`V5`, `V6`, `membership` core + `RallyAuthorizationService`, and `rally` management + discovery).
+Confirm Phase 3 decisions (`D3`, `D4`, `D5`) if needed and implement Phase 3 (`applications`, `invitations`, `notifications`, and `SELECT FOR UPDATE` capacity enforcement).
