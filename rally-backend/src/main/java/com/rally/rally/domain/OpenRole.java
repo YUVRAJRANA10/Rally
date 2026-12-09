@@ -85,6 +85,12 @@ public class OpenRole {
         this.slotsFilled += 1;
     }
 
+    public void decrementSlotsFilled() {
+        if (this.slotsFilled > 0) {
+            this.slotsFilled -= 1;
+        }
+    }
+
     public UUID getId() {
         return id;
     }

@@ -11,8 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,6 +46,18 @@ public class MembershipService {
         } catch (DataIntegrityViolationException ex) {
             throw new ConflictException("User is already an active member of this rally");
         }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Membership> lockActiveMembership(UUID rallyId, UUID userId) {
+        return membershipRepository.findActiveByRallyIdAndUserIdForUpdate(rallyId, userId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public UUID deactivateMembership(Membership membership, String departureReason) {
+        membership.markDeparted(Instant.now(), departureReason);
+        membershipRepository.saveAndFlush(membership);
+        return membership.getOpenRoleId();
     }
 
     @Transactional(readOnly = true)

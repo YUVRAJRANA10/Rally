@@ -1,5 +1,7 @@
 package com.rally.rally.service;
 
+import com.rally.membership.domain.MemberRole;
+import com.rally.membership.domain.Membership;
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.service.MembershipService;
 import com.rally.profile.service.ProfileService;
@@ -216,6 +218,45 @@ public class RallyService {
         if (nextCount >= rally.getMaxMembers()) {
             rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
         }
+        rallyRepository.saveAndFlush(rally);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void releaseOpenRoleSlot(UUID rallyId, UUID openRoleId) {
+        if (openRoleId == null) {
+            return;
+        }
+        openRoleRepository.findByIdAndRallyIdForUpdate(openRoleId, rallyId).ifPresent(role -> {
+            if (role.getSlotsFilled() > 0) {
+                role.decrementSlotsFilled();
+                openRoleRepository.saveAndFlush(role);
+            }
+        });
+    }
+
+    @Transactional
+    public void leaveRally(UUID rallyId, UUID currentUserId) {
+        Rally rally = lockRally(rallyId);
+        departMember(rally, currentUserId, "LEFT", "You are not an active member of this rally");
+    }
+
+    @Transactional
+    public void removeMember(UUID rallyId, UUID targetUserId) {
+        Rally rally = lockRally(rallyId);
+        departMember(rally, targetUserId, "REMOVED", "Active member not found in this rally");
+    }
+
+    private void departMember(Rally rally, UUID userId, String departureReason, String notFoundMessage) {
+        Membership membership = membershipService.lockActiveMembership(rally.getId(), userId)
+                .orElseThrow(() -> new NotFoundException(notFoundMessage));
+        if (membership.getRole() == MemberRole.OWNER) {
+            throw new ConflictException("Rally owner cannot leave or be removed from their own rally");
+        }
+        UUID openRoleId = membershipService.deactivateMembership(membership, departureReason);
+        releaseOpenRoleSlot(rally.getId(), openRoleId);
+        int nextCount = Math.max(1, rally.getCurrentMemberCount() - 1);
+        rally.setCurrentMemberCount(nextCount);
+        // D5: For Version 1, do not automatically reopen recruitment on member departure.
         rallyRepository.saveAndFlush(rally);
     }
 

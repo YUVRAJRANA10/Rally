@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
-**Last updated:** 2026-12-07
-**Current phase:** Phase 3 — Recruitment (Slice 3A: Applications & Capacity Enforcement) — Implemented, pending review/commit
+**Last updated:** 2026-12-09
+**Current phase:** Phase 3 — Recruitment (Slice 3B Complete; Slice 3C Notifications Next)
 **Overall status:** In Progress
 
 ---
 
 ## Current Task
 
-**Next Slice:** Phase 3 Slice 3B (invitations + member leave/removal with manual recruitment reopen per D5), after reviewing and committing Slice 3A.
+Phase 3 Slice 3C (`V9__create_notifications.sql` and persistent recruitment/membership notifications), followed by Phase 4 (Workspace, Tasks, and Resources).
 
 ---
 
@@ -38,7 +38,7 @@
 - `rally` CRUD, independent project vs. recruitment lifecycle transitions (`ACTIVE` → `COMPLETED`/`CANCELLED` → `ARCHIVED`, `OPEN`/`CLOSED`), public vs. member visibility (`GET /api/v1/rallies/{id}`), `GET /api/v1/users/me/rallies`, and paginated discovery (`GET /api/v1/rallies`) with category, keyword, and skill filters
 - Automated suite (`.\mvnw.cmd test`): **44/44 passed** (0 failures, 0 errors, 0 skipped)
 
-### Phase 3 — Slice 3A: Applications & Capacity Enforcement ✅ (uncommitted, pending review)
+### Phase 3 — Slice 3A: Applications & Capacity Enforcement ✅ (`85a228a`)
 **Completed:** 2026-12-08
 **Verified:**
 - Flyway migration `V7__create_applications.sql` (`applications` table + partial unique index `uq_one_pending_application_per_user WHERE status = 'PENDING'`) applied on local PostgreSQL 18.4 (`now at version v7`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
@@ -46,6 +46,15 @@
 - History-preserving reapplication after `REJECTED` or `WITHDRAWN` (D3), one-active-membership guard (D4), global pessimistic lock order `Rally -> Application -> OpenRole` (`SELECT ... FOR UPDATE` across `accept`, `reject`, `withdraw`, `updateRally`, `updateStatus`, and `updateRecruitmentStatus`) preventing rally/role capacity races and stale overwrites, and V1 private-rally invite-only enforcement
 - Automated suite (`.\mvnw.cmd test`): **55/55 passed** (0 failures, 0 errors, 0 skipped), including `ApplicationServiceTest`, `ApplicationIntegrationTest`, and multi-threaded `ApplicationConcurrencyTest` (H2)
 - PostgreSQL 18.4 concurrency & partial-index suite (`pgtest` profile on isolated `rally_test` DB with Flyway `V1`–`V7` + Hibernate `validate`, `ApplicationPostgresConcurrencyIT`): **6/6 passed** (0 failures, 0 errors, 0 skipped), verifying concurrent rally/role capacity, closing/reopening races, status/visibility races, `maxMembers` shrink & `openRoles` replacement races, `uq_one_pending_application_per_user` (`V7`), `uq_one_active_membership_per_user` (`V6`), history preservation, and targeted cleanup preserving all 30 seeded skills
+
+### Phase 3 — Slice 3B: Invitations & Member Departure ✅
+**Completed:** 2026-12-09
+**Verified:**
+- Flyway migration `V8__create_invitations.sql` (`invitations` table + partial unique index `uq_one_pending_invitation_per_user WHERE status = 'PENDING'`) applied on local PostgreSQL 18.4 (`rally_test` and `rally` `dev` DB, `now at version v8`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
+- `recruitment` invitations (`Invitation`, `InvitationStatus`, `InvitationRepository`, `InvitationService`, `InvitationController`): `POST/GET/DELETE /api/v1/rallies/{rallyId}/invitations`, `PATCH /api/v1/invitations/{invitationId}/accept|decline`, `GET /api/v1/users/me/invitations` — supporting private invite-only rallies, expiration guards, re-invitation after decline/expiry/cancel, and global lock order `Rally -> Invitation -> OpenRole`
+- `membership` & `rally` member management: `GET /api/v1/rallies/{rallyId}/members`, `POST /api/v1/rallies/{rallyId}/leave`, `DELETE /api/v1/rallies/{rallyId}/members/{userId}` with `SELECT ... FOR UPDATE` on `Rally -> Membership -> OpenRole`, `left_at` + `departure_reason` (`LEFT` / `REMOVED`) history preservation (D4), open-role `slots_filled` release, and manual-only recruitment reopen (D5)
+- Automated H2 suite (`.\mvnw.cmd test`): **59/59 passed** (0 failures, 0 errors, 0 skipped), including `InvitationServiceTest` and `InvitationAndMembershipIntegrationTest`
+- PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** (`6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`) verifying concurrent invite acceptances, cross application/invitation races, concurrent leave/remove, `V8` partial unique index, D4 rejoin history, D5 manual reopen, and targeted cleanup preserving all 30 seeded skills
 
 ---
 
@@ -74,4 +83,4 @@
 
 ## Next Step
 
-Review all Phase 3 Slice 3A changes (including `application-pgtest.yml` and `ApplicationPostgresConcurrencyIT`), commit and push when approved, then proceed to Slice 3B (invitations & member leave/removal).
+Proceed to Phase 3 Slice 3C (notifications) or begin Phase 4 (workspace, tasks, and resources).

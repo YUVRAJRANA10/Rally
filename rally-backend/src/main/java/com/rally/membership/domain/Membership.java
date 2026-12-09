@@ -1,5 +1,6 @@
 package com.rally.membership.domain;
 
+import com.rally.shared.exception.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -66,6 +67,14 @@ public class Membership {
 
     public boolean isActive() {
         return leftAt == null;
+    }
+
+    public void markDeparted(Instant now, String reason) {
+        if (this.leftAt != null) {
+            throw new ConflictException("Membership is already inactive");
+        }
+        this.leftAt = now;
+        this.departureReason = reason;
     }
 
     public UUID getId() {

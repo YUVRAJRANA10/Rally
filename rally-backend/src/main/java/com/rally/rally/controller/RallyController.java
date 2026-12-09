@@ -1,5 +1,7 @@
 package com.rally.rally.controller;
 
+import com.rally.membership.dto.MemberResponse;
+import com.rally.membership.service.MembershipService;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.domain.RallyStatus;
 import com.rally.rally.domain.RecruitmentStatus;
@@ -17,6 +19,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,10 +39,15 @@ public class RallyController {
 
     private final RallyService rallyService;
     private final RallyQueryService rallyQueryService;
+    private final MembershipService membershipService;
 
-    public RallyController(RallyService rallyService, RallyQueryService rallyQueryService) {
+    public RallyController(
+            RallyService rallyService,
+            RallyQueryService rallyQueryService,
+            MembershipService membershipService) {
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
+        this.membershipService = membershipService;
     }
 
     @GetMapping("/rallies")
@@ -94,6 +102,29 @@ public class RallyController {
             @Valid @RequestBody UpdateRecruitmentStatusRequest request) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(rallyService.updateRecruitmentStatus(rallyId, currentUserId, request));
+    }
+
+    @GetMapping("/rallies/{rallyId}/members")
+    @PreAuthorize("@rallyAuthz.isActiveMember(#rallyId, authentication.principal)")
+    public ResponseEntity<List<MemberResponse>> getMembers(@PathVariable UUID rallyId) {
+        return ResponseEntity.ok(membershipService.getActiveMembers(rallyId));
+    }
+
+    @DeleteMapping("/rallies/{rallyId}/members/{userId}")
+    @PreAuthorize("@rallyAuthz.isOwner(#rallyId, authentication.principal)")
+    public ResponseEntity<Void> removeMember(
+            @PathVariable UUID rallyId,
+            @PathVariable UUID userId) {
+        rallyService.removeMember(rallyId, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/rallies/{rallyId}/leave")
+    @PreAuthorize("@rallyAuthz.isActiveMember(#rallyId, authentication.principal)")
+    public ResponseEntity<Void> leaveRally(@PathVariable UUID rallyId) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        rallyService.leaveRally(rallyId, currentUserId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/users/me/rallies")
