@@ -13,11 +13,13 @@ import com.rally.rally.dto.RallyResponse;
 import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
+import com.rally.rally.repository.OpenRoleRepository;
 import com.rally.rally.repository.RallyRepository;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -31,16 +33,19 @@ import java.util.UUID;
 public class RallyService {
 
     private final RallyRepository rallyRepository;
+    private final OpenRoleRepository openRoleRepository;
     private final MembershipService membershipService;
     private final ProfileService profileService;
     private final RallyMapper rallyMapper;
 
     public RallyService(
             RallyRepository rallyRepository,
+            OpenRoleRepository openRoleRepository,
             MembershipService membershipService,
             ProfileService profileService,
             RallyMapper rallyMapper) {
         this.rallyRepository = rallyRepository;
+        this.openRoleRepository = openRoleRepository;
         this.membershipService = membershipService;
         this.profileService = profileService;
         this.rallyMapper = rallyMapper;
@@ -73,7 +78,7 @@ public class RallyService {
 
     @Transactional
     public RallyResponse updateRally(UUID rallyId, UUID currentUserId, UpdateRallyRequest request) {
-        Rally rally = findRallyOrThrow(rallyId);
+        Rally rally = lockRally(rallyId);
 
         if (rally.getStatus() == RallyStatus.ARCHIVED) {
             throw new ConflictException("Archived rallies cannot be modified");
@@ -113,7 +118,7 @@ public class RallyService {
 
     @Transactional
     public RallyResponse updateStatus(UUID rallyId, UUID currentUserId, UpdateRallyStatusRequest request) {
-        Rally rally = findRallyOrThrow(rallyId);
+        Rally rally = lockRally(rallyId);
         RallyStatus current = rally.getStatus();
         RallyStatus target = request.status();
 
@@ -136,7 +141,7 @@ public class RallyService {
             UUID rallyId,
             UUID currentUserId,
             UpdateRecruitmentStatusRequest request) {
-        Rally rally = findRallyOrThrow(rallyId);
+        Rally rally = lockRally(rallyId);
 
         if (rally.getStatus() != RallyStatus.ACTIVE) {
             throw new ConflictException("Cannot change recruitment status for a " + rally.getStatus() + " rally");
@@ -153,9 +158,65 @@ public class RallyService {
         return rallyMapper.toDetailResponse(saved, currentUserId, members);
     }
 
-    private Rally findRallyOrThrow(UUID rallyId) {
-        return rallyRepository.findById(rallyId)
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Rally lockRally(UUID rallyId) {
+        return rallyRepository.findByIdForUpdate(rallyId)
                 .orElseThrow(() -> new NotFoundException("Rally not found: " + rallyId));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Rally lockAndValidateForRecruitment(UUID rallyId, UUID openRoleId) {
+        Rally rally = lockRally(rallyId);
+        validateRecruitmentOpenAndRole(rally, openRoleId);
+        return rally;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void validateRecruitmentOpenAndRole(Rally rally, UUID openRoleId) {
+        if (rally.getStatus() != RallyStatus.ACTIVE) {
+            throw new ConflictException("Rally is not active");
+        }
+        if (rally.getRecruitmentStatus() != RecruitmentStatus.OPEN) {
+            throw new ConflictException("Recruitment is closed for this rally");
+        }
+        if (rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
+            throw new ConflictException("Team has already reached maximum capacity");
+        }
+
+        if (openRoleId != null) {
+            OpenRole role = openRoleRepository.findByIdAndRallyId(openRoleId, rally.getId())
+                    .orElseThrow(() -> new NotFoundException("Open role not found for this rally: " + openRoleId));
+            if (role.getSlotsAvailable() <= 0) {
+                throw new ConflictException("Selected open role is already filled");
+            }
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void claimOpenRoleSlot(UUID rallyId, UUID openRoleId) {
+        if (openRoleId == null) {
+            return;
+        }
+        OpenRole role = openRoleRepository.findByIdAndRallyIdForUpdate(openRoleId, rallyId)
+                .orElseThrow(() -> new NotFoundException("Open role not found for this rally: " + openRoleId));
+        if (role.getSlotsFilled() >= role.getSlotsTotal()) {
+            throw new ConflictException("Selected open role is already filled");
+        }
+        role.incrementSlotsFilled();
+        openRoleRepository.saveAndFlush(role);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void incrementMemberCountAndCloseIfFull(Rally rally) {
+        int nextCount = rally.getCurrentMemberCount() + 1;
+        if (nextCount > rally.getMaxMembers()) {
+            throw new ConflictException("Team has already reached maximum capacity");
+        }
+        rally.setCurrentMemberCount(nextCount);
+        if (nextCount >= rally.getMaxMembers()) {
+            rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
+        }
+        rallyRepository.saveAndFlush(rally);
     }
 
     private boolean isValidStatusTransition(RallyStatus current, RallyStatus target) {

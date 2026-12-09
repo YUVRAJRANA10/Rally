@@ -16,6 +16,7 @@ import com.rally.rally.dto.RallyResponse;
 import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
+import com.rally.rally.repository.OpenRoleRepository;
 import com.rally.rally.repository.RallyRepository;
 import com.rally.rally.service.RallyService;
 import com.rally.shared.exception.BadRequestException;
@@ -48,6 +49,9 @@ class RallyServiceTest {
     private RallyRepository rallyRepository;
 
     @Mock
+    private OpenRoleRepository openRoleRepository;
+
+    @Mock
     private MembershipService membershipService;
 
     @Mock
@@ -63,7 +67,8 @@ class RallyServiceTest {
         Object mapper = ctor.newInstance(profileService);
 
         var serviceCtor = RallyService.class.getDeclaredConstructors()[0];
-        rallyService = (RallyService) serviceCtor.newInstance(rallyRepository, membershipService, profileService, mapper);
+        rallyService = (RallyService) serviceCtor.newInstance(
+                rallyRepository, openRoleRepository, membershipService, profileService, mapper);
     }
 
     @Test
@@ -135,7 +140,7 @@ class RallyServiceTest {
                 RallyCategory.ACADEMIC, 4, null, null, true);
         ReflectionTestUtils.setField(rally, "id", rallyId);
 
-        when(rallyRepository.findById(rallyId)).thenReturn(Optional.of(rally));
+        when(rallyRepository.findByIdForUpdate(rallyId)).thenReturn(Optional.of(rally));
         when(rallyRepository.saveAndFlush(any(Rally.class))).thenAnswer(inv -> inv.getArgument(0));
         when(profileService.getDisplayNamesByUserIds(Set.of(ownerId))).thenReturn(Map.of(ownerId, "Owner"));
         when(membershipService.getActiveMembers(rallyId)).thenReturn(List.of());
@@ -161,7 +166,7 @@ class RallyServiceTest {
         rally.setCurrentMemberCount(2);
         rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
 
-        when(rallyRepository.findById(rallyId)).thenReturn(Optional.of(rally));
+        when(rallyRepository.findByIdForUpdate(rallyId)).thenReturn(Optional.of(rally));
 
         assertThatThrownBy(() -> rallyService.updateRecruitmentStatus(
                 rallyId, ownerId, new UpdateRecruitmentStatusRequest(RecruitmentStatus.OPEN)))

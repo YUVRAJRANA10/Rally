@@ -21,5 +21,5 @@ Entry point for developers and AI coding agents working on Rally.
 ## Source-of-Truth Rules
 
 * **v2 supersedes v1:** Where `rally-architecture-proposal.md` and `architecture-review-v2.md` differ, `architecture-review-v2.md` is authoritative.
-* **Implemented migrations:** Flyway migrations under `rally-backend/src/main/resources/db/migration/` are append-only once applied (`V1`–`V4` applied to local PostgreSQL 18.4).
+* **Implemented migrations:** Flyway migrations under `rally-backend/src/main/resources/db/migration/` are append-only once applied (`V1`–`V7` applied to local PostgreSQL 18.4).
 * **No silent architecture changes:** Surface conflicts between code and docs instead of silently diverging.

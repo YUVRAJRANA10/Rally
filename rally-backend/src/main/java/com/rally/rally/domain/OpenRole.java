@@ -81,6 +81,10 @@ public class OpenRole {
         return slotsFilled >= slotsTotal;
     }
 
+    public void incrementSlotsFilled() {
+        this.slotsFilled += 1;
+    }
+
     public UUID getId() {
         return id;
     }

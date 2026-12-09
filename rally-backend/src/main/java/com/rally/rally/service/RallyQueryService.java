@@ -2,12 +2,14 @@ package com.rally.rally.service;
 
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.service.MembershipService;
+import com.rally.rally.domain.OpenRole;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.domain.RallyStatus;
 import com.rally.rally.domain.RecruitmentStatus;
 import com.rally.rally.dto.RallyResponse;
 import com.rally.rally.dto.RallySummaryResponse;
+import com.rally.rally.repository.OpenRoleRepository;
 import com.rally.rally.repository.RallyRepository;
 import com.rally.rally.repository.RallySpecifications;
 import com.rally.shared.exception.ForbiddenException;
@@ -22,6 +24,7 @@ import org.springframework.security.authentication.InsufficientAuthenticationExc
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,14 +37,17 @@ public class RallyQueryService {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final RallyRepository rallyRepository;
+    private final OpenRoleRepository openRoleRepository;
     private final MembershipService membershipService;
     private final RallyMapper rallyMapper;
 
     public RallyQueryService(
             RallyRepository rallyRepository,
+            OpenRoleRepository openRoleRepository,
             MembershipService membershipService,
             RallyMapper rallyMapper) {
         this.rallyRepository = rallyRepository;
+        this.openRoleRepository = openRoleRepository;
         this.membershipService = membershipService;
         this.rallyMapper = rallyMapper;
     }
@@ -111,6 +117,24 @@ public class RallyQueryService {
                 .toList();
 
         return rallyMapper.toSummaryResponses(orderedRallies);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getRallyTitlesByIds(Collection<UUID> rallyIds) {
+        if (rallyIds == null || rallyIds.isEmpty()) {
+            return Map.of();
+        }
+        return rallyRepository.findAllById(rallyIds).stream()
+                .collect(Collectors.toMap(Rally::getId, Rally::getTitle));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getOpenRoleTitlesByIds(Collection<UUID> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return Map.of();
+        }
+        return openRoleRepository.findAllByIdIn(roleIds).stream()
+                .collect(Collectors.toMap(OpenRole::getId, OpenRole::getTitle));
     }
 
     private Sort resolveSort(String sortBy) {

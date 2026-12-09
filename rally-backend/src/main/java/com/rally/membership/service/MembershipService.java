@@ -5,6 +5,8 @@ import com.rally.membership.domain.Membership;
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.repository.MembershipRepository;
 import com.rally.profile.service.ProfileService;
+import com.rally.shared.exception.ConflictException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,18 @@ public class MembershipService {
     public Membership createOwnerMembership(UUID rallyId, UUID ownerId) {
         Membership ownerMembership = new Membership(rallyId, ownerId, MemberRole.OWNER, null);
         return membershipRepository.save(ownerMembership);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Membership createMemberMembership(UUID rallyId, UUID userId, UUID openRoleId) {
+        if (membershipRepository.existsByRallyIdAndUserIdAndLeftAtIsNull(rallyId, userId)) {
+            throw new ConflictException("User is already an active member of this rally");
+        }
+        try {
+            return membershipRepository.saveAndFlush(new Membership(rallyId, userId, MemberRole.MEMBER, openRoleId));
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("User is already an active member of this rally");
+        }
     }
 
     @Transactional(readOnly = true)

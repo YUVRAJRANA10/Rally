@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 3 — Recruitment (Ready to start)
-**Overall status:** Phase 2 Complete
+**Current phase:** Phase 3 — Recruitment (Slice 3A: Applications & Capacity Enforcement) — Implemented, pending review/commit
+**Overall status:** In Progress
 
 ---
 
 ## Current Task
 
-Phase 2 complete and verified. Next: confirm Phase 3 recruitment policies (`D3`, `D4`, `D5`) or begin Phase 3 implementation.
+**Next Slice:** Phase 3 Slice 3B (invitations + member leave/removal with manual recruitment reopen per D5), after reviewing and committing Slice 3A.
 
 ---
 
@@ -38,6 +38,15 @@ Phase 2 complete and verified. Next: confirm Phase 3 recruitment policies (`D3`,
 - `rally` CRUD, independent project vs. recruitment lifecycle transitions (`ACTIVE` → `COMPLETED`/`CANCELLED` → `ARCHIVED`, `OPEN`/`CLOSED`), public vs. member visibility (`GET /api/v1/rallies/{id}`), `GET /api/v1/users/me/rallies`, and paginated discovery (`GET /api/v1/rallies`) with category, keyword, and skill filters
 - Automated suite (`.\mvnw.cmd test`): **44/44 passed** (0 failures, 0 errors, 0 skipped)
 
+### Phase 3 — Slice 3A: Applications & Capacity Enforcement ✅ (uncommitted, pending review)
+**Completed:** 2026-12-08
+**Verified:**
+- Flyway migration `V7__create_applications.sql` (`applications` table + partial unique index `uq_one_pending_application_per_user WHERE status = 'PENDING'`) applied on local PostgreSQL 18.4 (`now at version v7`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
+- `recruitment` module (`Application`, `ApplicationStatus`, `ApplicationRepository`, `ApplicationService`, `ApplicationController`) with endpoints: `POST/GET /api/v1/rallies/{rallyId}/applications`, `GET /api/v1/rallies/{rallyId}/applications/{applicationId}`, `PATCH .../accept`, `PATCH .../reject`, `DELETE ...` (withdraw), and `GET /api/v1/users/me/applications`
+- History-preserving reapplication after `REJECTED` or `WITHDRAWN` (D3), one-active-membership guard (D4), global pessimistic lock order `Rally -> Application -> OpenRole` (`SELECT ... FOR UPDATE` across `accept`, `reject`, `withdraw`, `updateRally`, `updateStatus`, and `updateRecruitmentStatus`) preventing rally/role capacity races and stale overwrites, and V1 private-rally invite-only enforcement
+- Automated suite (`.\mvnw.cmd test`): **55/55 passed** (0 failures, 0 errors, 0 skipped), including `ApplicationServiceTest`, `ApplicationIntegrationTest`, and multi-threaded `ApplicationConcurrencyTest` (H2)
+- PostgreSQL 18.4 concurrency & partial-index suite (`pgtest` profile on isolated `rally_test` DB with Flyway `V1`–`V7` + Hibernate `validate`, `ApplicationPostgresConcurrencyIT`): **6/6 passed** (0 failures, 0 errors, 0 skipped), verifying concurrent rally/role capacity, closing/reopening races, status/visibility races, `maxMembers` shrink & `openRoles` replacement races, `uq_one_pending_application_per_user` (`V7`), `uq_one_active_membership_per_user` (`V6`), history preservation, and targeted cleanup preserving all 30 seeded skills
+
 ---
 
 ## Known Issues & Test Constraints
@@ -50,18 +59,19 @@ Phase 2 complete and verified. Next: confirm Phase 3 recruitment policies (`D3`,
 
 ---
 
-## Pending Decisions
+## Approved & Pending Decisions
 
-| # | Decision | Needed for | Notes |
+| # | Decision | Status / Needed for | Notes |
 |---|---|---|---|
-| D2 | JWT signing algorithm | Phase 1 | **Approved:** `HS256` (`4817a74`) |
-| D3 | Reapplication after rejection | Phase 3 | Proposed: allow via partial unique index on `PENDING` |
-| D4 | Rejoining after leaving | Phase 3 | Proposed: allow via normal recruitment flow |
-| D5 | Auto-reopen recruitment on departure | Phase 3 | Proposed: auto-reopen when count drops below `max_members` and rally is `ACTIVE` |
-| D1, D9 | Redis timing & LiveKit hosting | Phase 7 / 8 | Deferred |
+| D2 | JWT signing algorithm | **Approved** (Phase 1) | `HS256` (`4817a74`) |
+| D3 | Reapplication after rejection/withdrawal | **Approved** (Phase 3) | Allow reapplication via a new `PENDING` row while preserving previous application history (partial unique index `WHERE status = 'PENDING'`). |
+| D4 | Rejoining after leaving/removal | **Approved** (Phase 3) | Allow former members to rejoin only through the normal application or invitation flow; preserve membership history and enforce one active membership per user per rally (`WHERE left_at IS NULL`). |
+| D5 | Auto-reopen recruitment on departure | **Approved for V1** (Phase 3) | **Do not** automatically reopen recruitment when a member leaves. The owner may reopen it manually while the rally is `ACTIVE` and below capacity. |
+| Private rallies (`isPublic = false`) | **Approved for V1** (Phase 3) | Invite-only: block non-member application submissions with `403` before role/capacity/title checks; allow previously submitted applications to remain reviewable/withdrawable if toggled private. |
+| D1, D9 | Redis timing & LiveKit hosting | Deferred (Phase 7 / 8) | Revisit when scaling or Rally Meet begins. |
 
 ---
 
 ## Next Step
 
-Confirm Phase 3 decisions (`D3`, `D4`, `D5`) if needed and implement Phase 3 (`applications`, `invitations`, `notifications`, and `SELECT FOR UPDATE` capacity enforcement).
+Review all Phase 3 Slice 3A changes (including `application-pgtest.yml` and `ApplicationPostgresConcurrencyIT`), commit and push when approved, then proceed to Slice 3B (invitations & member leave/removal).

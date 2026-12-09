@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: ${PG_TEST_DB_URL:jdbc:postgresql://localhost:5432/rally_test}
+    driver-class-name: org.postgresql.Driver
+    username: ${PG_TEST_DB_USER:rally}
+    password: ${PG_TEST_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+jwt:
+  secret: cmFsbHktdGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5ISE=
+  access-token-expiration-ms: 900000
+  refresh-token-expiration-ms: 2592000000
+
+rally:
+  rate-limit:
+    enabled: false
