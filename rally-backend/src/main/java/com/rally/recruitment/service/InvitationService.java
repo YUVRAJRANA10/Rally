@@ -16,6 +16,7 @@ import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
+import com.rally.workspace.service.ActivityService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,7 @@ public class InvitationService {
     private final MembershipService membershipService;
     private final ProfileService profileService;
     private final NotificationService notificationService;
+    private final ActivityService activityService;
 
     public InvitationService(
             InvitationRepository invitationRepository,
@@ -48,13 +50,15 @@ public class InvitationService {
             RallyQueryService rallyQueryService,
             MembershipService membershipService,
             ProfileService profileService,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            ActivityService activityService) {
         this.invitationRepository = invitationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
         this.membershipService = membershipService;
         this.profileService = profileService;
         this.notificationService = notificationService;
+        this.activityService = activityService;
     }
 
     @Transactional
@@ -160,6 +164,14 @@ public class InvitationService {
                 "Invitation accepted: " + rally.getTitle(),
                 "Your rally invitation was accepted.",
                 Map.of("invitationId", saved.getId().toString(), "inviteeId", currentUserId.toString())
+        );
+        String memberName = profileService.getDisplayName(currentUserId);
+        activityService.recordEvent(
+                rallyId,
+                currentUserId,
+                "MEMBER_JOINED",
+                memberName + " joined the rally",
+                Map.of("source", "INVITATION", "invitationId", saved.getId().toString())
         );
 
         return toResponse(saved);

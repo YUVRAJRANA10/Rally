@@ -16,6 +16,7 @@ import com.rally.recruitment.repository.ApplicationRepository;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
+import com.rally.workspace.service.ActivityService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,7 @@ public class ApplicationService {
     private final RallyAuthorizationService rallyAuthorizationService;
     private final ProfileService profileService;
     private final NotificationService notificationService;
+    private final ActivityService activityService;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
@@ -46,7 +48,8 @@ public class ApplicationService {
             MembershipService membershipService,
             RallyAuthorizationService rallyAuthorizationService,
             ProfileService profileService,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            ActivityService activityService) {
         this.applicationRepository = applicationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
@@ -54,6 +57,7 @@ public class ApplicationService {
         this.rallyAuthorizationService = rallyAuthorizationService;
         this.profileService = profileService;
         this.notificationService = notificationService;
+        this.activityService = activityService;
     }
 
     @Transactional
@@ -146,6 +150,14 @@ public class ApplicationService {
                 "Application accepted: " + rally.getTitle(),
                 "Your application was accepted and you are now a member.",
                 Map.of("applicationId", saved.getId().toString())
+        );
+        String memberName = profileService.getDisplayName(saved.getApplicantId());
+        activityService.recordEvent(
+                rallyId,
+                saved.getApplicantId(),
+                "MEMBER_JOINED",
+                memberName + " joined the rally",
+                Map.of("source", "APPLICATION", "applicationId", saved.getId().toString())
         );
 
         return toResponse(saved);

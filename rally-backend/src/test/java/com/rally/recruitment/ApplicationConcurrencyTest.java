@@ -21,6 +21,7 @@ import com.rally.rally.service.RallyService;
 import com.rally.recruitment.dto.ApplicationResponse;
 import com.rally.recruitment.dto.SubmitApplicationRequest;
 import com.rally.recruitment.repository.ApplicationRepository;
+import com.rally.workspace.repository.ActivityRepository;
 import com.rally.recruitment.service.ApplicationService;
 import com.rally.shared.exception.ConflictException;
 import org.junit.jupiter.api.AfterEach;
@@ -61,6 +62,9 @@ class ApplicationConcurrencyTest {
     private ApplicationRepository applicationRepository;
 
     @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
     private MembershipRepository membershipRepository;
 
     @Autowired
@@ -84,6 +88,7 @@ class ApplicationConcurrencyTest {
     @BeforeEach
     @AfterEach
     void cleanUp() {
+        activityRepository.deleteAll();
         applicationRepository.deleteAll();
         membershipRepository.deleteAll();
         rallyRepository.deleteAll();

@@ -7,6 +7,7 @@ import com.rally.membership.service.MembershipService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.dto.SkillResponse;
 import com.rally.profile.service.ProfileService;
+import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.domain.RallyStatus;
@@ -61,6 +62,9 @@ class RallyServiceTest {
     @Mock
     private NotificationService notificationService;
 
+    @Mock
+    private ActivityService activityService;
+
     private RallyService rallyService;
 
     @BeforeEach
@@ -72,7 +76,7 @@ class RallyServiceTest {
 
         var serviceCtor = RallyService.class.getDeclaredConstructors()[0];
         rallyService = (RallyService) serviceCtor.newInstance(
-                rallyRepository, openRoleRepository, membershipService, profileService, notificationService, mapper);
+                rallyRepository, openRoleRepository, membershipService, profileService, notificationService, activityService, mapper);
     }
 
     @Test

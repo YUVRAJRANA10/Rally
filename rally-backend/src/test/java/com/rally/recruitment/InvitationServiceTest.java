@@ -3,6 +3,7 @@ package com.rally.recruitment;
 import com.rally.membership.service.MembershipService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.service.RallyQueryService;
@@ -59,6 +60,9 @@ class InvitationServiceTest {
     @Mock
     private NotificationService notificationService;
 
+    @Mock
+    private ActivityService activityService;
+
     private InvitationService invitationService;
 
     @BeforeEach
@@ -69,7 +73,8 @@ class InvitationServiceTest {
                 rallyQueryService,
                 membershipService,
                 profileService,
-                notificationService
+                notificationService,
+                activityService
         );
     }
 

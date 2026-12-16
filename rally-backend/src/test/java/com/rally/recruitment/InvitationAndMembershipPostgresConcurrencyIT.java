@@ -101,6 +101,7 @@ class InvitationAndMembershipPostgresConcurrencyIT {
     @AfterEach
     void targetedCleanup() {
         for (UUID rallyId : createdRallyIds) {
+            jdbcTemplate.update("DELETE FROM activity_events WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM notifications WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM invitations WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM applications WHERE rally_id = ?", rallyId);

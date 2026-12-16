@@ -4,6 +4,7 @@ import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.service.RallyQueryService;
@@ -63,6 +64,9 @@ class ApplicationServiceTest {
     @Mock
     private NotificationService notificationService;
 
+    @Mock
+    private ActivityService activityService;
+
     private ApplicationService applicationService;
 
     @BeforeEach
@@ -74,7 +78,8 @@ class ApplicationServiceTest {
                 membershipService,
                 rallyAuthorizationService,
                 profileService,
-                notificationService
+                notificationService,
+                activityService
         );
     }
 

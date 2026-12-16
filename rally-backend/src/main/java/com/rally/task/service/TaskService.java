@@ -1,0 +1,231 @@
+package com.rally.task.service;
+
+import com.rally.membership.service.MembershipService;
+import com.rally.membership.service.RallyAuthorizationService;
+import com.rally.notification.domain.NotificationType;
+import com.rally.notification.service.NotificationService;
+import com.rally.profile.service.ProfileService;
+import com.rally.shared.exception.BadRequestException;
+import com.rally.shared.exception.ForbiddenException;
+import com.rally.shared.exception.NotFoundException;
+import com.rally.task.domain.Task;
+import com.rally.task.domain.TaskPriority;
+import com.rally.task.domain.TaskStatus;
+import com.rally.task.dto.CreateTaskRequest;
+import com.rally.task.dto.TaskResponse;
+import com.rally.task.dto.TaskStatusCounts;
+import com.rally.task.dto.UpdateTaskRequest;
+import com.rally.task.repository.TaskRepository;
+import com.rally.workspace.service.ActivityService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class TaskService {
+
+    private final TaskRepository taskRepository;
+    private final MembershipService membershipService;
+    private final RallyAuthorizationService rallyAuthorizationService;
+    private final ProfileService profileService;
+    private final NotificationService notificationService;
+    private final ActivityService activityService;
+
+    public TaskService(
+            TaskRepository taskRepository,
+            MembershipService membershipService,
+            RallyAuthorizationService rallyAuthorizationService,
+            ProfileService profileService,
+            NotificationService notificationService,
+            ActivityService activityService) {
+        this.taskRepository = taskRepository;
+        this.membershipService = membershipService;
+        this.rallyAuthorizationService = rallyAuthorizationService;
+        this.profileService = profileService;
+        this.notificationService = notificationService;
+        this.activityService = activityService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> listTasks(UUID rallyId, TaskStatus statusFilter, UUID assigneeFilter) {
+        List<Task> tasks;
+        if (statusFilter != null && assigneeFilter != null) {
+            tasks = taskRepository.findAllByRallyIdAndStatusAndAssigneeIdOrderByCreatedAtDesc(
+                    rallyId, statusFilter, assigneeFilter);
+        } else if (statusFilter != null) {
+            tasks = taskRepository.findAllByRallyIdAndStatusOrderByCreatedAtDesc(rallyId, statusFilter);
+        } else if (assigneeFilter != null) {
+            tasks = taskRepository.findAllByRallyIdAndAssigneeIdOrderByCreatedAtDesc(rallyId, assigneeFilter);
+        } else {
+            tasks = taskRepository.findAllByRallyIdOrderByCreatedAtDesc(rallyId);
+        }
+        return toResponses(tasks);
+    }
+
+    @Transactional(readOnly = true)
+    public TaskResponse getTask(UUID rallyId, UUID taskId) {
+        Task task = findTaskOrThrow(rallyId, taskId);
+        return toResponse(task);
+    }
+
+    @Transactional(readOnly = true)
+    public TaskStatusCounts getStatusCounts(UUID rallyId) {
+        return new TaskStatusCounts(
+                taskRepository.countByRallyIdAndStatus(rallyId, TaskStatus.TODO),
+                taskRepository.countByRallyIdAndStatus(rallyId, TaskStatus.IN_PROGRESS),
+                taskRepository.countByRallyIdAndStatus(rallyId, TaskStatus.DONE)
+        );
+    }
+
+    @Transactional
+    public TaskResponse createTask(UUID rallyId, UUID creatorId, CreateTaskRequest request) {
+        validateActiveAssignee(rallyId, request.assigneeId());
+
+        String title = request.title().trim();
+        String description = normalizeOptional(request.description());
+        Task saved = taskRepository.saveAndFlush(new Task(
+                rallyId,
+                title,
+                description,
+                request.priority() != null ? request.priority() : TaskPriority.MEDIUM,
+                request.assigneeId(),
+                creatorId,
+                request.dueDate()
+        ));
+
+        String actorName = profileService.getDisplayName(creatorId);
+        activityService.recordEvent(
+                rallyId,
+                creatorId,
+                "TASK_CREATED",
+                actorName + " created task \"" + saved.getTitle() + "\"",
+                Map.of("taskId", saved.getId().toString(), "title", saved.getTitle())
+        );
+
+        notifyAssigneeIfNeeded(rallyId, saved.getId(), saved.getTitle(), creatorId, saved.getAssigneeId());
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public TaskResponse updateTask(UUID rallyId, UUID taskId, UUID updaterId, UpdateTaskRequest request) {
+        Task task = findTaskOrThrow(rallyId, taskId);
+        validateActiveAssignee(rallyId, request.assigneeId());
+
+        UUID previousAssignee = task.getAssigneeId();
+        task.updateDetails(
+                request.title().trim(),
+                normalizeOptional(request.description()),
+                request.priority(),
+                request.assigneeId(),
+                request.dueDate()
+        );
+        Task saved = taskRepository.saveAndFlush(task);
+
+        if (!Objects.equals(previousAssignee, saved.getAssigneeId())) {
+            notifyAssigneeIfNeeded(rallyId, saved.getId(), saved.getTitle(), updaterId, saved.getAssigneeId());
+        }
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public TaskResponse updateTaskStatus(UUID rallyId, UUID taskId, UUID actorId, TaskStatus newStatus) {
+        Task task = findTaskOrThrow(rallyId, taskId);
+        TaskStatus previousStatus = task.getStatus();
+        task.setStatus(newStatus);
+        Task saved = taskRepository.saveAndFlush(task);
+
+        if (previousStatus != TaskStatus.DONE && newStatus == TaskStatus.DONE) {
+            String actorName = profileService.getDisplayName(actorId);
+            activityService.recordEvent(
+                    rallyId,
+                    actorId,
+                    "TASK_COMPLETED",
+                    actorName + " completed task \"" + saved.getTitle() + "\"",
+                    Map.of("taskId", saved.getId().toString(), "title", saved.getTitle())
+            );
+        }
+
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public void deleteTask(UUID rallyId, UUID taskId, UUID currentUserId) {
+        Task task = findTaskOrThrow(rallyId, taskId);
+        boolean isCreator = task.getCreatedBy().equals(currentUserId);
+        if (!isCreator && !rallyAuthorizationService.isOwner(rallyId, currentUserId)) {
+            throw new ForbiddenException("Only the task creator or rally owner can delete this task");
+        }
+        taskRepository.delete(task);
+    }
+
+    private Task findTaskOrThrow(UUID rallyId, UUID taskId) {
+        return taskRepository.findByIdAndRallyId(taskId, rallyId)
+                .orElseThrow(() -> new NotFoundException("Task not found: " + taskId));
+    }
+
+    private void validateActiveAssignee(UUID rallyId, UUID assigneeId) {
+        if (assigneeId != null && !membershipService.isActiveMember(rallyId, assigneeId)) {
+            throw new BadRequestException("Task assignee must be an active member of this rally");
+        }
+    }
+
+    private void notifyAssigneeIfNeeded(UUID rallyId, UUID taskId, String taskTitle, UUID actorId, UUID assigneeId) {
+        if (assigneeId != null && !assigneeId.equals(actorId)) {
+            notificationService.createNotification(
+                    assigneeId,
+                    rallyId,
+                    NotificationType.TASK_ASSIGNED,
+                    "Assigned to task: " + taskTitle,
+                    "You were assigned a task in your rally workspace.",
+                    Map.of("taskId", taskId.toString(), "assignedBy", actorId.toString())
+            );
+        }
+    }
+
+    private String normalizeOptional(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    private TaskResponse toResponse(Task task) {
+        return toResponses(List.of(task)).get(0);
+    }
+
+    private List<TaskResponse> toResponses(List<Task> tasks) {
+        if (tasks.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> userIds = new HashSet<>();
+        for (Task task : tasks) {
+            userIds.add(task.getCreatedBy());
+            if (task.getAssigneeId() != null) {
+                userIds.add(task.getAssigneeId());
+            }
+        }
+        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+
+        return tasks.stream()
+                .map(t -> new TaskResponse(
+                        t.getId(),
+                        t.getRallyId(),
+                        t.getTitle(),
+                        t.getDescription(),
+                        t.getStatus(),
+                        t.getPriority(),
+                        t.getAssigneeId(),
+                        t.getAssigneeId() != null ? displayNames.getOrDefault(t.getAssigneeId(), "Unknown") : null,
+                        t.getCreatedBy(),
+                        displayNames.getOrDefault(t.getCreatedBy(), "Unknown"),
+                        t.getDueDate(),
+                        t.getCreatedAt(),
+                        t.getUpdatedAt()
+                ))
+                .toList();
+    }
+}

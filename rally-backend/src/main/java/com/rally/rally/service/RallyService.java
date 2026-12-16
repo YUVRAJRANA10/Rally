@@ -22,6 +22,7 @@ import com.rally.rally.repository.RallyRepository;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
+import com.rally.workspace.service.ActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,7 @@ public class RallyService {
     private final MembershipService membershipService;
     private final ProfileService profileService;
     private final NotificationService notificationService;
+    private final ActivityService activityService;
     private final RallyMapper rallyMapper;
 
     public RallyService(
@@ -50,12 +52,14 @@ public class RallyService {
             MembershipService membershipService,
             ProfileService profileService,
             NotificationService notificationService,
+            ActivityService activityService,
             RallyMapper rallyMapper) {
         this.rallyRepository = rallyRepository;
         this.openRoleRepository = openRoleRepository;
         this.membershipService = membershipService;
         this.profileService = profileService;
         this.notificationService = notificationService;
+        this.activityService = activityService;
         this.rallyMapper = rallyMapper;
     }
 
@@ -265,6 +269,7 @@ public class RallyService {
         // D5: For Version 1, do not automatically reopen recruitment on member departure.
         rallyRepository.saveAndFlush(rally);
 
+        String memberName = profileService.getDisplayName(userId);
         if ("LEFT".equals(departureReason)) {
             notificationService.createNotification(
                     rally.getOwnerId(),
@@ -272,6 +277,13 @@ public class RallyService {
                     NotificationType.MEMBER_LEFT,
                     "Member left " + rally.getTitle(),
                     "A member has left the rally team.",
+                    Map.of("userId", userId.toString())
+            );
+            activityService.recordEvent(
+                    rally.getId(),
+                    userId,
+                    "MEMBER_LEFT",
+                    memberName + " left the rally",
                     Map.of("userId", userId.toString())
             );
         } else if ("REMOVED".equals(departureReason)) {
@@ -282,6 +294,13 @@ public class RallyService {
                     "Removed from " + rally.getTitle(),
                     "You were removed from the rally team.",
                     Map.of("ownerId", rally.getOwnerId().toString())
+            );
+            activityService.recordEvent(
+                    rally.getId(),
+                    rally.getOwnerId(),
+                    "MEMBER_REMOVED",
+                    memberName + " was removed from the rally",
+                    Map.of("userId", userId.toString())
             );
         }
     }

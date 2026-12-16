@@ -19,6 +19,7 @@ import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
 import com.rally.rally.repository.RallyRepository;
+import com.rally.workspace.repository.ActivityRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +66,9 @@ class RallyIntegrationTest {
     private NotificationRepository notificationRepository;
 
     @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
     private RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
@@ -82,6 +86,7 @@ class RallyIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        activityRepository.deleteAll();
         notificationRepository.deleteAll();
         membershipRepository.deleteAll();
         rallyRepository.deleteAll();
