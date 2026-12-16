@@ -4,6 +4,8 @@ import com.rally.membership.domain.MemberRole;
 import com.rally.membership.domain.Membership;
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.service.MembershipService;
+import com.rally.notification.domain.NotificationType;
+import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.domain.OpenRole;
 import com.rally.rally.domain.Rally;
@@ -28,6 +30,7 @@ import org.springframework.util.StringUtils;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,6 +41,7 @@ public class RallyService {
     private final OpenRoleRepository openRoleRepository;
     private final MembershipService membershipService;
     private final ProfileService profileService;
+    private final NotificationService notificationService;
     private final RallyMapper rallyMapper;
 
     public RallyService(
@@ -45,11 +49,13 @@ public class RallyService {
             OpenRoleRepository openRoleRepository,
             MembershipService membershipService,
             ProfileService profileService,
+            NotificationService notificationService,
             RallyMapper rallyMapper) {
         this.rallyRepository = rallyRepository;
         this.openRoleRepository = openRoleRepository;
         this.membershipService = membershipService;
         this.profileService = profileService;
+        this.notificationService = notificationService;
         this.rallyMapper = rallyMapper;
     }
 
@@ -258,6 +264,26 @@ public class RallyService {
         rally.setCurrentMemberCount(nextCount);
         // D5: For Version 1, do not automatically reopen recruitment on member departure.
         rallyRepository.saveAndFlush(rally);
+
+        if ("LEFT".equals(departureReason)) {
+            notificationService.createNotification(
+                    rally.getOwnerId(),
+                    rally.getId(),
+                    NotificationType.MEMBER_LEFT,
+                    "Member left " + rally.getTitle(),
+                    "A member has left the rally team.",
+                    Map.of("userId", userId.toString())
+            );
+        } else if ("REMOVED".equals(departureReason)) {
+            notificationService.createNotification(
+                    userId,
+                    rally.getId(),
+                    NotificationType.MEMBER_REMOVED,
+                    "Removed from " + rally.getTitle(),
+                    "You were removed from the rally team.",
+                    Map.of("ownerId", rally.getOwnerId().toString())
+            );
+        }
     }
 
     private boolean isValidStatusTransition(RallyStatus current, RallyStatus target) {

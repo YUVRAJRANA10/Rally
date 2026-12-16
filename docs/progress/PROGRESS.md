@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
-**Last updated:** 2026-12-09
-**Current phase:** Phase 3 — Recruitment (Slice 3B Complete; Slice 3C Notifications Next)
+**Last updated:** 2026-12-16
+**Current phase:** Phase 4 — Workspace, Tasks, and Resources (Phase 3 Complete)
 **Overall status:** In Progress
 
 ---
 
 ## Current Task
 
-Phase 3 Slice 3C (`V9__create_notifications.sql` and persistent recruitment/membership notifications), followed by Phase 4 (Workspace, Tasks, and Resources).
+Implement Phase 4: `V10`–`V12` (`tasks`, `resources`, `activity_events`), `task` and `workspace` modules, member-only access control, task-assignment notifications, and automatic workspace activity logging.
 
 ---
 
@@ -56,6 +56,15 @@ Phase 3 Slice 3C (`V9__create_notifications.sql` and persistent recruitment/memb
 - Automated H2 suite (`.\mvnw.cmd test`): **59/59 passed** (0 failures, 0 errors, 0 skipped), including `InvitationServiceTest` and `InvitationAndMembershipIntegrationTest`
 - PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** (`6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`) verifying concurrent invite acceptances, cross application/invitation races, concurrent leave/remove, `V8` partial unique index, D4 rejoin history, D5 manual reopen, and targeted cleanup preserving all 30 seeded skills
 
+### Phase 3 — Slice 3C: Persistent Notifications ✅
+**Completed:** 2026-12-16
+**Verified:**
+- Flyway migration `V9__create_notifications.sql` (`notifications` table with `JSONB` metadata + unread-first index `idx_notifications_recipient`) applied on local PostgreSQL 18.4 (`rally_test` and `rally` `dev` DB, `now at version v9`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
+- Terminal `notification` module (`notification -> shared` only: `Notification`, `NotificationType`, `NotificationRepository`, `NotificationService`, `NotificationController`) with `GET /api/v1/notifications` (unread first + `?unread=true`), `GET /api/v1/notifications/unread-count`, `PATCH /api/v1/notifications/{id}/read`, and `POST /api/v1/notifications/read-all`
+- Persisted notifications wired into `ApplicationService` (`APPLICATION_RECEIVED`, `APPLICATION_ACCEPTED`, `APPLICATION_REJECTED`), `InvitationService` (`INVITATION_RECEIVED`, `INVITATION_ACCEPTED`, `INVITATION_DECLINED`), and `RallyService` (`MEMBER_LEFT`, `MEMBER_REMOVED`)
+- Automated H2 suite (`.\mvnw.cmd test`): **60/60 passed** (0 failures, 0 errors, 0 skipped), including `NotificationIntegrationTest`
+- PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** with targeted notification cleanup preserving all 30 seeded skills
+
 ---
 
 ## Known Issues & Test Constraints
@@ -83,4 +92,4 @@ Phase 3 Slice 3C (`V9__create_notifications.sql` and persistent recruitment/memb
 
 ## Next Step
 
-Proceed to Phase 3 Slice 3C (notifications) or begin Phase 4 (workspace, tasks, and resources).
+Implement Phase 4 (`workspace` & `task` modules), followed by Phase 5 (`chat` & WebSocket delivery).

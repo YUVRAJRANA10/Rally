@@ -1,0 +1,14 @@
+package com.rally.notification.domain;
+
+public enum NotificationType {
+    APPLICATION_RECEIVED,
+    APPLICATION_ACCEPTED,
+    APPLICATION_REJECTED,
+    INVITATION_RECEIVED,
+    INVITATION_ACCEPTED,
+    INVITATION_DECLINED,
+    MEMBER_JOINED,
+    MEMBER_LEFT,
+    MEMBER_REMOVED,
+    TASK_ASSIGNED
+}

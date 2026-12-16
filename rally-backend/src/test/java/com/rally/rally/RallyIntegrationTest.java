@@ -6,6 +6,7 @@ import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.repository.RefreshTokenRepository;
 import com.rally.auth.repository.UserRepository;
 import com.rally.membership.repository.MembershipRepository;
+import com.rally.notification.repository.NotificationRepository;
 import com.rally.profile.domain.Skill;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
@@ -61,6 +62,9 @@ class RallyIntegrationTest {
     private MembershipRepository membershipRepository;
 
     @Autowired
+    private NotificationRepository notificationRepository;
+
+    @Autowired
     private RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
@@ -78,6 +82,7 @@ class RallyIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        notificationRepository.deleteAll();
         membershipRepository.deleteAll();
         rallyRepository.deleteAll();
         refreshTokenRepository.deleteAll();

@@ -1,6 +1,8 @@
 package com.rally.recruitment.service;
 
 import com.rally.membership.service.MembershipService;
+import com.rally.notification.domain.NotificationType;
+import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.service.RallyQueryService;
@@ -38,18 +40,21 @@ public class InvitationService {
     private final RallyQueryService rallyQueryService;
     private final MembershipService membershipService;
     private final ProfileService profileService;
+    private final NotificationService notificationService;
 
     public InvitationService(
             InvitationRepository invitationRepository,
             RallyService rallyService,
             RallyQueryService rallyQueryService,
             MembershipService membershipService,
-            ProfileService profileService) {
+            ProfileService profileService,
+            NotificationService notificationService) {
         this.invitationRepository = invitationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
         this.membershipService = membershipService;
         this.profileService = profileService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -62,7 +67,7 @@ public class InvitationService {
                 ? request.expiresAt()
                 : now.plus(DEFAULT_EXPIRY_DAYS, ChronoUnit.DAYS);
 
-        rallyService.lockAndValidateForRecruitment(rallyId, request.openRoleId());
+        Rally rally = rallyService.lockAndValidateForRecruitment(rallyId, request.openRoleId());
         profileService.getDisplayName(request.inviteeId());
 
         if (membershipService.isActiveMember(rallyId, request.inviteeId())) {
@@ -93,6 +98,14 @@ public class InvitationService {
 
         try {
             Invitation saved = invitationRepository.saveAndFlush(invitation);
+            notificationService.createNotification(
+                    saved.getInviteeId(),
+                    rallyId,
+                    NotificationType.INVITATION_RECEIVED,
+                    "Invitation to join " + rally.getTitle(),
+                    "You have been invited to join this rally.",
+                    Map.of("invitationId", saved.getId().toString(), "invitedBy", inviterId.toString())
+            );
             return toResponse(saved);
         } catch (DataIntegrityViolationException ex) {
             throw new ConflictException("User already has a pending invitation for this rally");
@@ -140,6 +153,14 @@ public class InvitationService {
         Invitation saved = invitationRepository.saveAndFlush(invitation);
         membershipService.createMemberMembership(rallyId, currentUserId, saved.getOpenRoleId());
         rallyService.incrementMemberCountAndCloseIfFull(rally);
+        notificationService.createNotification(
+                saved.getInvitedBy(),
+                rallyId,
+                NotificationType.INVITATION_ACCEPTED,
+                "Invitation accepted: " + rally.getTitle(),
+                "Your rally invitation was accepted.",
+                Map.of("invitationId", saved.getId().toString(), "inviteeId", currentUserId.toString())
+        );
 
         return toResponse(saved);
     }
@@ -149,7 +170,7 @@ public class InvitationService {
         UUID rallyId = invitationRepository.findRallyIdById(invitationId)
                 .orElseThrow(() -> new NotFoundException("Invitation not found: " + invitationId));
 
-        rallyService.lockRally(rallyId);
+        Rally rally = rallyService.lockRally(rallyId);
 
         Invitation invitation = invitationRepository.findByIdForUpdate(invitationId)
                 .orElseThrow(() -> new NotFoundException("Invitation not found: " + invitationId));
@@ -160,6 +181,14 @@ public class InvitationService {
 
         invitation.decline(Instant.now());
         Invitation saved = invitationRepository.saveAndFlush(invitation);
+        notificationService.createNotification(
+                saved.getInvitedBy(),
+                rallyId,
+                NotificationType.INVITATION_DECLINED,
+                "Invitation declined: " + rally.getTitle(),
+                "Your rally invitation was declined.",
+                Map.of("invitationId", saved.getId().toString(), "inviteeId", currentUserId.toString())
+        );
         return toResponse(saved);
     }
 

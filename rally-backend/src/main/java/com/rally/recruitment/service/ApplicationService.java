@@ -2,6 +2,8 @@ package com.rally.recruitment.service;
 
 import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
+import com.rally.notification.domain.NotificationType;
+import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.service.RallyQueryService;
@@ -35,6 +37,7 @@ public class ApplicationService {
     private final MembershipService membershipService;
     private final RallyAuthorizationService rallyAuthorizationService;
     private final ProfileService profileService;
+    private final NotificationService notificationService;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
@@ -42,13 +45,15 @@ public class ApplicationService {
             RallyQueryService rallyQueryService,
             MembershipService membershipService,
             RallyAuthorizationService rallyAuthorizationService,
-            ProfileService profileService) {
+            ProfileService profileService,
+            NotificationService notificationService) {
         this.applicationRepository = applicationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
         this.membershipService = membershipService;
         this.rallyAuthorizationService = rallyAuthorizationService;
         this.profileService = profileService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -75,6 +80,14 @@ public class ApplicationService {
         Application application = new Application(rallyId, applicantId, openRoleId, normalizedMessage);
         try {
             Application saved = applicationRepository.saveAndFlush(application);
+            notificationService.createNotification(
+                    rally.getOwnerId(),
+                    rallyId,
+                    NotificationType.APPLICATION_RECEIVED,
+                    "New application for " + rally.getTitle(),
+                    "A user applied to join your rally.",
+                    Map.of("applicationId", saved.getId().toString(), "applicantId", applicantId.toString())
+            );
             return toResponse(saved);
         } catch (DataIntegrityViolationException ex) {
             throw new ConflictException("You already have a pending application for this rally");
@@ -126,19 +139,35 @@ public class ApplicationService {
         Application saved = applicationRepository.saveAndFlush(application);
         membershipService.createMemberMembership(rallyId, saved.getApplicantId(), saved.getOpenRoleId());
         rallyService.incrementMemberCountAndCloseIfFull(rally);
+        notificationService.createNotification(
+                saved.getApplicantId(),
+                rallyId,
+                NotificationType.APPLICATION_ACCEPTED,
+                "Application accepted: " + rally.getTitle(),
+                "Your application was accepted and you are now a member.",
+                Map.of("applicationId", saved.getId().toString())
+        );
 
         return toResponse(saved);
     }
 
     @Transactional
     public ApplicationResponse rejectApplication(UUID rallyId, UUID applicationId, UUID reviewerId) {
-        rallyService.lockRally(rallyId);
+        Rally rally = rallyService.lockRally(rallyId);
 
         Application application = applicationRepository.findByIdAndRallyIdForUpdate(applicationId, rallyId)
                 .orElseThrow(() -> new NotFoundException("Application not found: " + applicationId));
 
         application.reject(reviewerId, Instant.now());
         Application saved = applicationRepository.saveAndFlush(application);
+        notificationService.createNotification(
+                saved.getApplicantId(),
+                rallyId,
+                NotificationType.APPLICATION_REJECTED,
+                "Application update: " + rally.getTitle(),
+                "Your application was not accepted.",
+                Map.of("applicationId", saved.getId().toString())
+        );
         return toResponse(saved);
     }
 

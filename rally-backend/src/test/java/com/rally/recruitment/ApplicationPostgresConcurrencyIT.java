@@ -101,11 +101,13 @@ class ApplicationPostgresConcurrencyIT {
     @AfterEach
     void targetedCleanup() {
         for (UUID rallyId : createdRallyIds) {
+            jdbcTemplate.update("DELETE FROM notifications WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM applications WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM memberships WHERE rally_id = ?", rallyId);
             jdbcTemplate.update("DELETE FROM rallies WHERE id = ?", rallyId);
         }
         for (UUID userId : createdUserIds) {
+            jdbcTemplate.update("DELETE FROM notifications WHERE recipient_id = ?", userId);
             jdbcTemplate.update("DELETE FROM applications WHERE applicant_id = ?", userId);
             jdbcTemplate.update("DELETE FROM memberships WHERE user_id = ?", userId);
             jdbcTemplate.update("DELETE FROM refresh_tokens WHERE user_id = ?", userId);
