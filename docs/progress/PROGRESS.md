@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
 **Last updated:** 2026-12-16
-**Current phase:** Phase 5 — Chat, Realtime, and WebSocket Notification Delivery (Phase 4 Complete)
-**Overall status:** In Progress
+**Current phase:** Phase 5 Complete (Backend Phases 0–5 Ready)
+**Overall status:** Ready for Phase 6 / Frontend
 
 ---
 
 ## Current Task
 
-Implement Phase 5: add `spring-boot-starter-websocket`, `V13__create_messages.sql`, `WebSocketConfig` with live DB membership STOMP subscription validation, `chat` module (REST history + STOMP messaging + typing indicators + `last_read_at`), and `RealtimePublisher` for pushed notifications.
+Backend Phases 0–5 complete (`V1`–`V13`). Ready for Frontend (`rally-frontend/`) or Phase 6 (CI/CD & Production Deployment).
 
 ---
 
@@ -65,13 +65,23 @@ Implement Phase 5: add `spring-boot-starter-websocket`, `V13__create_messages.sq
 - Automated H2 suite (`.\mvnw.cmd test`): **60/60 passed** (0 failures, 0 errors, 0 skipped), including `NotificationIntegrationTest`
 - PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** with targeted notification cleanup preserving all 30 seeded skills
 
-### Phase 4 — Workspace, Tasks, and Resources ✅
+### Phase 4 — Workspace, Tasks, and Resources ✅ (`0317c3c`)
 **Completed:** 2026-12-16
 **Verified:**
 - Flyway migrations `V10__create_tasks.sql`, `V11__create_resources.sql`, and `V12__create_activity_events.sql` applied on local PostgreSQL 18.4 (`rally_test` and `rally` `dev` DB, `now at version v12`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
 - `workspace` module (`Resource`, `ActivityEvent`, `ResourceService`, `ActivityService`, `WorkspaceController`): member-only `GET /api/v1/rallies/{id}/workspace` overview, `GET /api/v1/rallies/{id}/activity` feed, and `GET/POST/DELETE /api/v1/rallies/{id}/resources` (validating `http`/`https` URLs and creator/owner deletion)
 - `task` module (`Task`, `TaskStatus`, `TaskPriority`, `TaskRepository`, `TaskService`, `TaskController`): member-only `GET/POST/PUT/PATCH status/DELETE /api/v1/rallies/{id}/tasks`, active-member assignee validation, `TASK_ASSIGNED` notifications, and automatic `MEMBER_JOINED`, `MEMBER_LEFT`, `MEMBER_REMOVED`, `TASK_CREATED`, `TASK_COMPLETED`, and `RESOURCE_ADDED` activity events
 - Automated H2 suite (`.\mvnw.cmd test`): **61/61 passed** (0 failures, 0 errors, 0 skipped), including `WorkspaceAndTaskIntegrationTest`
+- PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** with targeted cleanup preserving all 30 seeded skills
+
+### Phase 5 — Chat, Realtime, and WebSocket Notification Delivery ✅
+**Completed:** 2026-12-16
+**Verified:**
+- Added `spring-boot-starter-websocket` and `V13__create_messages.sql` (`messages` table + `idx_messages_rally_time`), applied on local PostgreSQL 18.4 (`rally_test` and `rally` `dev` DB, `now at version v13`), validated by Hibernate `ddl-auto: validate`, and `GET /actuator/health` returned `{"status":"UP"}`
+- `WebSocketConfig` + `StompAuthChannelInterceptor`: STOMP `/ws` (with SockJS), JWT authentication on `CONNECT`, live database active-membership verification on `SUBSCRIBE` (`/topic/rally.{rallyId}.*`) and `SEND` (`/app/rally.{rallyId}.*`), and per-user `/user/queue/notifications` authorization
+- `RealtimePublisher` wired into `NotificationService` via post-commit `TransactionSynchronization` so WebSocket notification pushes fire only after database commit
+- `chat` module (`Message`, `MessageRepository`, `MessageService`, `ChatRestController`, `ChatWebSocketController`): STOMP real-time messaging (`/app/rally.{rallyId}.chat` -> `/topic/rally.{rallyId}.chat`), ephemeral typing indicators (`/app/rally.{rallyId}.typing`), cursor (`?before=`) & reconnect (`?since=`) REST history (`GET /api/v1/rallies/{id}/messages`), soft-delete (`DELETE`), and `memberships.last_read_at` unread tracking (`GET .../unread-count`, `POST .../read`)
+- Automated H2 suite (`.\mvnw.cmd test`): **62/62 passed** (0 failures, 0 errors, 0 skipped), including `ChatWebSocketIntegrationTest`
 - PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** with targeted cleanup preserving all 30 seeded skills
 
 ---
@@ -101,4 +111,4 @@ Implement Phase 5: add `spring-boot-starter-websocket`, `V13__create_messages.sq
 
 ## Next Step
 
-Implement Phase 5 (`chat`, `WebSocketConfig`, STOMP `ChannelInterceptor`, and `RealtimePublisher` for notifications).
+Begin Frontend (`rally-frontend/`) integration or Phase 6 (CI/CD & Production Deployment).

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.repository.RefreshTokenRepository;
 import com.rally.auth.repository.UserRepository;
+import com.rally.chat.repository.MessageRepository;
 import com.rally.membership.repository.MembershipRepository;
 import com.rally.notification.repository.NotificationRepository;
 import com.rally.profile.repository.ProfileRepository;
@@ -65,6 +66,9 @@ class WorkspaceAndTaskIntegrationTest {
     private ActivityRepository activityRepository;
 
     @Autowired
+    private MessageRepository messageRepository;
+
+    @Autowired
     private ResourceRepository resourceRepository;
 
     @Autowired
@@ -100,6 +104,7 @@ class WorkspaceAndTaskIntegrationTest {
     @BeforeEach
     @AfterEach
     void cleanUp() {
+        messageRepository.deleteAll();
         activityRepository.deleteAll();
         resourceRepository.deleteAll();
         taskRepository.deleteAll();

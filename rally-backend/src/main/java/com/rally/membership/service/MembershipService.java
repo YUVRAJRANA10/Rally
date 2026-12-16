@@ -90,4 +90,20 @@ public class MembershipService {
                 .map(Membership::getRallyId)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public Optional<Instant> getLastReadAt(UUID rallyId, UUID userId) {
+        return membershipRepository.findByRallyIdAndUserIdAndLeftAtIsNull(rallyId, userId)
+                .map(Membership::getLastReadAt);
+    }
+
+    @Transactional
+    public Instant markChatRead(UUID rallyId, UUID userId) {
+        Membership membership = membershipRepository.findByRallyIdAndUserIdAndLeftAtIsNull(rallyId, userId)
+                .orElseThrow(() -> new ConflictException("Active membership required to mark chat read"));
+        Instant now = Instant.now();
+        membership.updateLastReadAt(now);
+        membershipRepository.saveAndFlush(membership);
+        return now;
+    }
 }

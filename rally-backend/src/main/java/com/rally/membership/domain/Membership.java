@@ -116,4 +116,8 @@ public class Membership {
     public Instant getLastReadAt() {
         return lastReadAt;
     }
+
+    public void updateLastReadAt(Instant lastReadAt) {
+        this.lastReadAt = lastReadAt;
+    }
 }

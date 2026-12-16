@@ -12,6 +12,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.List;
@@ -24,9 +26,13 @@ public class NotificationService {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final NotificationRepository notificationRepository;
+    private final RealtimePublisher realtimePublisher;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    public NotificationService(
+            NotificationRepository notificationRepository,
+            RealtimePublisher realtimePublisher) {
         this.notificationRepository = notificationRepository;
+        this.realtimePublisher = realtimePublisher;
     }
 
     @Transactional
@@ -39,7 +45,22 @@ public class NotificationService {
             Map<String, Object> metadata) {
         Notification saved = notificationRepository.save(
                 new Notification(recipientId, rallyId, type, title, body, metadata));
-        return toResponse(saved);
+        NotificationResponse response = toResponse(saved);
+        publishAfterCommit(recipientId, response);
+        return response;
+    }
+
+    private void publishAfterCommit(UUID recipientId, NotificationResponse response) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    realtimePublisher.publishNotification(recipientId, response);
+                }
+            });
+        } else {
+            realtimePublisher.publishNotification(recipientId, response);
+        }
     }
 
     @Transactional(readOnly = true)
