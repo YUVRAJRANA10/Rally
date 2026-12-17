@@ -4,6 +4,8 @@ import type {
   RallyCategory,
   RallyStatus,
   RecruitmentStatus,
+  TaskPriority,
+  TaskStatus,
 } from '../api/types';
 import {
   formatApplicationStatus,
@@ -11,6 +13,8 @@ import {
   formatInvitationStatus,
   formatRallyStatus,
   formatRecruitmentStatus,
+  formatTaskPriority,
+  formatTaskStatus,
 } from '../utils/formatters';
 
 export function CategoryChip({ category }: { category: RallyCategory }) {
@@ -56,4 +60,24 @@ export function InvitationStatusChip({ status }: { status: InvitationStatus }) {
 
 export function SkillChip({ name }: { name: string }) {
   return <span className="skill-chip">{name}</span>;
+}
+
+export function TaskStatusChip({ status }: { status: TaskStatus }) {
+  const tone =
+    status === 'DONE'
+      ? 'chip-success'
+      : status === 'IN_PROGRESS'
+        ? 'chip-marigold'
+        : 'chip-neutral';
+  return <span className={`chip ${tone}`}>{formatTaskStatus(status)}</span>;
+}
+
+export function TaskPriorityChip({ priority }: { priority: TaskPriority }) {
+  const tone =
+    priority === 'HIGH'
+      ? 'chip-destructive'
+      : priority === 'MEDIUM'
+        ? 'chip-marigold'
+        : 'chip-neutral';
+  return <span className={`chip ${tone}`}>{formatTaskPriority(priority)}</span>;
 }

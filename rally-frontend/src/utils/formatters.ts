@@ -5,6 +5,8 @@ import type {
   RallyCategory,
   RallyStatus,
   RecruitmentStatus,
+  TaskPriority,
+  TaskStatus,
 } from '../api/types';
 
 export const CATEGORY_OPTIONS: Array<{ value: RallyCategory; label: string; blurb: string }> = [
@@ -64,6 +66,30 @@ const INVITATION_STATUS_LABELS: Record<InvitationStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
+export const TASK_STATUS_OPTIONS: Array<{ value: TaskStatus; label: string }> = [
+  { value: 'TODO', label: 'To do' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
+  { value: 'DONE', label: 'Done' },
+];
+
+export const TASK_PRIORITY_OPTIONS: Array<{ value: TaskPriority; label: string }> = [
+  { value: 'LOW', label: 'Low' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HIGH', label: 'High' },
+];
+
+const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  TODO: 'To do',
+  IN_PROGRESS: 'In progress',
+  DONE: 'Done',
+};
+
+const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+};
+
 export const AVAILABILITY_OPTIONS: Array<{ value: Availability; label: string }> = [
   { value: 'FULL_TIME', label: 'Full-time' },
   { value: 'PART_TIME', label: 'Part-time' },
@@ -114,6 +140,14 @@ export function formatApplicationStatus(status: ApplicationStatus): string {
 
 export function formatInvitationStatus(status: InvitationStatus): string {
   return INVITATION_STATUS_LABELS[status] ?? status;
+}
+
+export function formatTaskStatus(status: TaskStatus): string {
+  return TASK_STATUS_LABELS[status] ?? status;
+}
+
+export function formatTaskPriority(priority: TaskPriority): string {
+  return TASK_PRIORITY_LABELS[priority] ?? priority;
 }
 
 export function formatAvailability(availability: Availability | null | undefined): string {

@@ -11,19 +11,17 @@ import { InvitationsPage } from './pages/InvitationsPage';
 import { LandingPage } from './pages/LandingPage';
 import { MyApplicationsPage } from './pages/MyApplicationsPage';
 import { MyRalliesPage } from './pages/MyRalliesPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RallyDetailPage } from './pages/RallyDetailPage';
 import { ReviewApplicationsPage } from './pages/ReviewApplicationsPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
-import {
-  NotFoundPage,
-  WorkspaceChatPage,
-  WorkspaceOverviewPage,
-  WorkspaceResourcesPage,
-  WorkspaceTasksPage,
-} from './pages/UpcomingSlicePages';
+import { WorkspaceChatPage } from './pages/WorkspaceChatPage';
+import { WorkspaceOverviewPage } from './pages/WorkspaceOverviewPage';
+import { WorkspaceResourcesPage } from './pages/WorkspaceResourcesPage';
+import { WorkspaceTasksPage } from './pages/WorkspaceTasksPage';
 
 export function AppRoutes() {
   return (

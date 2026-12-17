@@ -1,28 +1,42 @@
 import { apiRequest, performLogoutRequest } from './client';
 import type {
+  ActivityEventResponse,
   ApplicationResponse,
   ApplicationStatus,
   AuthResponse,
+  ChatHistoryResponse,
+  ChatMessageResponse,
   CreateRallyRequest,
+  CreateResourceRequest,
+  CreateTaskRequest,
   InvitationResponse,
   InvitationStatus,
   LoginRequest,
   MarkAllReadResponse,
+  MemberResponse,
   NotificationListParams,
   NotificationResponse,
   PagedResponse,
   ProfileResponse,
   RallyResponse,
   RallySearchParams,
+  RallyStatus,
   RallySummaryResponse,
+  RecruitmentStatus,
   RegisterRequest,
+  ResourceResponse,
   SessionStatusResponse,
   SkillResponse,
   SubmitApplicationRequest,
+  TaskResponse,
+  TaskStatus,
+  UnreadChatResponse,
   UnreadCountResponse,
   UpdateProfileRequest,
   UpdateRallyRequest,
+  UpdateTaskRequest,
   UserIdentityResponse,
+  WorkspaceOverviewResponse,
 } from './types';
 
 export function fetchSessionStatus(): Promise<SessionStatusResponse> {
@@ -267,4 +281,241 @@ export function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
     method: 'POST',
     auth: 'required',
   });
+}
+
+export function updateRallyStatus(rallyId: string, status: RallyStatus): Promise<RallyResponse> {
+  return apiRequest<RallyResponse>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/status`, {
+    method: 'PATCH',
+    body: { status },
+    auth: 'required',
+  });
+}
+
+export function updateRecruitmentStatus(
+  rallyId: string,
+  recruitmentStatus: RecruitmentStatus
+): Promise<RallyResponse> {
+  return apiRequest<RallyResponse>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/recruitment`, {
+    method: 'PATCH',
+    body: { recruitmentStatus },
+    auth: 'required',
+  });
+}
+
+export function fetchRallyMembers(rallyId: string, signal?: AbortSignal): Promise<MemberResponse[]> {
+  return apiRequest<MemberResponse[]>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/members`, {
+    auth: 'required',
+    signal,
+  });
+}
+
+export function removeRallyMember(rallyId: string, userId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/members/${encodeURIComponent(userId)}`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function leaveRally(rallyId: string): Promise<void> {
+  return apiRequest<void>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/leave`, {
+    method: 'POST',
+    auth: 'required',
+  });
+}
+
+export function fetchWorkspaceOverview(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<WorkspaceOverviewResponse> {
+  return apiRequest<WorkspaceOverviewResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/workspace`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function fetchWorkspaceActivity(
+  rallyId: string,
+  params: { page?: number; size?: number } = {},
+  signal?: AbortSignal
+): Promise<PagedResponse<ActivityEventResponse>> {
+  return apiRequest<PagedResponse<ActivityEventResponse>>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/activity`,
+    {
+      query: { page: params.page ?? 0, size: params.size ?? 20 },
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function fetchWorkspaceResources(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<ResourceResponse[]> {
+  return apiRequest<ResourceResponse[]>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/resources`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function addWorkspaceResource(
+  rallyId: string,
+  payload: CreateResourceRequest
+): Promise<ResourceResponse> {
+  return apiRequest<ResourceResponse>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/resources`, {
+    method: 'POST',
+    body: payload,
+    auth: 'required',
+  });
+}
+
+export function deleteWorkspaceResource(rallyId: string, resourceId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/resources/${encodeURIComponent(resourceId)}`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchWorkspaceTasks(
+  rallyId: string,
+  params: { status?: TaskStatus; assigneeId?: string } = {},
+  signal?: AbortSignal
+): Promise<TaskResponse[]> {
+  return apiRequest<TaskResponse[]>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/tasks`, {
+    query: {
+      status: params.status || undefined,
+      assigneeId: params.assigneeId || undefined,
+    },
+    auth: 'required',
+    signal,
+  });
+}
+
+export function createWorkspaceTask(
+  rallyId: string,
+  payload: CreateTaskRequest
+): Promise<TaskResponse> {
+  return apiRequest<TaskResponse>(`/api/v1/rallies/${encodeURIComponent(rallyId)}/tasks`, {
+    method: 'POST',
+    body: payload,
+    auth: 'required',
+  });
+}
+
+export function updateWorkspaceTask(
+  rallyId: string,
+  taskId: string,
+  payload: UpdateTaskRequest
+): Promise<TaskResponse> {
+  return apiRequest<TaskResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: 'PUT',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function updateWorkspaceTaskStatus(
+  rallyId: string,
+  taskId: string,
+  status: TaskStatus
+): Promise<TaskResponse> {
+  return apiRequest<TaskResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/tasks/${encodeURIComponent(taskId)}/status`,
+    {
+      method: 'PATCH',
+      body: { status },
+      auth: 'required',
+    }
+  );
+}
+
+export function deleteWorkspaceTask(rallyId: string, taskId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchChatHistory(
+  rallyId: string,
+  params: { before?: string; since?: string; limit?: number } = {},
+  signal?: AbortSignal
+): Promise<ChatHistoryResponse> {
+  return apiRequest<ChatHistoryResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages`,
+    {
+      query: {
+        before: params.before,
+        since: params.since,
+        limit: params.limit ?? 50,
+      },
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function sendChatMessageRest(
+  rallyId: string,
+  content: string
+): Promise<ChatMessageResponse> {
+  return apiRequest<ChatMessageResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages`,
+    {
+      method: 'POST',
+      body: { content },
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchChatUnreadCount(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<UnreadChatResponse> {
+  return apiRequest<UnreadChatResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages/unread-count`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function markChatAsRead(rallyId: string): Promise<UnreadChatResponse> {
+  return apiRequest<UnreadChatResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages/read`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function deleteChatMessage(rallyId: string, messageId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages/${encodeURIComponent(messageId)}`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
 }

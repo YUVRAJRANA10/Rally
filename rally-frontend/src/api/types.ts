@@ -24,6 +24,10 @@ export type NotificationType =
 
 export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
 
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
+
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+
 export interface ProfileResponse {
   userId: string;
   displayName: string;
@@ -231,6 +235,103 @@ export interface NotificationListParams {
   unread?: boolean;
   page?: number;
   size?: number;
+}
+
+export interface TaskStatusCounts {
+  todo: number;
+  inProgress: number;
+  done: number;
+}
+
+export interface TaskResponse {
+  id: string;
+  rallyId: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assigneeId: string | null;
+  assigneeDisplayName: string | null;
+  createdBy: string;
+  createdByDisplayName: string;
+  dueDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTaskRequest {
+  title: string;
+  description: string | null;
+  priority: TaskPriority;
+  assigneeId: string | null;
+  dueDate: string | null;
+}
+
+export type UpdateTaskRequest = CreateTaskRequest;
+
+export interface ResourceResponse {
+  id: string;
+  rallyId: string;
+  addedBy: string;
+  addedByDisplayName: string;
+  title: string;
+  url: string;
+  description: string | null;
+  createdAt: string;
+}
+
+export interface CreateResourceRequest {
+  title: string;
+  url: string;
+  description: string | null;
+}
+
+export interface ActivityEventResponse {
+  id: string;
+  rallyId: string;
+  actorId: string | null;
+  actorDisplayName: string | null;
+  eventType: string;
+  summary: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface WorkspaceOverviewResponse {
+  rally: RallyResponse;
+  members: MemberResponse[];
+  taskCounts: TaskStatusCounts;
+  resources: ResourceResponse[];
+  recentActivity: ActivityEventResponse[];
+}
+
+export interface ChatMessageResponse {
+  id: string;
+  rallyId: string;
+  senderId: string | null;
+  senderDisplayName: string;
+  content: string;
+  isDeleted: boolean;
+  createdAt: string;
+  editedAt: string | null;
+}
+
+export interface ChatHistoryResponse {
+  messages: ChatMessageResponse[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
+export interface UnreadChatResponse {
+  unreadCount: number;
+  lastReadAt: string | null;
+}
+
+export interface TypingIndicatorEvent {
+  rallyId: string;
+  userId: string;
+  displayName: string;
+  typing: boolean;
 }
 
 export interface OpenRoleRequest {
