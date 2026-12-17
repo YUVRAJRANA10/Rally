@@ -10,6 +10,7 @@ import com.rally.profile.domain.Skill;
 import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -91,8 +93,9 @@ class ProfileIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));
 
-        // 3. Register user to get access token
+        // 3. Register user to get access cookie
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("profile-user@example.com", "StrongPass123", "Initial Name"))))
@@ -100,7 +103,7 @@ class ProfileIntegrationTest {
                 .andReturn();
 
         JsonNode json = objectMapper.readTree(registerResult.getResponse().getContentAsString());
-        String accessToken = json.get("accessToken").asText();
+        Cookie accessCookie = registerResult.getResponse().getCookie("rally_access_token");
         UUID userId = UUID.fromString(json.get("user").get("id").asText());
 
         // 4. Update own profile with bio, links, availability, and skills
@@ -115,7 +118,8 @@ class ProfileIntegrationTest {
         );
 
         mockMvc.perform(put("/api/v1/users/me/profile")
-                        .header("Authorization", "Bearer " + accessToken)
+                        .with(csrf())
+                        .cookie(accessCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
@@ -130,12 +134,12 @@ class ProfileIntegrationTest {
 
         // 5. Read own profile
         mockMvc.perform(get("/api/v1/users/me/profile")
-                        .header("Authorization", "Bearer " + accessToken))
+                        .cookie(accessCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
 
-        // 6. Read public profile without auth token
+        // 6. Read public profile without auth cookie
         mockMvc.perform(get("/api/v1/users/{id}/profile", userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
@@ -146,19 +150,20 @@ class ProfileIntegrationTest {
     @DisplayName("Should reject invalid URL schemes and unknown user/skill IDs")
     void profileValidationAndNotFound() throws Exception {
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("val-profile@example.com", "StrongPass123", "Tester"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String accessToken = objectMapper.readTree(registerResult.getResponse().getContentAsString())
-                .get("accessToken").asText();
+        Cookie accessCookie = registerResult.getResponse().getCookie("rally_access_token");
 
         UpdateProfileRequest badUrl = new UpdateProfileRequest(
                 "Tester", null, null, "javascript:alert(1)", null, null, Set.of());
 
         mockMvc.perform(put("/api/v1/users/me/profile")
-                        .header("Authorization", "Bearer " + accessToken)
+                        .with(csrf())
+                        .cookie(accessCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(badUrl)))
                 .andExpect(status().isBadRequest())
@@ -168,7 +173,8 @@ class ProfileIntegrationTest {
                 "Tester", null, null, null, null, null, Set.of(99999));
 
         mockMvc.perform(put("/api/v1/users/me/profile")
-                        .header("Authorization", "Bearer " + accessToken)
+                        .with(csrf())
+                        .cookie(accessCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(missingSkill)))
                 .andExpect(status().isNotFound())

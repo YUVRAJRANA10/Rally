@@ -7,6 +7,7 @@ import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -31,13 +33,16 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final int REFRESH_LIMIT_PER_MINUTE = 20;
 
     private final boolean enabled;
+    private final String refreshCookieName;
     private final ObjectMapper objectMapper;
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     public AuthRateLimitFilter(
             @Value("${rally.rate-limit.enabled:true}") boolean enabled,
+            @Value("${rally.auth.cookie.refresh-name:rally_refresh_token}") String refreshCookieName,
             ObjectMapper objectMapper) {
         this.enabled = enabled;
+        this.refreshCookieName = refreshCookieName;
         this.objectMapper = objectMapper;
     }
 
@@ -52,7 +57,13 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        int limit = resolveLimit(request.getRequestURI());
+        String path = request.getRequestURI();
+        if ("/api/v1/auth/refresh".equals(path) && !hasNonBlankCookie(request, refreshCookieName)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        int limit = resolveLimit(path);
         if (limit <= 0) {
             filterChain.doFilter(request, response);
             return;
@@ -92,6 +103,19 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             return REFRESH_LIMIT_PER_MINUTE;
         }
         return -1;
+    }
+
+    private boolean hasNonBlankCookie(HttpServletRequest request, String cookieName) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return false;
+        }
+        for (Cookie cookie : cookies) {
+            if (cookieName.equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Bucket createBucket(int capacityPerMinute) {

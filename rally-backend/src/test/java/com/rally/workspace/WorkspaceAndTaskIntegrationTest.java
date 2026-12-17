@@ -25,6 +25,7 @@ import com.rally.task.repository.TaskRepository;
 import com.rally.workspace.dto.CreateResourceRequest;
 import com.rally.workspace.repository.ActivityRepository;
 import com.rally.workspace.repository.ResourceRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -43,6 +44,7 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -137,7 +139,8 @@ class WorkspaceAndTaskIntegrationTest {
                 List.of()
         );
         String rallyId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(rallyReq)))
                 .andExpect(status().isCreated())
@@ -145,7 +148,8 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Invite and accept member -> MEMBER_JOINED activity event
         String inviteId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new SendInvitationRequest(member.userId(), null, "Join workspace", null))))
@@ -153,24 +157,27 @@ class WorkspaceAndTaskIntegrationTest {
                 .andReturn().getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(patch("/api/v1/invitations/" + inviteId + "/accept")
-                        .header("Authorization", "Bearer " + member.token()))
+                        .with(csrf())
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isOk());
 
         // Non-member gets 403 across all workspace & task endpoints
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/workspace")
-                        .header("Authorization", "Bearer " + outsider.token()))
+                        .cookie(outsider.accessCookie()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/activity")
-                        .header("Authorization", "Bearer " + outsider.token()))
+                        .cookie(outsider.accessCookie()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
-                        .header("Authorization", "Bearer " + outsider.token())
+                        .with(csrf())
+                        .cookie(outsider.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateResourceRequest("Docs", "https://example.com", null))))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/tasks")
-                        .header("Authorization", "Bearer " + outsider.token())
+                        .with(csrf())
+                        .cookie(outsider.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateTaskRequest("Hack", null, TaskPriority.LOW, null, null))))
@@ -178,7 +185,8 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Cannot assign task to non-member -> 400
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/tasks")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateTaskRequest("Bad Assignee", null, TaskPriority.MEDIUM, outsider.userId(), null))))
@@ -186,7 +194,8 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Owner creates task assigned to member -> 201 + TASK_ASSIGNED notification + TASK_CREATED activity
         String taskId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/tasks")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateTaskRequest("Set up CI", "GitHub Actions pipeline", TaskPriority.HIGH, member.userId(), null))))
@@ -197,20 +206,22 @@ class WorkspaceAndTaskIntegrationTest {
                 .andReturn().getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(get("/api/v1/notifications")
-                        .header("Authorization", "Bearer " + member.token()))
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].type", hasItem("TASK_ASSIGNED")));
 
         // Task status transitions TODO -> IN_PROGRESS -> DONE (DONE creates TASK_COMPLETED activity)
         mockMvc.perform(patch("/api/v1/rallies/" + rallyId + "/tasks/" + taskId + "/status")
-                        .header("Authorization", "Bearer " + member.token())
+                        .with(csrf())
+                        .cookie(member.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateTaskStatusRequest(TaskStatus.IN_PROGRESS))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("IN_PROGRESS")));
 
         mockMvc.perform(patch("/api/v1/rallies/" + rallyId + "/tasks/" + taskId + "/status")
-                        .header("Authorization", "Bearer " + member.token())
+                        .with(csrf())
+                        .cookie(member.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateTaskStatusRequest(TaskStatus.DONE))))
                 .andExpect(status().isOk())
@@ -220,18 +231,20 @@ class WorkspaceAndTaskIntegrationTest {
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/tasks")
                         .param("status", "DONE")
                         .param("assigneeId", member.userId().toString())
-                        .header("Authorization", "Bearer " + member.token()))
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
 
         // Non-creator member cannot delete owner's task -> 403
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + member.token()))
+                        .with(csrf())
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isForbidden());
 
         // Update task works cleanly
         mockMvc.perform(put("/api/v1/rallies/" + rallyId + "/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + member.token())
+                        .with(csrf())
+                        .cookie(member.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new UpdateTaskRequest("Set up CI/CD", "Updated desc", TaskPriority.MEDIUM, member.userId(), null))))
@@ -240,7 +253,8 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Resource rejects invalid URL scheme -> 400
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
-                        .header("Authorization", "Bearer " + member.token())
+                        .with(csrf())
+                        .cookie(member.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateResourceRequest("Bad URL", "javascript:alert(1)", null))))
@@ -248,7 +262,8 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Member adds valid resource -> 201 + RESOURCE_ADDED activity
         String resourceId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
-                        .header("Authorization", "Bearer " + member.token())
+                        .with(csrf())
+                        .cookie(member.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new CreateResourceRequest("Architecture Doc", "https://github.com/org/repo", "Main spec"))))
@@ -258,7 +273,7 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Workspace overview aggregates rally, members, task counts, resources, and activity
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/workspace")
-                        .header("Authorization", "Bearer " + member.token()))
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.members", hasSize(2)))
                 .andExpect(jsonPath("$.taskCounts.done", is(1)))
@@ -267,7 +282,7 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Activity log includes MEMBER_JOINED, TASK_CREATED, TASK_COMPLETED, RESOURCE_ADDED
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/activity")
-                        .header("Authorization", "Bearer " + member.token()))
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].eventType", hasItem("MEMBER_JOINED")))
                 .andExpect(jsonPath("$.content[*].eventType", hasItem("TASK_CREATED")))
@@ -276,16 +291,19 @@ class WorkspaceAndTaskIntegrationTest {
 
         // Creator deletes resource and owner deletes task -> 204
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/resources/" + resourceId)
-                        .header("Authorization", "Bearer " + member.token()))
+                        .with(csrf())
+                        .cookie(member.accessCookie()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isNoContent());
     }
 
     private AuthPair registerUser(String email, String displayName) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest(email, "SecurePass123!", displayName))))
@@ -294,10 +312,10 @@ class WorkspaceAndTaskIntegrationTest {
         JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());
         return new AuthPair(
                 UUID.fromString(json.get("user").get("id").asText()),
-                json.get("accessToken").asText()
+                res.getResponse().getCookie("rally_access_token")
         );
     }
 
-    private record AuthPair(UUID userId, String token) {
+    private record AuthPair(UUID userId, Cookie accessCookie) {
     }
 }

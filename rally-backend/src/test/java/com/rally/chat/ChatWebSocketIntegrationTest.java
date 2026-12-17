@@ -52,6 +52,7 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
 import java.lang.reflect.Type;
+import java.net.HttpCookie;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -139,23 +140,25 @@ class ChatWebSocketIntegrationTest {
         AuthPair member = registerUser("ws-member@example.com", "Member");
         AuthPair outsider = registerUser("ws-outsider@example.com", "Outsider");
 
-        UUID rallyId = createRally(owner.token(), "Realtime Rally", 4);
-        String inviteId = sendInvite(owner.token(), rallyId, member.userId());
-        acceptInvite(member.token(), inviteId);
+        UUID rallyId = createRally(owner, "Realtime Rally", 4);
+        String inviteId = sendInvite(owner, rallyId, member.userId());
+        acceptInvite(member, inviteId);
 
-        // 1. Unauthenticated STOMP CONNECT is rejected
+        // 1. Unauthenticated WebSocket handshake is rejected
         WebSocketStompClient client = createStompClient();
         String wsUrl = "ws://localhost:" + port + "/ws/websocket";
+        WebSocketHttpHeaders unauthWsHeaders = new WebSocketHttpHeaders();
+        unauthWsHeaders.add(HttpHeaders.ORIGIN, "http://localhost:5173");
         assertThatThrownBy(() -> client.connectAsync(
-                        wsUrl, new WebSocketHttpHeaders(), new StompHeaders(), new StompSessionHandlerAdapter() {})
+                        wsUrl, unauthWsHeaders, new StompHeaders(), new StompSessionHandlerAdapter() {})
                 .get(5, TimeUnit.SECONDS))
                 .isInstanceOf(Exception.class);
 
-        // 2. Connect owner, member, and outsider with valid JWTs
+        // 2. Connect owner, member, and outsider using HttpOnly access cookie + allowed Origin
         BlockingQueue<Throwable> outsiderErrors = new LinkedBlockingQueue<>();
-        StompSession ownerSession = connectStomp(client, wsUrl, owner.token(), null);
-        StompSession memberSession = connectStomp(client, wsUrl, member.token(), null);
-        StompSession outsiderSession = connectStomp(client, wsUrl, outsider.token(), outsiderErrors);
+        StompSession ownerSession = connectStomp(client, wsUrl, owner.accessCookie(), null);
+        StompSession memberSession = connectStomp(client, wsUrl, member.accessCookie(), null);
+        StompSession outsiderSession = connectStomp(client, wsUrl, outsider.accessCookie(), outsiderErrors);
 
         try {
             BlockingQueue<ChatMessageResponse> ownerChatQueue = new LinkedBlockingQueue<>();
@@ -202,7 +205,7 @@ class ChatWebSocketIntegrationTest {
             Thread.sleep(20);
             postJson(
                     "/api/v1/rallies/" + rallyId + "/applications",
-                    outsider.token(),
+                    outsider,
                     new SubmitApplicationRequest(null, "Can I join?"),
                     String.class
             );
@@ -216,7 +219,7 @@ class ChatWebSocketIntegrationTest {
 
             ResponseEntity<ChatHistoryResponse> sinceRes = getJson(
                     "/api/v1/rallies/" + rallyId + "/messages?since=" + midpoint,
-                    owner.token(),
+                    owner,
                     ChatHistoryResponse.class
             );
             assertThat(sinceRes.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -225,15 +228,15 @@ class ChatWebSocketIntegrationTest {
 
             ResponseEntity<UnreadChatResponse> unreadBefore = getJson(
                     "/api/v1/rallies/" + rallyId + "/messages/unread-count",
-                    member.token(),
+                    member,
                     UnreadChatResponse.class
             );
             assertThat(unreadBefore.getBody().unreadCount()).isEqualTo(2);
 
-            postJson("/api/v1/rallies/" + rallyId + "/messages/read", member.token(), null, UnreadChatResponse.class);
+            postJson("/api/v1/rallies/" + rallyId + "/messages/read", member, null, UnreadChatResponse.class);
             ResponseEntity<UnreadChatResponse> unreadAfter = getJson(
                     "/api/v1/rallies/" + rallyId + "/messages/unread-count",
-                    member.token(),
+                    member,
                     UnreadChatResponse.class
             );
             assertThat(unreadAfter.getBody().unreadCount()).isZero();
@@ -241,7 +244,7 @@ class ChatWebSocketIntegrationTest {
             // Non-member REST access -> 403
             ResponseEntity<String> outsiderRest = getJson(
                     "/api/v1/rallies/" + rallyId + "/messages",
-                    outsider.token(),
+                    outsider,
                     String.class
             );
             assertThat(outsiderRest.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
@@ -270,11 +273,12 @@ class ChatWebSocketIntegrationTest {
     private StompSession connectStomp(
             WebSocketStompClient client,
             String wsUrl,
-            String token,
+            String accessCookie,
             BlockingQueue<Throwable> errorQueue) throws Exception {
-        StompHeaders connectHeaders = new StompHeaders();
-        connectHeaders.add("Authorization", "Bearer " + token);
-        return client.connectAsync(wsUrl, new WebSocketHttpHeaders(), connectHeaders, new StompSessionHandlerAdapter() {
+        WebSocketHttpHeaders wsHeaders = new WebSocketHttpHeaders();
+        wsHeaders.add(HttpHeaders.COOKIE, "rally_access_token=" + accessCookie);
+        wsHeaders.add(HttpHeaders.ORIGIN, "http://localhost:5173");
+        return client.connectAsync(wsUrl, wsHeaders, new StompHeaders(), new StompSessionHandlerAdapter() {
             @Override
             public void handleTransportError(StompSession session, Throwable exception) {
                 if (errorQueue != null) {
@@ -293,28 +297,51 @@ class ChatWebSocketIntegrationTest {
     }
 
     private AuthPair registerUser(String email, String displayName) throws Exception {
-        ResponseEntity<String> res = postJson(
-                "/api/v1/auth/register", null, new RegisterRequest(email, "SecurePass123!", displayName), String.class);
+        ResponseEntity<String> csrfRes = restTemplate.getForEntity(
+                "http://localhost:" + port + "/api/v1/auth/csrf", String.class);
+        assertThat(csrfRes.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String xsrf = objectMapper.readTree(csrfRes.getBody()).get("token").asText();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.add(HttpHeaders.COOKIE, "XSRF-TOKEN=" + xsrf);
+        headers.add("X-XSRF-TOKEN", xsrf);
+
+        ResponseEntity<String> res = restTemplate.exchange(
+                "http://localhost:" + port + "/api/v1/auth/register",
+                HttpMethod.POST,
+                new HttpEntity<>(new RegisterRequest(email, "SecurePass123!", displayName), headers),
+                String.class
+        );
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        String accessCookie = extractCookieValue(res.getHeaders(), "rally_access_token");
+        assertThat(accessCookie).isNotBlank();
+        String latestXsrf = extractCookieValue(res.getHeaders(), "XSRF-TOKEN");
+        if (latestXsrf != null) {
+            xsrf = latestXsrf;
+        }
+
         JsonNode json = objectMapper.readTree(res.getBody());
         return new AuthPair(
                 UUID.fromString(json.get("user").get("id").asText()),
-                json.get("accessToken").asText()
+                accessCookie,
+                xsrf
         );
     }
 
-    private UUID createRally(String token, String title, int maxMembers) throws Exception {
+    private UUID createRally(AuthPair owner, String title, int maxMembers) throws Exception {
         CreateRallyRequest req = new CreateRallyRequest(
                 title, "Realtime test rally description", RallyCategory.STARTUP, maxMembers, null, null, true, List.of());
-        ResponseEntity<String> res = postJson("/api/v1/rallies", token, req, String.class);
+        ResponseEntity<String> res = postJson("/api/v1/rallies", owner, req, String.class);
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return UUID.fromString(objectMapper.readTree(res.getBody()).get("id").asText());
     }
 
-    private String sendInvite(String ownerToken, UUID rallyId, UUID inviteeId) throws Exception {
+    private String sendInvite(AuthPair owner, UUID rallyId, UUID inviteeId) throws Exception {
         ResponseEntity<String> res = postJson(
                 "/api/v1/rallies/" + rallyId + "/invitations",
-                ownerToken,
+                owner,
                 new SendInvitationRequest(inviteeId, null, "Join chat", null),
                 String.class
         );
@@ -322,9 +349,10 @@ class ChatWebSocketIntegrationTest {
         return objectMapper.readTree(res.getBody()).get("id").asText();
     }
 
-    private void acceptInvite(String inviteeToken, String inviteId) {
+    private void acceptInvite(AuthPair invitee, String inviteId) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(inviteeToken);
+        headers.add(HttpHeaders.COOKIE, "rally_access_token=" + invitee.accessCookie() + "; XSRF-TOKEN=" + invitee.xsrfToken());
+        headers.add("X-XSRF-TOKEN", invitee.xsrfToken());
         ResponseEntity<String> res = restTemplate.exchange(
                 "http://localhost:" + port + "/api/v1/invitations/" + inviteId + "/accept",
                 HttpMethod.PATCH,
@@ -334,11 +362,12 @@ class ChatWebSocketIntegrationTest {
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
-    private <T> ResponseEntity<T> postJson(String path, String token, Object body, Class<T> responseType) {
+    private <T> ResponseEntity<T> postJson(String path, AuthPair session, Object body, Class<T> responseType) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        if (token != null) {
-            headers.setBearerAuth(token);
+        if (session != null) {
+            headers.add(HttpHeaders.COOKIE, "rally_access_token=" + session.accessCookie() + "; XSRF-TOKEN=" + session.xsrfToken());
+            headers.add("X-XSRF-TOKEN", session.xsrfToken());
         }
         return restTemplate.exchange(
                 "http://localhost:" + port + path,
@@ -348,10 +377,10 @@ class ChatWebSocketIntegrationTest {
         );
     }
 
-    private <T> ResponseEntity<T> getJson(String path, String token, Class<T> responseType) {
+    private <T> ResponseEntity<T> getJson(String path, AuthPair session, Class<T> responseType) {
         HttpHeaders headers = new HttpHeaders();
-        if (token != null) {
-            headers.setBearerAuth(token);
+        if (session != null) {
+            headers.add(HttpHeaders.COOKIE, "rally_access_token=" + session.accessCookie() + "; XSRF-TOKEN=" + session.xsrfToken());
         }
         return restTemplate.exchange(
                 "http://localhost:" + port + path,
@@ -361,7 +390,22 @@ class ChatWebSocketIntegrationTest {
         );
     }
 
-    private record AuthPair(UUID userId, String token) {
+    private String extractCookieValue(HttpHeaders headers, String name) {
+        List<String> setCookies = headers.get(HttpHeaders.SET_COOKIE);
+        if (setCookies == null) {
+            return null;
+        }
+        for (String header : setCookies) {
+            for (HttpCookie cookie : HttpCookie.parse(header)) {
+                if (name.equals(cookie.getName()) && !cookie.getValue().isBlank()) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
+    }
+
+    private record AuthPair(UUID userId, String accessCookie, String xsrfToken) {
     }
 
     private static class QueueFrameHandler<T> implements StompFrameHandler {

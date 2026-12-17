@@ -18,6 +18,7 @@ import com.rally.recruitment.dto.SubmitApplicationRequest;
 import com.rally.recruitment.repository.ApplicationRepository;
 import com.rally.recruitment.repository.InvitationRepository;
 import com.rally.workspace.repository.ActivityRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +36,7 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -120,7 +122,8 @@ class NotificationIntegrationTest {
         );
 
         String rallyId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
@@ -128,7 +131,8 @@ class NotificationIntegrationTest {
 
         // 1. Submit application -> owner receives APPLICATION_RECEIVED
         String appId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/applications")
-                        .header("Authorization", "Bearer " + applicant.token())
+                        .with(csrf())
+                        .cookie(applicant.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new SubmitApplicationRequest(null, "Let me join"))))
                 .andExpect(status().isCreated())
@@ -136,12 +140,14 @@ class NotificationIntegrationTest {
 
         // 2. Owner rejects application -> applicant receives APPLICATION_REJECTED
         mockMvc.perform(patch("/api/v1/rallies/" + rallyId + "/applications/" + appId + "/reject")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk());
 
         // 3. Owner invites invitee -> invitee receives INVITATION_RECEIVED; invitee accepts -> owner receives INVITATION_ACCEPTED
         String inviteId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new SendInvitationRequest(invitee.userId(), null, "Join us", null))))
@@ -149,21 +155,23 @@ class NotificationIntegrationTest {
                 .andReturn().getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(patch("/api/v1/invitations/" + inviteId + "/accept")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk());
 
         // 4. Invitee leaves -> owner receives MEMBER_LEFT (total 3 notifications for owner)
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/leave")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/notifications/unread-count")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount", is(3)));
 
         MvcResult ownerListRes = mockMvc.perform(get("/api/v1/notifications")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(3)))
                 .andReturn();
@@ -173,42 +181,45 @@ class NotificationIntegrationTest {
 
         // Another user cannot mark owner's notification read -> 403
         mockMvc.perform(patch("/api/v1/notifications/" + firstOwnerNotifId + "/read")
-                        .header("Authorization", "Bearer " + applicant.token()))
+                        .with(csrf())
+                        .cookie(applicant.accessCookie()))
                 .andExpect(status().isForbidden());
 
         // Owner marks 1 read -> unread count drops to 2; ?unread=true returns 2; unread-first ordering verified
         mockMvc.perform(patch("/api/v1/notifications/" + firstOwnerNotifId + "/read")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isRead", is(true)));
 
         mockMvc.perform(get("/api/v1/notifications")
                         .param("unread", "true")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(2)));
 
         // Unread-first ordering puts read item last on default GET
         mockMvc.perform(get("/api/v1/notifications")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].isRead", is(false)))
                 .andExpect(jsonPath("$.content[2].isRead", is(true)));
 
         // Mark all read -> unreadCount becomes 0
         mockMvc.perform(post("/api/v1/notifications/read-all")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.markedRead", is(2)));
 
         mockMvc.perform(get("/api/v1/notifications/unread-count")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount", is(0)));
 
         // Applicant received APPLICATION_REJECTED
         mockMvc.perform(get("/api/v1/notifications")
-                        .header("Authorization", "Bearer " + applicant.token()))
+                        .cookie(applicant.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].type", is("APPLICATION_REJECTED")));
@@ -216,6 +227,7 @@ class NotificationIntegrationTest {
 
     private AuthPair registerUser(String email, String displayName) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest(email, "SecurePass123!", displayName))))
@@ -224,10 +236,10 @@ class NotificationIntegrationTest {
         JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());
         return new AuthPair(
                 UUID.fromString(json.get("user").get("id").asText()),
-                json.get("accessToken").asText()
+                res.getResponse().getCookie("rally_access_token")
         );
     }
 
-    private record AuthPair(UUID userId, String token) {
+    private record AuthPair(UUID userId, Cookie accessCookie) {
     }
 }

@@ -21,6 +21,7 @@ import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
 import com.rally.rally.repository.RallyRepository;
 import com.rally.workspace.repository.ActivityRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -108,8 +110,8 @@ class RallyIntegrationTest {
     @Test
     @DisplayName("Should create rally with owner membership, enforce public vs member views, and block non-owner edits")
     void rallyLifecycleAndAuthorization() throws Exception {
-        String ownerToken = registerAndGetToken("owner@example.com", "Owner User");
-        String otherToken = registerAndGetToken("other@example.com", "Other User");
+        Cookie ownerCookie = registerAndGetCookie("owner@example.com", "Owner User");
+        Cookie otherCookie = registerAndGetCookie("other@example.com", "Other User");
 
         // Unauthenticated create -> 401
         CreateRallyRequest createReq = new CreateRallyRequest(
@@ -124,13 +126,15 @@ class RallyIntegrationTest {
         );
 
         mockMvc.perform(post("/api/v1/rallies")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createReq)))
                 .andExpect(status().isUnauthorized());
 
         // Owner creates rally -> 201 + owner membership created
         MvcResult createResult = mockMvc.perform(post("/api/v1/rallies")
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createReq)))
                 .andExpect(status().isCreated())
@@ -158,7 +162,7 @@ class RallyIntegrationTest {
 
         // Authenticated non-member sees public view (no members array)
         mockMvc.perform(get("/api/v1/rallies/{id}", rallyId)
-                        .header("Authorization", "Bearer " + otherToken))
+                        .cookie(otherCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isMember", is(false)))
                 .andExpect(jsonPath("$.members").doesNotExist());
@@ -176,26 +180,30 @@ class RallyIntegrationTest {
         );
 
         mockMvc.perform(put("/api/v1/rallies/{id}", rallyId)
-                        .header("Authorization", "Bearer " + otherToken)
+                        .with(csrf())
+                        .cookie(otherCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(patch("/api/v1/rallies/{id}/status", rallyId)
-                        .header("Authorization", "Bearer " + otherToken)
+                        .with(csrf())
+                        .cookie(otherCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRallyStatusRequest(RallyStatus.CANCELLED))))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(patch("/api/v1/rallies/{id}/recruitment", rallyId)
-                        .header("Authorization", "Bearer " + otherToken)
+                        .with(csrf())
+                        .cookie(otherCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRecruitmentStatusRequest(RecruitmentStatus.CLOSED))))
                 .andExpect(status().isForbidden());
 
         // Owner closes and reopens recruitment independently of project lifecycle
         mockMvc.perform(patch("/api/v1/rallies/{id}/recruitment", rallyId)
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRecruitmentStatusRequest(RecruitmentStatus.CLOSED))))
                 .andExpect(status().isOk())
@@ -203,7 +211,8 @@ class RallyIntegrationTest {
                 .andExpect(jsonPath("$.recruitmentStatus", is("CLOSED")));
 
         mockMvc.perform(patch("/api/v1/rallies/{id}/recruitment", rallyId)
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRecruitmentStatusRequest(RecruitmentStatus.OPEN))))
                 .andExpect(status().isOk())
@@ -211,7 +220,8 @@ class RallyIntegrationTest {
 
         // Owner transitions ACTIVE -> COMPLETED (closes recruitment) -> ARCHIVED
         mockMvc.perform(patch("/api/v1/rallies/{id}/status", rallyId)
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRallyStatusRequest(RallyStatus.COMPLETED))))
                 .andExpect(status().isOk())
@@ -219,7 +229,8 @@ class RallyIntegrationTest {
                 .andExpect(jsonPath("$.recruitmentStatus", is("CLOSED")));
 
         mockMvc.perform(patch("/api/v1/rallies/{id}/status", rallyId)
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRallyStatusRequest(RallyStatus.ARCHIVED))))
                 .andExpect(status().isOk())
@@ -227,14 +238,15 @@ class RallyIntegrationTest {
 
         // Invalid transition ARCHIVED -> ACTIVE -> 409
         mockMvc.perform(patch("/api/v1/rallies/{id}/status", rallyId)
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRallyStatusRequest(RallyStatus.ACTIVE))))
                 .andExpect(status().isConflict());
 
         // Owner's /users/me/rallies lists their rally
         mockMvc.perform(get("/api/v1/users/me/rallies")
-                        .header("Authorization", "Bearer " + ownerToken))
+                        .cookie(ownerCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id", is(rallyId.toString())));
@@ -243,16 +255,16 @@ class RallyIntegrationTest {
     @Test
     @DisplayName("Should discover rallies with category, keyword, skill filters, pagination, and hide private rallies")
     void discoveryFilteringAndPagination() throws Exception {
-        String ownerToken = registerAndGetToken("disc-owner@example.com", "Discovery Owner");
-        String outsiderToken = registerAndGetToken("disc-other@example.com", "Outsider");
+        Cookie ownerCookie = registerAndGetCookie("disc-owner@example.com", "Discovery Owner");
+        Cookie outsiderCookie = registerAndGetCookie("disc-other@example.com", "Outsider");
 
-        createSampleRally(ownerToken, "AI Campus Navigator", "Machine learning campus pathfinder.",
+        createSampleRally(ownerCookie, "AI Campus Navigator", "Machine learning campus pathfinder.",
                 RallyCategory.HACKATHON, true, List.of(new OpenRoleRequest("ML Eng", null, 1, Set.of(mlSkill.getId()))));
 
-        createSampleRally(ownerToken, "Spring Boot API Kit", "Production Java backend starter.",
+        createSampleRally(ownerCookie, "Spring Boot API Kit", "Production Java backend starter.",
                 RallyCategory.OPEN_SOURCE, true, List.of(new OpenRoleRequest("Java Eng", null, 2, Set.of(javaSkill.getId()))));
 
-        UUID privateId = createSampleRally(ownerToken, "Stealth Startup", "Private project not in public discovery.",
+        UUID privateId = createSampleRally(ownerCookie, "Stealth Startup", "Private project not in public discovery.",
                 RallyCategory.STARTUP, false, List.of());
 
         // Default discovery hides private rally -> 2 public rallies
@@ -292,27 +304,27 @@ class RallyIntegrationTest {
                 .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/v1/rallies/{id}", privateId)
-                        .header("Authorization", "Bearer " + outsiderToken))
+                        .cookie(outsiderCookie))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/v1/rallies/{id}", privateId)
-                        .header("Authorization", "Bearer " + ownerToken))
+                        .cookie(ownerCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title", is("Stealth Startup")));
     }
 
-    private String registerAndGetToken(String email, String displayName) throws Exception {
+    private Cookie registerAndGetCookie(String email, String displayName) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new RegisterRequest(email, "StrongPass123", displayName))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
-        return json.get("accessToken").asText();
+        return result.getResponse().getCookie("rally_access_token");
     }
 
     private UUID createSampleRally(
-            String token,
+            Cookie ownerCookie,
             String title,
             String description,
             RallyCategory category,
@@ -321,7 +333,8 @@ class RallyIntegrationTest {
         CreateRallyRequest req = new CreateRallyRequest(
                 title, description, category, 4, null, null, isPublic, roles);
         MvcResult res = mockMvc.perform(post("/api/v1/rallies")
-                        .header("Authorization", "Bearer " + token)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())

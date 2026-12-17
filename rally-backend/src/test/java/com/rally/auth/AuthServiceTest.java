@@ -1,10 +1,7 @@
 package com.rally.auth;
 
 import com.rally.auth.domain.User;
-import com.rally.auth.dto.AuthResponse;
 import com.rally.auth.dto.LoginRequest;
-import com.rally.auth.dto.LogoutRequest;
-import com.rally.auth.dto.RefreshRequest;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.dto.UserIdentityResponse;
 import com.rally.auth.repository.UserRepository;
@@ -81,7 +78,8 @@ class AuthServiceTest {
         when(profileService.createInitialProfile(userId, "Alice")).thenReturn(new UserProfile(userId, "Alice"));
         when(refreshTokenService.issueRefreshToken(userId)).thenReturn("opaque-refresh-token");
 
-        AuthResponse response = authService.register(new RegisterRequest("  Alice@Example.com ", "StrongPass123", " Alice "));
+        AuthService.IssuedAuthSession issued = authService.registerSession(
+                new RegisterRequest("  Alice@Example.com ", "StrongPass123", " Alice "));
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).saveAndFlush(userCaptor.capture());
@@ -93,13 +91,12 @@ class AuthServiceTest {
 
         verify(profileService).createInitialProfile(userId, "Alice");
         verify(refreshTokenService).issueRefreshToken(userId);
-        assertThat(response.accessToken()).isNotBlank();
-        assertThat(response.refreshToken()).isEqualTo("opaque-refresh-token");
-        assertThat(response.tokenType()).isEqualTo("Bearer");
-        assertThat(response.expiresIn()).isEqualTo(900L);
-        assertThat(response.user().id()).isEqualTo(userId);
-        assertThat(response.user().email()).isEqualTo("alice@example.com");
-        assertThat(response.user().displayName()).isEqualTo("Alice");
+        assertThat(issued.accessToken()).isNotBlank();
+        assertThat(issued.refreshToken()).isEqualTo("opaque-refresh-token");
+        assertThat(issued.response().expiresIn()).isEqualTo(900L);
+        assertThat(issued.response().user().id()).isEqualTo(userId);
+        assertThat(issued.response().user().email()).isEqualTo("alice@example.com");
+        assertThat(issued.response().user().displayName()).isEqualTo("Alice");
     }
 
     @Test
@@ -107,7 +104,7 @@ class AuthServiceTest {
     void registerDuplicateEmail() {
         when(userRepository.existsByEmail("alice@example.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.register(new RegisterRequest("alice@example.com", "StrongPass123", "Alice")))
+        assertThatThrownBy(() -> authService.registerSession(new RegisterRequest("alice@example.com", "StrongPass123", "Alice")))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists");
 
@@ -121,7 +118,7 @@ class AuthServiceTest {
         when(userRepository.existsByEmail("alice@example.com")).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
 
-        assertThatThrownBy(() -> authService.register(new RegisterRequest("alice@example.com", "StrongPass123", "Alice")))
+        assertThatThrownBy(() -> authService.registerSession(new RegisterRequest("alice@example.com", "StrongPass123", "Alice")))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("already exists");
 
@@ -139,12 +136,12 @@ class AuthServiceTest {
         when(profileService.getDisplayName(userId)).thenReturn("Alice");
         when(refreshTokenService.issueRefreshToken(userId)).thenReturn("login-refresh-token");
 
-        AuthResponse response = authService.login(new LoginRequest("ALICE@example.com", "StrongPass123"));
+        AuthService.IssuedAuthSession issued = authService.loginSession(new LoginRequest("ALICE@example.com", "StrongPass123"));
 
-        assertThat(jwtService.validateToken(response.accessToken())).isTrue();
-        assertThat(jwtService.extractUserId(response.accessToken())).isEqualTo(userId);
-        assertThat(response.refreshToken()).isEqualTo("login-refresh-token");
-        assertThat(response.user().displayName()).isEqualTo("Alice");
+        assertThat(jwtService.validateToken(issued.accessToken())).isTrue();
+        assertThat(jwtService.extractUserId(issued.accessToken())).isEqualTo(userId);
+        assertThat(issued.refreshToken()).isEqualTo("login-refresh-token");
+        assertThat(issued.response().user().displayName()).isEqualTo("Alice");
     }
 
     @Test
@@ -159,17 +156,17 @@ class AuthServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(profileService.getDisplayName(userId)).thenReturn("Alice");
 
-        AuthResponse response = authService.refresh(new RefreshRequest("old-refresh"));
+        AuthService.IssuedAuthSession issued = authService.refreshSession("old-refresh");
 
-        assertThat(jwtService.validateToken(response.accessToken())).isTrue();
-        assertThat(response.refreshToken()).isEqualTo("new-refresh");
+        assertThat(jwtService.validateToken(issued.accessToken())).isTrue();
+        assertThat(issued.refreshToken()).isEqualTo("new-refresh");
     }
 
     @Test
     @DisplayName("Should delegate logout revocation to RefreshTokenService")
     void logoutDelegatesToRefreshTokenService() {
         UUID userId = UUID.randomUUID();
-        authService.logout(userId, new LogoutRequest("my-refresh-token"));
+        authService.logout(userId, "my-refresh-token");
 
         verify(refreshTokenService).revokeOnLogout(userId, "my-refresh-token");
     }
@@ -180,7 +177,7 @@ class AuthServiceTest {
         User user = new User("alice@example.com", passwordEncoder.encode("StrongPass123"));
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("alice@example.com", "WrongPass123")))
+        assertThatThrownBy(() -> authService.loginSession(new LoginRequest("alice@example.com", "WrongPass123")))
                 .isInstanceOf(BadCredentialsException.class);
     }
 
@@ -191,7 +188,7 @@ class AuthServiceTest {
         user.setActive(false);
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("alice@example.com", "StrongPass123")))
+        assertThatThrownBy(() -> authService.loginSession(new LoginRequest("alice@example.com", "StrongPass123")))
                 .isInstanceOf(DisabledException.class);
     }
 

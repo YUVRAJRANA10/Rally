@@ -15,6 +15,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.is;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,12 +42,14 @@ class AuthRateLimitIntegrationTest {
 
         for (int i = 0; i < 5; i++) {
             mockMvc.perform(post("/api/v1/auth/register")
+                            .with(csrf())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(invalidRegisterPayload))
                     .andExpect(status().isBadRequest());
         }
 
         mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidRegisterPayload))
                 .andExpect(status().isTooManyRequests())
@@ -59,12 +62,14 @@ class AuthRateLimitIntegrationTest {
 
         for (int i = 0; i < 10; i++) {
             mockMvc.perform(post("/api/v1/auth/login")
+                            .with(csrf())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(loginPayload))
                     .andExpect(status().isUnauthorized());
         }
 
         mockMvc.perform(post("/api/v1/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginPayload))
                 .andExpect(status().isTooManyRequests())

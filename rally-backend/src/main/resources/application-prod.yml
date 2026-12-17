@@ -29,6 +29,13 @@ jwt:
   # Must be provided via JWT_SECRET env var in production (Base64-encoded, >= 32 decoded bytes); no fallback.
   secret: ${JWT_SECRET}
 
+rally:
+  auth:
+    cookie:
+      secure: ${AUTH_COOKIE_SECURE:true}
+      same-site: ${AUTH_COOKIE_SAME_SITE:Lax}
+      domain: ${AUTH_COOKIE_DOMAIN:}
+
 logging:
   level:
     com.rally: INFO

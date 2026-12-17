@@ -5,13 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rally.auth.domain.RefreshToken;
 import com.rally.auth.domain.User;
 import com.rally.auth.dto.LoginRequest;
-import com.rally.auth.dto.LogoutRequest;
-import com.rally.auth.dto.RefreshRequest;
 import com.rally.auth.dto.RegisterRequest;
 import com.rally.auth.repository.RefreshTokenRepository;
 import com.rally.auth.repository.UserRepository;
 import com.rally.profile.domain.UserProfile;
 import com.rally.profile.repository.ProfileRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,8 +28,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -64,7 +63,7 @@ class AuthIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should register user and initial profile atomically, login, refresh, and access /api/v1/auth/me")
+    @DisplayName("Should register user and initial profile atomically, set HttpOnly cookies on login/refresh, and access /api/v1/auth/me")
     void fullAuthFlow() throws Exception {
         RegisterRequest registerRequest = new RegisterRequest(
                 "Alice@Example.com",
@@ -73,21 +72,29 @@ class AuthIntegrationTest {
         );
 
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.accessToken", notNullValue()))
-                .andExpect(jsonPath("$.refreshToken", notNullValue()))
-                .andExpect(jsonPath("$.tokenType", is("Bearer")))
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
+                .andExpect(jsonPath("$.tokenType").doesNotExist())
                 .andExpect(jsonPath("$.expiresIn", is(900)))
                 .andExpect(jsonPath("$.user.id", notNullValue()))
                 .andExpect(jsonPath("$.user.email", is("alice@example.com")))
                 .andExpect(jsonPath("$.user.displayName", is("Alice Builder")))
                 .andReturn();
 
+        Cookie registerAccessCookie = registerResult.getResponse().getCookie("rally_access_token");
+        Cookie registerRefreshCookie = registerResult.getResponse().getCookie("rally_refresh_token");
+        assertThat(registerAccessCookie).isNotNull();
+        assertThat(registerAccessCookie.isHttpOnly()).isTrue();
+        assertThat(registerRefreshCookie).isNotNull();
+        assertThat(registerRefreshCookie.isHttpOnly()).isTrue();
+
         JsonNode registerJson = objectMapper.readTree(registerResult.getResponse().getContentAsString());
         UUID userId = UUID.fromString(registerJson.get("user").get("id").asText());
-        String initialRefreshToken = registerJson.get("refreshToken").asText();
+        String initialRefreshToken = registerRefreshCookie.getValue();
 
         User savedUser = userRepository.findById(userId).orElseThrow();
         assertThat(savedUser.getPasswordHash()).startsWith("$2");
@@ -103,44 +110,50 @@ class AuthIntegrationTest {
 
         LoginRequest loginRequest = new LoginRequest("alice@example.com", "StrongPass123");
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken", notNullValue()))
-                .andExpect(jsonPath("$.refreshToken", notNullValue()))
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
                 .andExpect(jsonPath("$.user.email", is("alice@example.com")))
                 .andReturn();
 
-        JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
-        String loginAccessToken = loginJson.get("accessToken").asText();
-        String loginRefreshToken = loginJson.get("refreshToken").asText();
+        Cookie loginAccessCookie = loginResult.getResponse().getCookie("rally_access_token");
+        Cookie loginRefreshCookie = loginResult.getResponse().getCookie("rally_refresh_token");
+        assertThat(loginAccessCookie).isNotNull();
+        assertThat(loginRefreshCookie).isNotNull();
 
         mockMvc.perform(get("/api/v1/auth/me")
-                        .header("Authorization", "Bearer " + loginAccessToken))
+                        .cookie(loginAccessCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(userId.toString())))
                 .andExpect(jsonPath("$.email", is("alice@example.com")))
                 .andExpect(jsonPath("$.displayName", is("Alice Builder")))
                 .andExpect(jsonPath("$.createdAt", notNullValue()));
 
-        // Refresh rotates the refresh token and returns a new pair
+        // Refresh rotates the refresh cookie and sets new HttpOnly cookies
         MvcResult refreshResult = mockMvc.perform(post("/api/v1/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(loginRefreshToken))))
+                        .with(csrf())
+                        .cookie(loginRefreshCookie))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken", notNullValue()))
-                .andExpect(jsonPath("$.refreshToken", not(loginRefreshToken)))
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
+                .andExpect(jsonPath("$.user.email", is("alice@example.com")))
                 .andReturn();
 
-        String rotatedRefreshToken = objectMapper.readTree(refreshResult.getResponse().getContentAsString())
-                .get("refreshToken").asText();
-        assertThat(rotatedRefreshToken).isNotBlank();
+        Cookie rotatedAccessCookie = refreshResult.getResponse().getCookie("rally_access_token");
+        Cookie rotatedRefreshCookie = refreshResult.getResponse().getCookie("rally_refresh_token");
+        assertThat(rotatedAccessCookie).isNotNull();
+        assertThat(rotatedRefreshCookie).isNotNull();
+        assertThat(rotatedRefreshCookie.getValue()).isNotEqualTo(loginRefreshCookie.getValue());
     }
 
     @Test
     @DisplayName("Should detect refresh token reuse and revoke all active sessions for the user")
     void refreshTokenReuseRevokesAllTokens() throws Exception {
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("reuse@example.com", "StrongPass123", "Reuse User"))))
@@ -149,21 +162,22 @@ class AuthIntegrationTest {
 
         JsonNode registerJson = objectMapper.readTree(registerResult.getResponse().getContentAsString());
         UUID userId = UUID.fromString(registerJson.get("user").get("id").asText());
-        String firstToken = registerJson.get("refreshToken").asText();
+        Cookie firstRefreshCookie = registerResult.getResponse().getCookie("rally_refresh_token");
+        assertThat(firstRefreshCookie).isNotNull();
 
         // Legitimate rotation: firstToken -> secondToken
         MvcResult rotateResult = mockMvc.perform(post("/api/v1/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(firstToken))))
+                        .with(csrf())
+                        .cookie(firstRefreshCookie))
                 .andExpect(status().isOk())
                 .andReturn();
-        String secondToken = objectMapper.readTree(rotateResult.getResponse().getContentAsString())
-                .get("refreshToken").asText();
+        Cookie secondRefreshCookie = rotateResult.getResponse().getCookie("rally_refresh_token");
+        assertThat(secondRefreshCookie).isNotNull();
 
         // Attacker replays firstToken -> 401 and all user tokens must be revoked in DB
         mockMvc.perform(post("/api/v1/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(firstToken))))
+                        .with(csrf())
+                        .cookie(firstRefreshCookie))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status", is(401)))
                 .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));
@@ -174,58 +188,83 @@ class AuthIntegrationTest {
 
         // Legitimate secondToken must now also be rejected
         mockMvc.perform(post("/api/v1/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(secondToken))))
+                        .with(csrf())
+                        .cookie(secondRefreshCookie))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    @DisplayName("Should require authentication for logout, revoke owned token, and reject foreign token")
+    @DisplayName("Should revoke refresh cookie and clear cookies on logout even without access cookie, while rejecting foreign token when authenticated")
     void logoutFlow() throws Exception {
         MvcResult aliceResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("alice-logout@example.com", "StrongPass123", "Alice"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        JsonNode aliceJson = objectMapper.readTree(aliceResult.getResponse().getContentAsString());
-        String aliceAccessToken = aliceJson.get("accessToken").asText();
-        String aliceRefreshToken = aliceJson.get("refreshToken").asText();
+        Cookie aliceAccessCookie = aliceResult.getResponse().getCookie("rally_access_token");
+        Cookie aliceRefreshCookie = aliceResult.getResponse().getCookie("rally_refresh_token");
 
         MvcResult bobResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("bob-logout@example.com", "StrongPass123", "Bob"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String bobRefreshToken = objectMapper.readTree(bobResult.getResponse().getContentAsString())
-                .get("refreshToken").asText();
+        UUID bobId = UUID.fromString(objectMapper.readTree(bobResult.getResponse().getContentAsString())
+                .get("user").get("id").asText());
+        Cookie bobRefreshCookie = bobResult.getResponse().getCookie("rally_refresh_token");
 
-        // Unauthenticated logout -> 401
-        mockMvc.perform(post("/api/v1/auth/logout")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new LogoutRequest(aliceRefreshToken))))
+        // Logout with expired/missing access cookie still revokes presented refresh cookie and clears cookies -> 204
+        MvcResult bobLogoutResult = mockMvc.perform(post("/api/v1/auth/logout")
+                        .with(csrf())
+                        .cookie(bobRefreshCookie))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        assertThat(bobLogoutResult.getResponse().getCookie("rally_access_token").getMaxAge()).isZero();
+        assertThat(bobLogoutResult.getResponse().getCookie("rally_refresh_token").getMaxAge()).isZero();
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .with(csrf())
+                        .cookie(bobRefreshCookie))
                 .andExpect(status().isUnauthorized());
 
-        // Alice trying to revoke Bob's refresh token -> 403
-        mockMvc.perform(post("/api/v1/auth/logout")
-                        .header("Authorization", "Bearer " + aliceAccessToken)
+        // Re-login Bob for ownership conflict check
+        MvcResult bobLoginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new LogoutRequest(bobRefreshToken))))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error", is("FORBIDDEN")));
+                        .content(objectMapper.writeValueAsString(
+                                new LoginRequest("bob-logout@example.com", "StrongPass123"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        Cookie bobFreshRefreshCookie = bobLoginResult.getResponse().getCookie("rally_refresh_token");
 
-        // Alice revoking her own refresh token -> 204
-        mockMvc.perform(post("/api/v1/auth/logout")
-                        .header("Authorization", "Bearer " + aliceAccessToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new LogoutRequest(aliceRefreshToken))))
-                .andExpect(status().isNoContent());
+        // Alice trying to revoke Bob's refresh cookie while authenticated as Alice -> 403, preserves Bob's token, still clears cookies
+        MvcResult aliceForbiddenLogout = mockMvc.perform(post("/api/v1/auth/logout")
+                        .with(csrf())
+                        .cookie(aliceAccessCookie, bobFreshRefreshCookie))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error", is("FORBIDDEN")))
+                .andReturn();
+        assertThat(aliceForbiddenLogout.getResponse().getCookie("rally_access_token").getMaxAge()).isZero();
+        assertThat(aliceForbiddenLogout.getResponse().getCookie("rally_refresh_token").getMaxAge()).isZero();
+        assertThat(refreshTokenRepository.findAllByUserId(bobId)).anyMatch(token -> !token.isRevoked());
+
+        // Alice revoking her own refresh cookie -> 204 and clears cookies
+        MvcResult aliceLogoutResult = mockMvc.perform(post("/api/v1/auth/logout")
+                        .with(csrf())
+                        .cookie(aliceAccessCookie, aliceRefreshCookie))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        assertThat(aliceLogoutResult.getResponse().getCookie("rally_access_token").getMaxAge()).isZero();
+        assertThat(aliceLogoutResult.getResponse().getCookie("rally_refresh_token").getMaxAge()).isZero();
 
         // Refreshing with logged-out token -> 401
         mockMvc.perform(post("/api/v1/auth/refresh")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(aliceRefreshToken))))
+                        .with(csrf())
+                        .cookie(aliceRefreshCookie))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -234,12 +273,14 @@ class AuthIntegrationTest {
     void duplicateEmailReturnsConflict() throws Exception {
         RegisterRequest first = new RegisterRequest("dup@example.com", "StrongPass123", "User One");
         mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(first)))
                 .andExpect(status().isCreated());
 
         RegisterRequest duplicate = new RegisterRequest("DUP@example.com", "AnotherPass123", "User Two");
         mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(duplicate)))
                 .andExpect(status().isConflict())
@@ -253,6 +294,7 @@ class AuthIntegrationTest {
         RegisterRequest invalid = new RegisterRequest("not-an-email", "short", null);
 
         mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalid)))
                 .andExpect(status().isBadRequest())
@@ -266,12 +308,14 @@ class AuthIntegrationTest {
     void wrongPasswordReturnsUnauthorized() throws Exception {
         RegisterRequest register = new RegisterRequest("bob@example.com", "StrongPass123", "Bob");
         mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(register)))
                 .andExpect(status().isCreated());
 
         LoginRequest wrongPass = new LoginRequest("bob@example.com", "WrongPass999");
         mockMvc.perform(post("/api/v1/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wrongPass)))
                 .andExpect(status().isUnauthorized())
@@ -280,7 +324,7 @@ class AuthIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should reject unauthenticated and invalid-token requests to /api/v1/auth/me with 401")
+    @DisplayName("Should reject unauthenticated and invalid-cookie requests to /api/v1/auth/me with 401")
     void protectedMeEndpointRequiresValidToken() throws Exception {
         mockMvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized())
@@ -288,7 +332,7 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));
 
         mockMvc.perform(get("/api/v1/auth/me")
-                        .header("Authorization", "Bearer invalid.jwt.token"))
+                        .cookie(new Cookie("rally_access_token", "invalid.jwt.token")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status", is(401)))
                 .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));

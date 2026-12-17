@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    private static final String BEARER_AUTH_SCHEME = "bearerAuth";
+    private static final String COOKIE_AUTH_SCHEME = "cookieAuth";
 
     @Bean
     public OpenAPI rallyOpenAPI() {
@@ -20,12 +20,11 @@ public class OpenApiConfig {
                         .title("Rally API")
                         .version("v1")
                         .description("Backend API for Rally — team discovery, formation, and project collaboration"))
-                .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH_SCHEME))
+                .addSecurityItem(new SecurityRequirement().addList(COOKIE_AUTH_SCHEME))
                 .components(new Components()
-                        .addSecuritySchemes(BEARER_AUTH_SCHEME, new SecurityScheme()
-                                .name(BEARER_AUTH_SCHEME)
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("bearer")
-                                .bearerFormat("JWT")));
+                        .addSecuritySchemes(COOKIE_AUTH_SCHEME, new SecurityScheme()
+                                .name("rally_access_token")
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.COOKIE)));
     }
 }

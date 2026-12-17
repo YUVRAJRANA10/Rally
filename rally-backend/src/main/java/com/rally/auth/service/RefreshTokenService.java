@@ -88,6 +88,20 @@ public class RefreshTokenService {
     }
 
     @Transactional
+    public void revokeByRawTokenIfPresent(String rawRefreshToken) {
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            return;
+        }
+        String tokenHash = hashToken(rawRefreshToken);
+        refreshTokenRepository.findByTokenHashForUpdate(tokenHash).ifPresent(existing -> {
+            if (!existing.isRevoked()) {
+                existing.revoke(Instant.now());
+                refreshTokenRepository.save(existing);
+            }
+        });
+    }
+
+    @Transactional
     public void revokeAllForUser(UUID userId) {
         refreshTokenRepository.revokeAllActiveByUserId(userId, Instant.now());
     }

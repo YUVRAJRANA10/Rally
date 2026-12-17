@@ -20,6 +20,7 @@ import com.rally.recruitment.dto.SendInvitationRequest;
 import com.rally.recruitment.repository.ApplicationRepository;
 import com.rally.recruitment.repository.InvitationRepository;
 import com.rally.workspace.repository.ActivityRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +39,7 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -124,7 +126,8 @@ class InvitationAndMembershipIntegrationTest {
         );
 
         MvcResult rallyRes = mockMvc.perform(post("/api/v1/rallies")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(privateRallyReq)))
                 .andExpect(status().isCreated())
@@ -136,18 +139,20 @@ class InvitationAndMembershipIntegrationTest {
 
         // Non-member cannot invite -> 403
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + outsider.token())
+                        .with(csrf())
+                        .cookie(outsider.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new SendInvitationRequest(invitee.userId(), roleId, "Hi", null))))
                 .andExpect(status().isForbidden());
 
         // Owner invites user to private rally -> 201
-        String firstInviteId = sendInvite(owner.token(), rallyId, invitee.userId(), roleId, "Come build with us");
+        String firstInviteId = sendInvite(owner.accessCookie(), rallyId, invitee.userId(), roleId, "Come build with us");
 
         // Duplicate pending invitation -> 409
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new SendInvitationRequest(invitee.userId(), roleId, "Dup", null))))
@@ -155,7 +160,7 @@ class InvitationAndMembershipIntegrationTest {
 
         // Invitee views /users/me/invitations -> sees 1 pending
         mockMvc.perform(get("/api/v1/users/me/invitations")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].rallyTitle", is("Stealth Founders")))
@@ -163,49 +168,54 @@ class InvitationAndMembershipIntegrationTest {
 
         // Outsider cannot accept/decline invitee's invitation -> 403
         mockMvc.perform(patch("/api/v1/invitations/" + firstInviteId + "/accept")
-                        .header("Authorization", "Bearer " + outsider.token()))
+                        .with(csrf())
+                        .cookie(outsider.accessCookie()))
                 .andExpect(status().isForbidden());
 
         // Invitee declines -> 200 DECLINED
         mockMvc.perform(patch("/api/v1/invitations/" + firstInviteId + "/decline")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("DECLINED")));
 
         // Owner re-invites after decline -> 201 (history has 2 invites)
-        String secondInviteId = sendInvite(owner.token(), rallyId, invitee.userId(), roleId, "Re-inviting you");
+        String secondInviteId = sendInvite(owner.accessCookie(), rallyId, invitee.userId(), roleId, "Re-inviting you");
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
 
         // Invitee accepts -> 200 ACCEPTED, fills capacity 2/2 and closes recruitment
         mockMvc.perform(patch("/api/v1/invitations/" + secondInviteId + "/accept")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("ACCEPTED")));
 
         // Members list accessible to member (2), forbidden to outsider (403)
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/members")
-                        .header("Authorization", "Bearer " + outsider.token()))
+                        .cookie(outsider.accessCookie()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/members")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
 
         // Owner cannot leave own rally -> 409
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/leave")
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isConflict());
 
         // Member leaves -> 204; count -> 1, role slot released, recruitment stays CLOSED per D5!
         mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/leave")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/rallies/" + rallyId)
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentMemberCount", is(1)))
                 .andExpect(jsonPath("$.recruitmentStatus", is("CLOSED")))
@@ -214,7 +224,8 @@ class InvitationAndMembershipIntegrationTest {
 
         // Owner manually reopens recruitment -> 200 OPEN (D5)
         mockMvc.perform(patch("/api/v1/rallies/" + rallyId + "/recruitment")
-                        .header("Authorization", "Bearer " + owner.token())
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new UpdateRecruitmentStatusRequest(RecruitmentStatus.OPEN))))
@@ -222,39 +233,44 @@ class InvitationAndMembershipIntegrationTest {
                 .andExpect(jsonPath("$.recruitmentStatus", is("OPEN")));
 
         // Former member can rejoin via normal invitation flow (D4)
-        String thirdInviteId = sendInvite(owner.token(), rallyId, invitee.userId(), roleId, "Welcome back");
+        String thirdInviteId = sendInvite(owner.accessCookie(), rallyId, invitee.userId(), roleId, "Welcome back");
         mockMvc.perform(patch("/api/v1/invitations/" + thirdInviteId + "/accept")
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("ACCEPTED")));
 
         // Non-owner cannot remove member -> 403
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/members/" + owner.userId())
-                        .header("Authorization", "Bearer " + invitee.token()))
+                        .with(csrf())
+                        .cookie(invitee.accessCookie()))
                 .andExpect(status().isForbidden());
 
         // Owner cannot remove self -> 409
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/members/" + owner.userId())
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isConflict());
 
         // Owner removes member -> 204; count -> 1, role slot released, recruitment remains CLOSED per D5
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/members/" + invitee.userId())
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .with(csrf())
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/rallies/" + rallyId)
-                        .header("Authorization", "Bearer " + owner.token()))
+                        .cookie(owner.accessCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentMemberCount", is(1)))
                 .andExpect(jsonPath("$.recruitmentStatus", is("CLOSED")))
                 .andExpect(jsonPath("$.openRoles[0].slotsFilled", is(0)));
     }
 
-    private String sendInvite(String ownerToken, String rallyId, UUID inviteeId, UUID roleId, String msg)
+    private String sendInvite(Cookie ownerCookie, String rallyId, UUID inviteeId, UUID roleId, String msg)
             throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/invitations")
-                        .header("Authorization", "Bearer " + ownerToken)
+                        .with(csrf())
+                        .cookie(ownerCookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new SendInvitationRequest(inviteeId, roleId, msg, null))))
@@ -266,6 +282,7 @@ class InvitationAndMembershipIntegrationTest {
 
     private AuthPair registerUser(String email, String displayName) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest(email, "SecurePass123!", displayName))))
@@ -274,10 +291,10 @@ class InvitationAndMembershipIntegrationTest {
         JsonNode json = objectMapper.readTree(res.getResponse().getContentAsString());
         return new AuthPair(
                 UUID.fromString(json.get("user").get("id").asText()),
-                json.get("accessToken").asText()
+                res.getResponse().getCookie("rally_access_token")
         );
     }
 
-    private record AuthPair(UUID userId, String token) {
+    private record AuthPair(UUID userId, Cookie accessCookie) {
     }
 }

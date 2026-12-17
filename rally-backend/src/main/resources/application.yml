@@ -36,3 +36,10 @@ cors:
 rally:
   rate-limit:
     enabled: true
+  auth:
+    cookie:
+      access-name: rally_access_token
+      refresh-name: rally_refresh_token
+      secure: false
+      same-site: Lax
+      domain: ""
