@@ -33,7 +33,7 @@ public class BuilderSearchService {
     }
 
     /**
-     * Searches active builders (excluding the caller) by display name or exact email match
+     * Searches active builders (excluding the caller) by @username, display name, or exact email match
      * without returning user email addresses in the response payload.
      */
     @Transactional(readOnly = true)
@@ -43,42 +43,56 @@ public class BuilderSearchService {
         }
 
         String trimmed = rawQuery.trim();
-        if (trimmed.length() < MIN_QUERY_LENGTH) {
+        boolean explicitHandleSearch = trimmed.startsWith("@");
+        String effectiveQuery = explicitHandleSearch ? trimmed.substring(1).trim() : trimmed;
+        if (effectiveQuery.length() < MIN_QUERY_LENGTH) {
             return List.of();
         }
 
         int safeLimit = requestedLimit > 0 ? Math.min(requestedLimit, MAX_LIMIT) : DEFAULT_LIMIT;
         Map<UUID, UserProfile> orderedResults = new LinkedHashMap<>();
 
-        if (trimmed.contains("@")) {
+        if (!explicitHandleSearch && trimmed.contains("@")) {
             Optional<UUID> emailMatch = activeUserLookup.findActiveUserIdByEmail(trimmed.toLowerCase(Locale.ROOT));
             if (emailMatch.isPresent() && !emailMatch.get().equals(currentUserId)) {
                 profileRepository.findWithSkillsByUserId(emailMatch.get())
                         .ifPresent(profile -> orderedResults.put(profile.getUserId(), profile));
             }
-        }
+        } else {
+            List<UUID> candidateIds = new java.util.ArrayList<>();
+            Set<UUID> seenCandidateIds = new java.util.LinkedHashSet<>(orderedResults.keySet());
 
-        if (orderedResults.size() < safeLimit) {
-            List<UserProfile> nameMatches = profileRepository
-                    .findByUserIdNotAndDisplayNameContainingIgnoreCaseOrderByDisplayNameAsc(
-                            currentUserId,
-                            trimmed,
-                            PageRequest.of(0, safeLimit)
-                    );
+            for (UserProfile profile : profileRepository.searchByUsername(
+                    currentUserId, effectiveQuery, PageRequest.of(0, safeLimit))) {
+                if (seenCandidateIds.add(profile.getUserId())) {
+                    candidateIds.add(profile.getUserId());
+                }
+            }
 
-            if (!nameMatches.isEmpty()) {
-                List<UUID> candidateIds = nameMatches.stream()
-                        .map(UserProfile::getUserId)
-                        .filter(id -> !orderedResults.containsKey(id))
-                        .toList();
+            if (!explicitHandleSearch && candidateIds.size() < safeLimit) {
+                for (UserProfile profile : profileRepository
+                        .findByUserIdNotAndDisplayNameContainingIgnoreCaseOrderByDisplayNameAsc(
+                                currentUserId,
+                                effectiveQuery,
+                                PageRequest.of(0, safeLimit))) {
+                    if (seenCandidateIds.add(profile.getUserId())) {
+                        candidateIds.add(profile.getUserId());
+                    }
+                }
+            }
 
-                if (!candidateIds.isEmpty()) {
-                    Set<UUID> activeIds = activeUserLookup.findActiveUserIdsIn(candidateIds);
-                    if (!activeIds.isEmpty()) {
-                        List<UserProfile> hydrated = profileRepository
-                                .findAllWithSkillsByUserIdInOrderByDisplayNameAsc(activeIds);
-                        for (UserProfile profile : hydrated) {
-                            orderedResults.putIfAbsent(profile.getUserId(), profile);
+            if (!candidateIds.isEmpty()) {
+                Set<UUID> activeIds = activeUserLookup.findActiveUserIdsIn(candidateIds);
+                if (!activeIds.isEmpty()) {
+                    Map<UUID, UserProfile> hydratedById = new LinkedHashMap<>();
+                    for (UserProfile profile : profileRepository
+                            .findAllWithSkillsByUserIdInOrderByDisplayNameAsc(activeIds)) {
+                        hydratedById.put(profile.getUserId(), profile);
+                    }
+                    for (UUID candidateId : candidateIds) {
+                        UserProfile hydrated = hydratedById.get(candidateId);
+                        if (hydrated != null) {
+                            orderedResults.putIfAbsent(hydrated.getUserId(), hydrated);
                             if (orderedResults.size() >= safeLimit) {
                                 break;
                             }
@@ -102,6 +116,7 @@ public class BuilderSearchService {
         return new BuilderSummaryResponse(
                 profile.getUserId(),
                 profile.getDisplayName(),
+                profile.getUsername(),
                 profile.getAvatarUrl(),
                 profile.getAvailability(),
                 skills

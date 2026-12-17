@@ -7,7 +7,9 @@ import com.rally.profile.dto.SkillResponse;
 import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
+import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +19,20 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 @Service
 public class ProfileService {
+
+    private static final int MIN_USERNAME_LENGTH = 3;
+    private static final int MAX_USERNAME_LENGTH = 30;
+    private static final String DEFAULT_USERNAME_PREFIX = "builder";
+    private static final String SUFFIX_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
 
     private final ProfileRepository profileRepository;
     private final SkillRepository skillRepository;
@@ -38,7 +47,9 @@ public class ProfileService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public UserProfile createInitialProfile(UUID userId, String displayName) {
-        UserProfile profile = new UserProfile(userId, displayName);
+        String normalizedDisplayName = displayName.trim();
+        String username = generateUniqueUsername(normalizedDisplayName, userId);
+        UserProfile profile = new UserProfile(userId, normalizedDisplayName, username);
         return profileRepository.save(profile);
     }
 
@@ -46,6 +57,13 @@ public class ProfileService {
     public String getDisplayName(UUID userId) {
         return profileRepository.findById(userId)
                 .map(UserProfile::getDisplayName)
+                .orElseThrow(() -> new NotFoundException("Profile not found for user: " + userId));
+    }
+
+    @Transactional(readOnly = true)
+    public IdentityProfileSummary getIdentitySummary(UUID userId) {
+        return profileRepository.findById(userId)
+                .map(profile -> new IdentityProfileSummary(profile.getDisplayName(), profile.getUsername()))
                 .orElseThrow(() -> new NotFoundException("Profile not found for user: " + userId));
     }
 
@@ -62,6 +80,15 @@ public class ProfileService {
                 .orElseThrow(() -> new NotFoundException("Profile not found for user: " + userId));
 
         profile.setDisplayName(request.displayName().trim());
+        if (request.username() != null) {
+            String desiredUsername = request.username();
+            if (!desiredUsername.equalsIgnoreCase(profile.getUsername())
+                    && profileRepository.existsByUsernameIgnoreCaseAndUserIdNot(desiredUsername, userId)) {
+                throw new ConflictException("Username @" + desiredUsername + " is already taken");
+            }
+            profile.setUsername(desiredUsername);
+        }
+
         profile.setBio(normalizeOptional(request.bio()));
         profile.setAvatarUrl(normalizeOptional(request.avatarUrl()));
         profile.setGithubUrl(normalizeOptional(request.githubUrl()));
@@ -71,8 +98,12 @@ public class ProfileService {
         Set<Skill> resolvedSkills = resolveSkills(request.skillIds());
         profile.setSkills(resolvedSkills);
 
-        UserProfile saved = profileRepository.saveAndFlush(profile);
-        return toResponse(saved);
+        try {
+            UserProfile saved = profileRepository.saveAndFlush(profile);
+            return toResponse(saved);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("Username is already taken");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -133,6 +164,7 @@ public class ProfileService {
         return new ProfileResponse(
                 profile.getUserId(),
                 profile.getDisplayName(),
+                profile.getUsername(),
                 profile.getBio(),
                 profile.getAvatarUrl(),
                 profile.getGithubUrl(),
@@ -143,7 +175,66 @@ public class ProfileService {
         );
     }
 
+    private String generateUniqueUsername(String displayName, UUID userId) {
+        String baseSlug = buildBaseSlug(displayName);
+        if (!profileRepository.existsByUsernameIgnoreCase(baseSlug)) {
+            return baseSlug;
+        }
+
+        String prefix = trimEdgeSeparators(baseSlug.substring(0, Math.min(baseSlug.length(), MAX_USERNAME_LENGTH - 6)));
+        if (prefix.isEmpty()) {
+            prefix = DEFAULT_USERNAME_PREFIX;
+        }
+
+        for (int attempt = 0; attempt < 12; attempt++) {
+            String candidate = prefix + "-" + randomSuffix(5);
+            if (!profileRepository.existsByUsernameIgnoreCase(candidate)) {
+                return candidate;
+            }
+        }
+
+        String uuidPrefix = trimEdgeSeparators(prefix.substring(0, Math.min(prefix.length(), MAX_USERNAME_LENGTH - 9)));
+        if (uuidPrefix.isEmpty()) {
+            uuidPrefix = DEFAULT_USERNAME_PREFIX;
+        }
+        String shortUuid = userId.toString().replace("-", "").substring(0, 8);
+        return uuidPrefix + "-" + shortUuid;
+    }
+
+    private String buildBaseSlug(String displayName) {
+        String raw = displayName == null
+                ? ""
+                : displayName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+        String stripped = trimEdgeSeparators(raw);
+        if (stripped.length() > MAX_USERNAME_LENGTH) {
+            stripped = trimEdgeSeparators(stripped.substring(0, MAX_USERNAME_LENGTH));
+        }
+        if (stripped.isEmpty()) {
+            stripped = DEFAULT_USERNAME_PREFIX;
+        }
+        if (stripped.length() < MIN_USERNAME_LENGTH) {
+            stripped = stripped + "0".repeat(MIN_USERNAME_LENGTH - stripped.length());
+        }
+        return stripped;
+    }
+
+    private String trimEdgeSeparators(String value) {
+        return value.replaceAll("^[-_]+|[-_]+$", "");
+    }
+
+    private String randomSuffix(int length) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(SUFFIX_CHARS.charAt(random.nextInt(SUFFIX_CHARS.length())));
+        }
+        return sb.toString();
+    }
+
     private String normalizeOptional(String value) {
         return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    public record IdentityProfileSummary(String displayName, String username) {
     }
 }

@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -106,7 +107,7 @@ class ProfileIntegrationTest {
         Cookie accessCookie = registerResult.getResponse().getCookie("rally_access_token");
         UUID userId = UUID.fromString(json.get("user").get("id").asText());
 
-        // 4. Update own profile with bio, links, availability, and skills
+        // 4. Update own profile with bio, links, availability, username, and skills
         UpdateProfileRequest updateRequest = new UpdateProfileRequest(
                 "Yuvraj Builder",
                 "Backend & full-stack engineer learning Spring Boot",
@@ -114,7 +115,8 @@ class ProfileIntegrationTest {
                 "https://github.com/YUVRAJRANA10",
                 "https://rally.example.com",
                 Availability.FULL_TIME,
-                Set.of(javaSkill.getId(), reactSkill.getId())
+                Set.of(javaSkill.getId(), reactSkill.getId()),
+                "yuvraj-builder-08"
         );
 
         mockMvc.perform(put("/api/v1/users/me/profile")
@@ -125,6 +127,7 @@ class ProfileIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId", is(userId.toString())))
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
+                .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.bio", is("Backend & full-stack engineer learning Spring Boot")))
                 .andExpect(jsonPath("$.githubUrl", is("https://github.com/YUVRAJRANA10")))
                 .andExpect(jsonPath("$.availability", is("FULL_TIME")))
@@ -137,12 +140,14 @@ class ProfileIntegrationTest {
                         .cookie(accessCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
+                .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
 
         // 6. Read public profile without auth cookie
         mockMvc.perform(get("/api/v1/users/{id}/profile", userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
+                .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
     }
 
@@ -159,7 +164,7 @@ class ProfileIntegrationTest {
         Cookie accessCookie = registerResult.getResponse().getCookie("rally_access_token");
 
         UpdateProfileRequest badUrl = new UpdateProfileRequest(
-                "Tester", null, null, "javascript:alert(1)", null, null, Set.of());
+                "Tester", null, null, "javascript:alert(1)", null, null, Set.of(), null);
 
         mockMvc.perform(put("/api/v1/users/me/profile")
                         .with(csrf())
@@ -169,8 +174,19 @@ class ProfileIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", is("VALIDATION_FAILED")));
 
+        UpdateProfileRequest badUsername = new UpdateProfileRequest(
+                "Tester", null, null, null, null, null, Set.of(), "bad username!");
+
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(accessCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(badUsername)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", is("VALIDATION_FAILED")));
+
         UpdateProfileRequest missingSkill = new UpdateProfileRequest(
-                "Tester", null, null, null, null, null, Set.of(99999));
+                "Tester", null, null, null, null, null, Set.of(99999), null);
 
         mockMvc.perform(put("/api/v1/users/me/profile")
                         .with(csrf())
@@ -216,13 +232,20 @@ class ProfileIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
 
-        // Display name search finds Alice (case-insensitive) and excludes caller and email address
+        // Display name and @username search find Alice (case-insensitive) and exclude caller and email address
         mockMvc.perform(get("/api/v1/users/search").param("query", "alice").cookie(searcherCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].userId", is(aliceId.toString())))
                 .andExpect(jsonPath("$[0].displayName", is("Alice Builder")))
+                .andExpect(jsonPath("$[0].username", is("alice-builder")))
                 .andExpect(jsonPath("$[0].email").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/users/search").param("query", "@alice-builder").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].userId", is(aliceId.toString())))
+                .andExpect(jsonPath("$[0].username", is("alice-builder")));
 
         // Self-search does not return the current user
         mockMvc.perform(get("/api/v1/users/search").param("query", "Searcher").cookie(searcherCookie))
@@ -248,6 +271,39 @@ class ProfileIntegrationTest {
         mockMvc.perform(get("/api/v1/users/search").param("query", "alice").cookie(searcherCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    @DisplayName("Should assign distinct usernames for colliding display names and reject duplicate handle claims")
+    void duplicateDisplayNameGetsUniqueUsernameAndConflictPreventsTakeover() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest("alice1@example.com", "StrongPass123", "Alice Builder"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.username", is("alice-builder")));
+
+        MvcResult secondAliceRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest("alice2@example.com", "StrongPass123", "Alice Builder"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String secondAliceUsername = objectMapper.readTree(secondAliceRes.getResponse().getContentAsString())
+                .get("user").get("username").asText();
+        assertThat(secondAliceUsername).startsWith("alice-builder-");
+
+        Cookie secondAliceCookie = secondAliceRes.getResponse().getCookie("rally_access_token");
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(secondAliceCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateProfileRequest(
+                                "Alice Two", null, null, null, null, null, Set.of(), "alice-builder"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error", is("CONFLICT")));
     }
 
     @Test

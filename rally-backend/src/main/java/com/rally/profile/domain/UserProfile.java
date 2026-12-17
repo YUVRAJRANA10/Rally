@@ -34,6 +34,9 @@ public class UserProfile implements Persistable<UUID> {
     @Column(name = "display_name", nullable = false, length = 80)
     private String displayName;
 
+    @Column(name = "username", nullable = false, length = 30)
+    private String username;
+
     @Column(name = "bio")
     private String bio;
 
@@ -68,9 +71,10 @@ public class UserProfile implements Persistable<UUID> {
     protected UserProfile() {
     }
 
-    public UserProfile(UUID userId, String displayName) {
+    public UserProfile(UUID userId, String displayName, String username) {
         this.userId = userId;
         this.displayName = displayName;
+        this.username = username;
     }
 
     @PrePersist
@@ -105,6 +109,14 @@ public class UserProfile implements Persistable<UUID> {
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getBio() {

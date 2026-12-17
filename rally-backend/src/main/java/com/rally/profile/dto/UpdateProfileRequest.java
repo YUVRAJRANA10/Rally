@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.Locale;
 import java.util.Set;
 
 public record UpdateProfileRequest(
@@ -30,6 +31,19 @@ public record UpdateProfileRequest(
         Availability availability,
 
         @Size(max = 20, message = "You can select at most 20 skills")
-        Set<Integer> skillIds
+        Set<Integer> skillIds,
+
+        @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters")
+        @Pattern(
+                regexp = "^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$",
+                message = "Username must use 3-30 lowercase letters, numbers, hyphens, or underscores, and start/end with a letter or number"
+        )
+        String username
 ) {
+    public UpdateProfileRequest {
+        if (username != null) {
+            String trimmed = username.trim().toLowerCase(Locale.ROOT);
+            username = trimmed.startsWith("@") ? trimmed.substring(1) : trimmed;
+        }
+    }
 }

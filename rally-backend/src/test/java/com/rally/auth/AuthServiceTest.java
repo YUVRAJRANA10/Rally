@@ -75,7 +75,7 @@ class AuthServiceTest {
             ReflectionTestUtils.setField(u, "createdAt", Instant.now());
             return u;
         });
-        when(profileService.createInitialProfile(userId, "Alice")).thenReturn(new UserProfile(userId, "Alice"));
+        when(profileService.createInitialProfile(userId, "Alice")).thenReturn(new UserProfile(userId, "Alice", "alice"));
         when(refreshTokenService.issueRefreshToken(userId)).thenReturn("opaque-refresh-token");
 
         AuthService.IssuedAuthSession issued = authService.registerSession(
@@ -97,6 +97,7 @@ class AuthServiceTest {
         assertThat(issued.response().user().id()).isEqualTo(userId);
         assertThat(issued.response().user().email()).isEqualTo("alice@example.com");
         assertThat(issued.response().user().displayName()).isEqualTo("Alice");
+        assertThat(issued.response().user().username()).isEqualTo("alice");
     }
 
     @Test
@@ -133,7 +134,8 @@ class AuthServiceTest {
         ReflectionTestUtils.setField(user, "id", userId);
 
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
-        when(profileService.getDisplayName(userId)).thenReturn("Alice");
+        when(profileService.getIdentitySummary(userId))
+                .thenReturn(new com.rally.profile.service.ProfileService.IdentityProfileSummary("Alice", "alice"));
         when(refreshTokenService.issueRefreshToken(userId)).thenReturn("login-refresh-token");
 
         AuthService.IssuedAuthSession issued = authService.loginSession(new LoginRequest("ALICE@example.com", "StrongPass123"));
@@ -142,6 +144,7 @@ class AuthServiceTest {
         assertThat(jwtService.extractUserId(issued.accessToken())).isEqualTo(userId);
         assertThat(issued.refreshToken()).isEqualTo("login-refresh-token");
         assertThat(issued.response().user().displayName()).isEqualTo("Alice");
+        assertThat(issued.response().user().username()).isEqualTo("alice");
     }
 
     @Test
@@ -154,7 +157,8 @@ class AuthServiceTest {
         when(refreshTokenService.rotateRefreshToken("old-refresh"))
                 .thenReturn(new RefreshTokenService.RotatedToken(userId, "new-refresh"));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(profileService.getDisplayName(userId)).thenReturn("Alice");
+        when(profileService.getIdentitySummary(userId))
+                .thenReturn(new com.rally.profile.service.ProfileService.IdentityProfileSummary("Alice", "alice"));
 
         AuthService.IssuedAuthSession issued = authService.refreshSession("old-refresh");
 
@@ -202,13 +206,15 @@ class AuthServiceTest {
         ReflectionTestUtils.setField(user, "createdAt", createdAt);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(profileService.getDisplayName(eq(userId))).thenReturn("Alice");
+        when(profileService.getIdentitySummary(eq(userId)))
+                .thenReturn(new com.rally.profile.service.ProfileService.IdentityProfileSummary("Alice", "alice"));
 
         UserIdentityResponse identity = authService.getCurrentIdentity(userId);
 
         assertThat(identity.id()).isEqualTo(userId);
         assertThat(identity.email()).isEqualTo("alice@example.com");
         assertThat(identity.displayName()).isEqualTo("Alice");
+        assertThat(identity.username()).isEqualTo("alice");
         assertThat(identity.createdAt()).isEqualTo(createdAt);
     }
 }

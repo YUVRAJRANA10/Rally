@@ -83,6 +83,7 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.user.id", notNullValue()))
                 .andExpect(jsonPath("$.user.email", is("alice@example.com")))
                 .andExpect(jsonPath("$.user.displayName", is("Alice Builder")))
+                .andExpect(jsonPath("$.user.username", is("alice-builder")))
                 .andReturn();
 
         Cookie registerAccessCookie = registerResult.getResponse().getCookie("rally_access_token");
@@ -102,6 +103,7 @@ class AuthIntegrationTest {
 
         UserProfile savedProfile = profileRepository.findById(userId).orElseThrow();
         assertThat(savedProfile.getDisplayName()).isEqualTo("Alice Builder");
+        assertThat(savedProfile.getUsername()).isEqualTo("alice-builder");
 
         List<RefreshToken> storedTokens = refreshTokenRepository.findAllByUserId(userId);
         assertThat(storedTokens).hasSize(1);

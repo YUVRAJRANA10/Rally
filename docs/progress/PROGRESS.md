@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
-**Last updated:** 2026-12-16
-**Current phase:** Phase 5 Complete (Backend Phases 0–5 Ready)
-**Overall status:** Ready for Phase 6 / Frontend
+**Last updated:** 2026-12-17
+**Current phase:** Phase 5 Complete + Frontend V1 Integrated (`V1`–`V14`)
+**Overall status:** Active Frontend/Profile Enhancements; Ready for Phase 6 / Production Deployment
 
 ---
 
 ## Current Task
 
-Backend Phases 0–5 complete (`V1`–`V13`). Ready for Frontend (`rally-frontend/`) or Phase 6 (CI/CD & Production Deployment).
+Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React frontend (`rally-frontend/`) V1 workspace, notifications, builder search, and `@username` management active. Ready for Phase 6 (CI/CD & Production Deployment).
 
 ---
 
@@ -83,6 +83,14 @@ Backend Phases 0–5 complete (`V1`–`V13`). Ready for Frontend (`rally-fronten
 - `chat` module (`Message`, `MessageRepository`, `MessageService`, `ChatRestController`, `ChatWebSocketController`): STOMP real-time messaging (`/app/rally.{rallyId}.chat` -> `/topic/rally.{rallyId}.chat`), ephemeral typing indicators (`/app/rally.{rallyId}.typing`), cursor (`?before=`) & reconnect (`?since=`) REST history (`GET /api/v1/rallies/{id}/messages`), soft-delete (`DELETE`), and `memberships.last_read_at` unread tracking (`GET .../unread-count`, `POST .../read`)
 - Automated H2 suite (`.\mvnw.cmd test`): **62/62 passed** (0 failures, 0 errors, 0 skipped), including `ChatWebSocketIntegrationTest`
 - PostgreSQL 18.4 concurrency & partial-index suites (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** with targeted cleanup preserving all 30 seeded skills
+
+### Unique Builder Handles (`V14`) & Frontend Workspace Integration ✅
+**Completed:** 2026-12-17
+**Verified:**
+- Flyway migration `V14__add_username_to_profiles.sql` adds `username VARCHAR(30) NOT NULL` with case-insensitive unique index `uq_user_profiles_username_lower` and collision-safe backfill for existing profiles; verified on local PostgreSQL 18.4 (`rally_test` `pgtest` profile, Hibernate `ddl-auto: validate`)
+- Auto-generated unique `@username` at registration (`ProfileService.createInitialProfile`), editable unique `@username` with `409 Conflict` enforcement on `PUT /api/v1/users/me/profile`, `@username` returned across `UserIdentityResponse`, `ProfileResponse`, and `BuilderSummaryResponse`, and `@handle` search supported in `GET /api/v1/users/search`
+- React frontend updated with `@username` display, copy-handle badge (`HandleBadge`), profile handle editor, and `@username` builder search results; TypeScript check (`tsc -b`) and `vite build` succeeded cleanly
+- Automated H2 suite (`.\mvnw.cmd test`): **66/66 passed**; PostgreSQL 18.4 concurrency suite (`pgtest` on `rally_test`): **9/9 passed**
 
 ---
 

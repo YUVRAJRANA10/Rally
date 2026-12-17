@@ -7,6 +7,7 @@ public record UserIdentityResponse(
         UUID id,
         String email,
         String displayName,
+        String username,
         Instant createdAt
 ) {
 }

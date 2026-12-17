@@ -9,6 +9,7 @@ import java.util.UUID;
 public record ProfileResponse(
         UUID userId,
         String displayName,
+        String username,
         String bio,
         String avatarUrl,
         String githubUrl,

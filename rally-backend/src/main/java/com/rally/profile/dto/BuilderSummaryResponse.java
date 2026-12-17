@@ -8,6 +8,7 @@ import java.util.UUID;
 public record BuilderSummaryResponse(
         UUID userId,
         String displayName,
+        String username,
         String avatarUrl,
         Availability availability,
         List<SkillResponse> skills

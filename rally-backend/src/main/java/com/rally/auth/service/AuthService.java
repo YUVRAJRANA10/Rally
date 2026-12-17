@@ -68,9 +68,9 @@ public class AuthService {
             throw new BadCredentialsException("Invalid email or password");
         }
 
-        String displayName = profileService.getDisplayName(user.getId());
+        ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
         String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
-        return buildIssuedSession(user, displayName, refreshToken);
+        return buildIssuedSession(user, summary.displayName(), summary.username(), refreshToken);
     }
 
     @Transactional(noRollbackFor = {RefreshTokenReuseException.class, DisabledException.class})
@@ -89,8 +89,8 @@ public class AuthService {
             throw new DisabledException("Account is disabled");
         }
 
-        String displayName = profileService.getDisplayName(user.getId());
-        return buildIssuedSession(user, displayName, rotated.refreshToken());
+        ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
+        return buildIssuedSession(user, summary.displayName(), summary.username(), rotated.refreshToken());
     }
 
     @Transactional
@@ -112,11 +112,12 @@ public class AuthService {
             throw new DisabledException("Account is disabled");
         }
 
-        String displayName = profileService.getDisplayName(user.getId());
+        ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
         return new UserIdentityResponse(
                 user.getId(),
                 user.getEmail(),
-                displayName,
+                summary.displayName(),
+                summary.username(),
                 user.getCreatedAt()
         );
     }
@@ -141,16 +142,17 @@ public class AuthService {
 
         UserProfile profile = profileService.createInitialProfile(savedUser.getId(), normalizedDisplayName);
         String refreshToken = refreshTokenService.issueRefreshToken(savedUser.getId());
-        return buildIssuedSession(savedUser, profile.getDisplayName(), refreshToken);
+        return buildIssuedSession(savedUser, profile.getDisplayName(), profile.getUsername(), refreshToken);
     }
 
-    private IssuedAuthSession buildIssuedSession(User user, String displayName, String refreshToken) {
+    private IssuedAuthSession buildIssuedSession(User user, String displayName, String username, String refreshToken) {
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail());
         long expiresInSeconds = jwtService.getAccessTokenExpirationMs() / 1000;
         UserIdentityResponse identity = new UserIdentityResponse(
                 user.getId(),
                 user.getEmail(),
                 displayName,
+                username,
                 user.getCreatedAt()
         );
         return new IssuedAuthSession(accessToken, refreshToken, new AuthResponse(expiresInSeconds, identity));

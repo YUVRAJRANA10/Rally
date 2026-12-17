@@ -9,6 +9,7 @@ import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
 import com.rally.profile.service.ProfileService;
+import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,10 +46,10 @@ class ProfileServiceTest {
     }
 
     @Test
-    @DisplayName("Should update profile fields, normalize blank optional strings, and attach resolved skills")
+    @DisplayName("Should update profile fields, normalize optional strings and username, and attach resolved skills")
     void updateProfileSuccess() {
         UUID userId = UUID.randomUUID();
-        UserProfile existing = new UserProfile(userId, "Old Name");
+        UserProfile existing = new UserProfile(userId, "Old Name", "old-name");
 
         Skill javaSkill = new Skill("java");
         ReflectionTestUtils.setField(javaSkill, "id", 1);
@@ -56,6 +57,7 @@ class ProfileServiceTest {
         ReflectionTestUtils.setField(springSkill, "id", 2);
 
         when(profileRepository.findWithSkillsByUserId(userId)).thenReturn(Optional.of(existing));
+        when(profileRepository.existsByUsernameIgnoreCaseAndUserIdNot("new-name", userId)).thenReturn(false);
         when(skillRepository.findAllByIdIn(Set.of(1, 2))).thenReturn(List.of(javaSkill, springSkill));
         when(profileRepository.saveAndFlush(any(UserProfile.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -66,13 +68,15 @@ class ProfileServiceTest {
                 "https://github.com/yuvraj",
                 "   ",
                 Availability.PART_TIME,
-                Set.of(1, 2)
+                Set.of(1, 2),
+                "  @New-Name "
         );
 
         ProfileResponse response = profileService.updateProfile(userId, request);
 
         assertThat(response.userId()).isEqualTo(userId);
         assertThat(response.displayName()).isEqualTo("New Name");
+        assertThat(response.username()).isEqualTo("new-name");
         assertThat(response.bio()).isEqualTo("Building Rally");
         assertThat(response.avatarUrl()).isNull();
         assertThat(response.githubUrl()).isEqualTo("https://github.com/yuvraj");
@@ -82,14 +86,47 @@ class ProfileServiceTest {
     }
 
     @Test
+    @DisplayName("Should reject duplicate username with ConflictException")
+    void updateProfileDuplicateUsernameThrowsConflict() {
+        UUID userId = UUID.randomUUID();
+        UserProfile existing = new UserProfile(userId, "Alice", "alice");
+        when(profileRepository.findWithSkillsByUserId(userId)).thenReturn(Optional.of(existing));
+        when(profileRepository.existsByUsernameIgnoreCaseAndUserIdNot("taken-handle", userId)).thenReturn(true);
+
+        UpdateProfileRequest request = new UpdateProfileRequest(
+                "Alice", null, null, null, null, null, Set.of(), "taken-handle"
+        );
+
+        assertThatThrownBy(() -> profileService.updateProfile(userId, request))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("already taken");
+    }
+
+    @Test
+    @DisplayName("Should append unique suffix when generating initial username for duplicate display name")
+    void createInitialProfileHandlesCollidingDisplayName() {
+        UUID userId = UUID.randomUUID();
+        when(profileRepository.existsByUsernameIgnoreCase("yuvraj-singh")).thenReturn(true);
+        when(profileRepository.existsByUsernameIgnoreCase(org.mockito.ArgumentMatchers.startsWith("yuvraj-singh-")))
+                .thenReturn(false);
+        when(profileRepository.save(any(UserProfile.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserProfile created = profileService.createInitialProfile(userId, "Yuvraj Singh");
+
+        assertThat(created.getUsername()).startsWith("yuvraj-singh-");
+        assertThat(created.getUsername()).matches("^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$");
+    }
+
+    @Test
     @DisplayName("Should throw NotFoundException when any requested skill ID does not exist")
     void updateProfileUnknownSkillThrowsNotFound() {
         UUID userId = UUID.randomUUID();
-        when(profileRepository.findWithSkillsByUserId(userId)).thenReturn(Optional.of(new UserProfile(userId, "Alice")));
+        when(profileRepository.findWithSkillsByUserId(userId))
+                .thenReturn(Optional.of(new UserProfile(userId, "Alice", "alice")));
         when(skillRepository.findAllByIdIn(Set.of(1, 999))).thenReturn(List.of(new Skill("java")));
 
         UpdateProfileRequest request = new UpdateProfileRequest(
-                "Alice", null, null, null, null, null, Set.of(1, 999)
+                "Alice", null, null, null, null, null, Set.of(1, 999), null
         );
 
         assertThatThrownBy(() -> profileService.updateProfile(userId, request))
