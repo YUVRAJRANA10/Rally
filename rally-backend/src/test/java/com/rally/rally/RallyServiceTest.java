@@ -7,6 +7,7 @@ import com.rally.membership.service.MembershipService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.dto.SkillResponse;
 import com.rally.profile.service.ProfileService;
+import com.rally.profile.service.ProfileService.IdentityProfileSummary;
 import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
@@ -86,7 +87,8 @@ class RallyServiceTest {
         UUID rallyId = UUID.randomUUID();
 
         when(profileService.getSkillsByIds(Set.of(1))).thenReturn(Map.of(1, new SkillResponse(1, "java")));
-        when(profileService.getDisplayNamesByUserIds(Set.of(ownerId))).thenReturn(Map.of(ownerId, "Yuvraj"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(ownerId)))
+                .thenReturn(Map.of(ownerId, new IdentityProfileSummary("Yuvraj", "yuvraj")));
         when(rallyRepository.saveAndFlush(any(Rally.class))).thenAnswer(inv -> {
             Rally r = inv.getArgument(0);
             ReflectionTestUtils.setField(r, "id", rallyId);
@@ -95,7 +97,7 @@ class RallyServiceTest {
         when(membershipService.createOwnerMembership(rallyId, ownerId))
                 .thenReturn(new Membership(rallyId, ownerId, MemberRole.OWNER, null));
         when(membershipService.getActiveMembers(rallyId))
-                .thenReturn(List.of(new MemberResponse(ownerId, "Yuvraj", MemberRole.OWNER, Instant.now())));
+                .thenReturn(List.of(new MemberResponse(ownerId, "Yuvraj", "yuvraj", MemberRole.OWNER, Instant.now())));
 
         CreateRallyRequest req = new CreateRallyRequest(
                 "Rally Platform",
@@ -150,7 +152,8 @@ class RallyServiceTest {
 
         when(rallyRepository.findByIdForUpdate(rallyId)).thenReturn(Optional.of(rally));
         when(rallyRepository.saveAndFlush(any(Rally.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(profileService.getDisplayNamesByUserIds(Set.of(ownerId))).thenReturn(Map.of(ownerId, "Owner"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(ownerId)))
+                .thenReturn(Map.of(ownerId, new IdentityProfileSummary("Owner", "owner")));
         when(membershipService.getActiveMembers(rallyId)).thenReturn(List.of());
 
         RallyResponse completed = rallyService.updateStatus(

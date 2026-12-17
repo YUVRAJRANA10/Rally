@@ -208,24 +208,30 @@ public class TaskService {
                 userIds.add(task.getAssigneeId());
             }
         }
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+        var identities = profileService.getIdentitySummariesByUserIds(userIds);
 
         return tasks.stream()
-                .map(t -> new TaskResponse(
-                        t.getId(),
-                        t.getRallyId(),
-                        t.getTitle(),
-                        t.getDescription(),
-                        t.getStatus(),
-                        t.getPriority(),
-                        t.getAssigneeId(),
-                        t.getAssigneeId() != null ? displayNames.getOrDefault(t.getAssigneeId(), "Unknown") : null,
-                        t.getCreatedBy(),
-                        displayNames.getOrDefault(t.getCreatedBy(), "Unknown"),
-                        t.getDueDate(),
-                        t.getCreatedAt(),
-                        t.getUpdatedAt()
-                ))
+                .map(t -> {
+                    var assignee = t.getAssigneeId() != null ? identities.get(t.getAssigneeId()) : null;
+                    var creator = identities.get(t.getCreatedBy());
+                    return new TaskResponse(
+                            t.getId(),
+                            t.getRallyId(),
+                            t.getTitle(),
+                            t.getDescription(),
+                            t.getStatus(),
+                            t.getPriority(),
+                            t.getAssigneeId(),
+                            t.getAssigneeId() != null ? (assignee != null ? assignee.displayName() : "Unknown") : null,
+                            t.getAssigneeId() != null && assignee != null ? assignee.username() : null,
+                            t.getCreatedBy(),
+                            creator != null ? creator.displayName() : "Unknown",
+                            creator != null ? creator.username() : null,
+                            t.getDueDate(),
+                            t.getCreatedAt(),
+                            t.getUpdatedAt()
+                    );
+                })
                 .toList();
     }
 }

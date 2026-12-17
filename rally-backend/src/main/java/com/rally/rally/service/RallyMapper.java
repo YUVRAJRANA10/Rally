@@ -43,24 +43,31 @@ class RallyMapper {
             }
         }
 
-        Map<UUID, String> ownerNames = profileService.getDisplayNamesByUserIds(ownerIds);
+        Map<UUID, ProfileService.IdentityProfileSummary> owners = profileService.getIdentitySummariesByUserIds(ownerIds);
         Map<Integer, SkillResponse> skillsById = profileService.getSkillsByIds(skillIds);
 
         return rallies.stream()
-                .map(rally -> new RallySummaryResponse(
-                        rally.getId(),
-                        rally.getTitle(),
-                        new OwnerSummary(rally.getOwnerId(), ownerNames.getOrDefault(rally.getOwnerId(), "Unknown")),
-                        rally.getCategory(),
-                        rally.getStatus(),
-                        rally.getRecruitmentStatus(),
-                        rally.getMaxMembers(),
-                        rally.getCurrentMemberCount(),
-                        rally.getRecruitmentDeadline(),
-                        rally.getProjectDeadline(),
-                        toOpenRoleResponses(rally.getOpenRoles(), skillsById),
-                        rally.getCreatedAt()
-                ))
+                .map(rally -> {
+                    ProfileService.IdentityProfileSummary owner = owners.get(rally.getOwnerId());
+                    return new RallySummaryResponse(
+                            rally.getId(),
+                            rally.getTitle(),
+                            new OwnerSummary(
+                                    rally.getOwnerId(),
+                                    owner != null ? owner.displayName() : "Unknown",
+                                    owner != null ? owner.username() : null
+                            ),
+                            rally.getCategory(),
+                            rally.getStatus(),
+                            rally.getRecruitmentStatus(),
+                            rally.getMaxMembers(),
+                            rally.getCurrentMemberCount(),
+                            rally.getRecruitmentDeadline(),
+                            rally.getProjectDeadline(),
+                            toOpenRoleResponses(rally.getOpenRoles(), skillsById),
+                            rally.getCreatedAt()
+                    );
+                })
                 .toList();
     }
 
@@ -71,7 +78,8 @@ class RallyMapper {
             skillIds.addAll(role.getRequiredSkillIds());
         }
 
-        Map<UUID, String> ownerNames = profileService.getDisplayNamesByUserIds(Set.of(rally.getOwnerId()));
+        Map<UUID, ProfileService.IdentityProfileSummary> owners = profileService.getIdentitySummariesByUserIds(Set.of(rally.getOwnerId()));
+        ProfileService.IdentityProfileSummary owner = owners.get(rally.getOwnerId());
         Map<Integer, SkillResponse> skillsById = profileService.getSkillsByIds(skillIds);
 
         MemberRole currentUserRole = null;
@@ -87,7 +95,11 @@ class RallyMapper {
                 rally.getId(),
                 rally.getTitle(),
                 rally.getDescription(),
-                new OwnerSummary(rally.getOwnerId(), ownerNames.getOrDefault(rally.getOwnerId(), "Unknown")),
+                new OwnerSummary(
+                        rally.getOwnerId(),
+                        owner != null ? owner.displayName() : "Unknown",
+                        owner != null ? owner.username() : null
+                ),
                 rally.getCategory(),
                 rally.getStatus(),
                 rally.getRecruitmentStatus(),

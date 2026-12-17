@@ -15,8 +15,10 @@ public record TaskResponse(
         TaskPriority priority,
         UUID assigneeId,
         String assigneeDisplayName,
+        String assigneeUsername,
         UUID createdBy,
         String createdByDisplayName,
+        String createdByUsername,
         Instant dueDate,
         Instant createdAt,
         Instant updatedAt

@@ -237,28 +237,34 @@ public class InvitationService {
         }
 
         Map<UUID, String> rallyTitles = rallyQueryService.getRallyTitlesByIds(rallyIds);
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+        var identities = profileService.getIdentitySummariesByUserIds(userIds);
         Map<UUID, String> roleTitles = openRoleIds.isEmpty()
                 ? Map.of()
                 : rallyQueryService.getOpenRoleTitlesByIds(openRoleIds);
 
         return invitations.stream()
-                .map(inv -> new InvitationResponse(
-                        inv.getId(),
-                        inv.getRallyId(),
-                        rallyTitles.getOrDefault(inv.getRallyId(), "Unknown"),
-                        inv.getInviteeId(),
-                        displayNames.getOrDefault(inv.getInviteeId(), "Unknown"),
-                        inv.getInvitedBy(),
-                        displayNames.getOrDefault(inv.getInvitedBy(), "Unknown"),
-                        inv.getOpenRoleId(),
-                        inv.getOpenRoleId() != null ? roleTitles.get(inv.getOpenRoleId()) : null,
-                        inv.getMessage(),
-                        inv.getStatus(),
-                        inv.getExpiresAt(),
-                        inv.getCreatedAt(),
-                        inv.getUpdatedAt()
-                ))
+                .map(inv -> {
+                    var invitee = identities.get(inv.getInviteeId());
+                    var inviter = identities.get(inv.getInvitedBy());
+                    return new InvitationResponse(
+                            inv.getId(),
+                            inv.getRallyId(),
+                            rallyTitles.getOrDefault(inv.getRallyId(), "Unknown"),
+                            inv.getInviteeId(),
+                            invitee != null ? invitee.displayName() : "Unknown",
+                            invitee != null ? invitee.username() : null,
+                            inv.getInvitedBy(),
+                            inviter != null ? inviter.displayName() : "Unknown",
+                            inviter != null ? inviter.username() : null,
+                            inv.getOpenRoleId(),
+                            inv.getOpenRoleId() != null ? roleTitles.get(inv.getOpenRoleId()) : null,
+                            inv.getMessage(),
+                            inv.getStatus(),
+                            inv.getExpiresAt(),
+                            inv.getCreatedAt(),
+                            inv.getUpdatedAt()
+                    );
+                })
                 .toList();
     }
 }

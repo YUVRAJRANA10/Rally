@@ -17,6 +17,9 @@ public interface ProfileRepository extends JpaRepository<UserProfile, UUID> {
     @EntityGraph(attributePaths = "skills")
     Optional<UserProfile> findWithSkillsByUserId(UUID userId);
 
+    @EntityGraph(attributePaths = "skills")
+    Optional<UserProfile> findWithSkillsByUsernameIgnoreCase(String username);
+
     boolean existsByUsernameIgnoreCase(String username);
 
     boolean existsByUsernameIgnoreCaseAndUserIdNot(String username, UUID userId);

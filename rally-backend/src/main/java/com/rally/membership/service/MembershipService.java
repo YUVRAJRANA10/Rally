@@ -72,15 +72,19 @@ public class MembershipService {
     public List<MemberResponse> getActiveMembers(UUID rallyId) {
         List<Membership> memberships = membershipRepository.findAllByRallyIdAndLeftAtIsNullOrderByJoinedAtAsc(rallyId);
         Set<UUID> userIds = memberships.stream().map(Membership::getUserId).collect(Collectors.toSet());
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+        var identities = profileService.getIdentitySummariesByUserIds(userIds);
 
         return memberships.stream()
-                .map(m -> new MemberResponse(
-                        m.getUserId(),
-                        displayNames.getOrDefault(m.getUserId(), "Unknown"),
-                        m.getRole(),
-                        m.getJoinedAt()
-                ))
+                .map(m -> {
+                    var profile = identities.get(m.getUserId());
+                    return new MemberResponse(
+                            m.getUserId(),
+                            profile != null ? profile.displayName() : "Unknown",
+                            profile != null ? profile.username() : null,
+                            m.getRole(),
+                            m.getJoinedAt()
+                    );
+                })
                 .toList();
     }
 

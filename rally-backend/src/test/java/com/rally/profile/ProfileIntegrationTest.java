@@ -143,12 +143,18 @@ class ProfileIntegrationTest {
                 .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
 
-        // 6. Read public profile without auth cookie
+        // 6. Read public profile without auth cookie (by ID and by @username)
         mockMvc.perform(get("/api/v1/users/{id}/profile", userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
                 .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
+
+        mockMvc.perform(get("/api/v1/users/by-username/{username}/profile", "YUVRAJ-BUILDER-08"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId", is(userId.toString())))
+                .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
+                .andExpect(jsonPath("$.username", is("yuvraj-builder-08")));
     }
 
     @Test

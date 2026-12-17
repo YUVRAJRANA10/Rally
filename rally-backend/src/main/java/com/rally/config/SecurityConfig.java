@@ -114,7 +114,9 @@ public class SecurityConfig {
                         "/api/v1/auth/refresh",
                         "/api/v1/auth/logout").permitAll()
                 .requestMatchers("/api/v1/users/me/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/v1/users/*/profile").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/api/v1/users/*/profile",
+                        "/api/v1/users/by-username/*/profile").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/skills").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rallies", "/api/v1/rallies/*").permitAll()
                 .requestMatchers("/ws/**").authenticated()

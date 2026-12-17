@@ -8,6 +8,7 @@ public record ResourceResponse(
         UUID rallyId,
         UUID addedBy,
         String addedByDisplayName,
+        String addedByUsername,
         String title,
         String url,
         String description,

@@ -11,6 +11,7 @@ public record ApplicationResponse(
         String rallyTitle,
         UUID applicantId,
         String applicantDisplayName,
+        String applicantUsername,
         UUID openRoleId,
         String openRoleTitle,
         String message,

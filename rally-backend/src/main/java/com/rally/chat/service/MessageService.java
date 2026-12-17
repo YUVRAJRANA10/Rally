@@ -63,8 +63,8 @@ public class MessageService {
         }
 
         Message saved = messageRepository.saveAndFlush(new Message(rallyId, senderId, trimmed));
-        String senderName = profileService.getDisplayName(senderId);
-        return toResponse(saved, senderName);
+        var sender = profileService.getIdentitySummary(senderId);
+        return toResponse(saved, sender.displayName(), sender.username());
     }
 
     @Transactional(readOnly = true)
@@ -130,18 +130,26 @@ public class MessageService {
             return List.of();
         }
         Set<UUID> senderIds = messages.stream().map(Message::getSenderId).collect(Collectors.toSet());
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(senderIds);
+        var identities = profileService.getIdentitySummariesByUserIds(senderIds);
         return messages.stream()
-                .map(m -> toResponse(m, displayNames.getOrDefault(m.getSenderId(), "Unknown")))
+                .map(m -> {
+                    var sender = identities.get(m.getSenderId());
+                    return toResponse(
+                            m,
+                            sender != null ? sender.displayName() : "Unknown",
+                            sender != null ? sender.username() : null
+                    );
+                })
                 .toList();
     }
 
-    private ChatMessageResponse toResponse(Message m, String senderDisplayName) {
+    private ChatMessageResponse toResponse(Message m, String senderDisplayName, String senderUsername) {
         return new ChatMessageResponse(
                 m.getId(),
                 m.getRallyId(),
                 m.getSenderId(),
                 senderDisplayName,
+                senderUsername,
                 m.getContent(),
                 m.isDeleted(),
                 m.getCreatedAt(),

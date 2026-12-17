@@ -88,9 +88,9 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 **Completed:** 2026-12-17
 **Verified:**
 - Flyway migration `V14__add_username_to_profiles.sql` adds `username VARCHAR(30) NOT NULL` with case-insensitive unique index `uq_user_profiles_username_lower` and collision-safe backfill for existing profiles; verified on local PostgreSQL 18.4 (`rally_test` `pgtest` profile, Hibernate `ddl-auto: validate`)
-- Auto-generated unique `@username` at registration (`ProfileService.createInitialProfile`), editable unique `@username` with `409 Conflict` enforcement on `PUT /api/v1/users/me/profile`, `@username` returned across `UserIdentityResponse`, `ProfileResponse`, and `BuilderSummaryResponse`, and `@handle` search supported in `GET /api/v1/users/search`
-- React frontend updated with `@username` display, copy-handle badge (`HandleBadge`), profile handle editor, and `@username` builder search results; TypeScript check (`tsc -b`) and `vite build` succeeded cleanly
-- Automated H2 suite (`.\mvnw.cmd test`): **66/66 passed**; PostgreSQL 18.4 concurrency suite (`pgtest` on `rally_test`): **9/9 passed**
+- Auto-generated unique `@username` at registration (`ProfileService.createInitialProfile`), editable unique `@username` with `409 Conflict` enforcement on `PUT /api/v1/users/me/profile`, public handle lookup (`GET /api/v1/users/by-username/{username}/profile`), `@username` returned across `UserIdentityResponse`, `ProfileResponse`, `BuilderSummaryResponse`, `OwnerSummary`, `MemberResponse`, `ApplicationResponse`, `InvitationResponse`, `TaskResponse`, `ResourceResponse`, and `ChatMessageResponse`, plus `@handle` search in `GET /api/v1/users/search`
+- React frontend updated with `@username` display across profiles, Rally Detail, Applications, Invitations, Workspace Overview/Tasks/Resources/Chat, `/u/:username` public profile links, route `React.lazy` code-splitting, animated orbital hero, and `scrollbar-gutter: stable`; `tsc -b` and `vite build` succeeded cleanly
+- Automated suites: Backend H2 **66/66 passed**, PostgreSQL 18.4 concurrency suite (`pgtest` on `rally_test`) **9/9 passed**, Frontend Vitest (`npm test`) **4 files / 11 tests passed**
 
 ---
 

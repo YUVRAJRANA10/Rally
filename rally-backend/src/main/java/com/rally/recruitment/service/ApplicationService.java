@@ -219,27 +219,31 @@ public class ApplicationService {
         }
 
         Map<UUID, String> rallyTitles = rallyQueryService.getRallyTitlesByIds(rallyIds);
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(applicantIds);
+        var identities = profileService.getIdentitySummariesByUserIds(applicantIds);
         Map<UUID, String> roleTitles = openRoleIds.isEmpty()
                 ? Map.of()
                 : rallyQueryService.getOpenRoleTitlesByIds(openRoleIds);
 
         return applications.stream()
-                .map(app -> new ApplicationResponse(
-                        app.getId(),
-                        app.getRallyId(),
-                        rallyTitles.getOrDefault(app.getRallyId(), "Unknown"),
-                        app.getApplicantId(),
-                        displayNames.getOrDefault(app.getApplicantId(), "Unknown"),
-                        app.getOpenRoleId(),
-                        app.getOpenRoleId() != null ? roleTitles.get(app.getOpenRoleId()) : null,
-                        app.getMessage(),
-                        app.getStatus(),
-                        app.getReviewedBy(),
-                        app.getReviewedAt(),
-                        app.getCreatedAt(),
-                        app.getUpdatedAt()
-                ))
+                .map(app -> {
+                    var applicant = identities.get(app.getApplicantId());
+                    return new ApplicationResponse(
+                            app.getId(),
+                            app.getRallyId(),
+                            rallyTitles.getOrDefault(app.getRallyId(), "Unknown"),
+                            app.getApplicantId(),
+                            applicant != null ? applicant.displayName() : "Unknown",
+                            applicant != null ? applicant.username() : null,
+                            app.getOpenRoleId(),
+                            app.getOpenRoleId() != null ? roleTitles.get(app.getOpenRoleId()) : null,
+                            app.getMessage(),
+                            app.getStatus(),
+                            app.getReviewedBy(),
+                            app.getReviewedAt(),
+                            app.getCreatedAt(),
+                            app.getUpdatedAt()
+                    );
+                })
                 .toList();
     }
 }

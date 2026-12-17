@@ -55,4 +55,9 @@ public class ProfileController {
     public ResponseEntity<ProfileResponse> getPublicProfile(@PathVariable UUID userId) {
         return ResponseEntity.ok(profileService.getProfile(userId));
     }
+
+    @GetMapping("/by-username/{username}/profile")
+    public ResponseEntity<ProfileResponse> getPublicProfileByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(profileService.getProfileByUsername(username));
+    }
 }

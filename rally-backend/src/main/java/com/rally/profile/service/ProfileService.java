@@ -74,6 +74,18 @@ public class ProfileService {
         return toResponse(profile);
     }
 
+    @Transactional(readOnly = true)
+    public ProfileResponse getProfileByUsername(String rawUsername) {
+        String trimmed = rawUsername == null ? "" : rawUsername.trim().toLowerCase(Locale.ROOT);
+        String normalized = trimmed.startsWith("@") ? trimmed.substring(1) : trimmed;
+        if (!StringUtils.hasText(normalized)) {
+            throw new NotFoundException("Profile not found for username");
+        }
+        UserProfile profile = profileRepository.findWithSkillsByUsernameIgnoreCase(normalized)
+                .orElseThrow(() -> new NotFoundException("Profile not found for username: @" + normalized));
+        return toResponse(profile);
+    }
+
     @Transactional
     public ProfileResponse updateProfile(UUID userId, UpdateProfileRequest request) {
         UserProfile profile = profileRepository.findWithSkillsByUserId(userId)
@@ -143,6 +155,18 @@ public class ProfileService {
         }
         return profileRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(UserProfile::getUserId, UserProfile::getDisplayName));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, IdentityProfileSummary> getIdentitySummariesByUserIds(Collection<UUID> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        return profileRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(
+                        UserProfile::getUserId,
+                        profile -> new IdentityProfileSummary(profile.getDisplayName(), profile.getUsername())
+                ));
     }
 
     private Set<Skill> resolveSkills(Set<Integer> skillIds) {

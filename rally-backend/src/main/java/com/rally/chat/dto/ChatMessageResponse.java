@@ -8,6 +8,7 @@ public record ChatMessageResponse(
         UUID rallyId,
         UUID senderId,
         String senderDisplayName,
+        String senderUsername,
         String content,
         boolean isDeleted,
         Instant createdAt,

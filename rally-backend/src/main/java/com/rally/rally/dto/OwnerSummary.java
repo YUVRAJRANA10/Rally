@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record OwnerSummary(
         UUID id,
-        String displayName
+        String displayName,
+        String username
 ) {
 }

@@ -3,6 +3,7 @@ package com.rally.recruitment;
 import com.rally.membership.service.MembershipService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.profile.service.ProfileService.IdentityProfileSummary;
 import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
@@ -106,8 +107,11 @@ class InvitationServiceTest {
             return saved;
         });
         when(rallyQueryService.getRallyTitlesByIds(Set.of(rallyId))).thenReturn(Map.of(rallyId, "Stealth Team"));
-        when(profileService.getDisplayNamesByUserIds(Set.of(ownerId, inviteeId)))
-                .thenReturn(Map.of(ownerId, "Owner", inviteeId, "Invitee User"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(ownerId, inviteeId)))
+                .thenReturn(Map.of(
+                        ownerId, new IdentityProfileSummary("Owner", "owner"),
+                        inviteeId, new IdentityProfileSummary("Invitee User", "invitee-user")
+                ));
         when(rallyQueryService.getOpenRoleTitlesByIds(Set.of(roleId))).thenReturn(Map.of(roleId, "Backend"));
 
         InvitationResponse res = invitationService.sendInvitation(
@@ -178,8 +182,11 @@ class InvitationServiceTest {
         when(membershipService.isActiveMember(rallyId, inviteeId)).thenReturn(false);
         when(invitationRepository.saveAndFlush(invite)).thenReturn(invite);
         when(rallyQueryService.getRallyTitlesByIds(Set.of(rallyId))).thenReturn(Map.of(rallyId, "Team"));
-        when(profileService.getDisplayNamesByUserIds(Set.of(ownerId, inviteeId)))
-                .thenReturn(Map.of(ownerId, "Owner", inviteeId, "Invitee"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(ownerId, inviteeId)))
+                .thenReturn(Map.of(
+                        ownerId, new IdentityProfileSummary("Owner", "owner"),
+                        inviteeId, new IdentityProfileSummary("Invitee", "invitee")
+                ));
         when(rallyQueryService.getOpenRoleTitlesByIds(Set.of(roleId))).thenReturn(Map.of(roleId, "Designer"));
 
         InvitationResponse accepted = invitationService.acceptInvitation(inviteId, inviteeId);

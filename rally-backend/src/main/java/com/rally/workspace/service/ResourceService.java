@@ -47,10 +47,17 @@ public class ResourceService {
             return List.of();
         }
         Set<UUID> userIds = resources.stream().map(Resource::getAddedBy).collect(Collectors.toSet());
-        Map<UUID, String> displayNames = profileService.getDisplayNamesByUserIds(userIds);
+        var identities = profileService.getIdentitySummariesByUserIds(userIds);
 
         return resources.stream()
-                .map(r -> toResponse(r, displayNames.getOrDefault(r.getAddedBy(), "Unknown")))
+                .map(r -> {
+                    var author = identities.get(r.getAddedBy());
+                    return toResponse(
+                            r,
+                            author != null ? author.displayName() : "Unknown",
+                            author != null ? author.username() : null
+                    );
+                })
                 .toList();
     }
 
@@ -63,16 +70,16 @@ public class ResourceService {
         Resource saved = resourceRepository.saveAndFlush(
                 new Resource(rallyId, addedBy, trimmedTitle, validatedUrl, desc));
 
-        String actorName = profileService.getDisplayName(addedBy);
+        var actor = profileService.getIdentitySummary(addedBy);
         activityService.recordEvent(
                 rallyId,
                 addedBy,
                 "RESOURCE_ADDED",
-                actorName + " added resource \"" + saved.getTitle() + "\"",
+                actor.displayName() + " added resource \"" + saved.getTitle() + "\"",
                 Map.of("resourceId", saved.getId().toString(), "title", saved.getTitle())
         );
 
-        return toResponse(saved, actorName);
+        return toResponse(saved, actor.displayName(), actor.username());
     }
 
     @Transactional
@@ -102,12 +109,13 @@ public class ResourceService {
         }
     }
 
-    private ResourceResponse toResponse(Resource r, String displayName) {
+    private ResourceResponse toResponse(Resource r, String displayName, String username) {
         return new ResourceResponse(
                 r.getId(),
                 r.getRallyId(),
                 r.getAddedBy(),
                 displayName,
+                username,
                 r.getTitle(),
                 r.getUrl(),
                 r.getDescription(),

@@ -4,6 +4,7 @@ import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.profile.service.ProfileService.IdentityProfileSummary;
 import com.rally.workspace.service.ActivityService;
 import com.rally.rally.domain.Rally;
 import com.rally.rally.domain.RallyCategory;
@@ -105,7 +106,8 @@ class ApplicationServiceTest {
             return a;
         });
         when(rallyQueryService.getRallyTitlesByIds(Set.of(rallyId))).thenReturn(Map.of(rallyId, "Build AI Tutor"));
-        when(profileService.getDisplayNamesByUserIds(Set.of(applicantId))).thenReturn(Map.of(applicantId, "Jane Doe"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(applicantId)))
+                .thenReturn(Map.of(applicantId, new IdentityProfileSummary("Jane Doe", "jane-doe")));
         when(rallyQueryService.getOpenRoleTitlesByIds(Set.of(roleId))).thenReturn(Map.of(roleId, "Backend Dev"));
 
         ApplicationResponse res = applicationService.submitApplication(
@@ -116,6 +118,7 @@ class ApplicationServiceTest {
         assertThat(res.message()).isEqualTo("I can build Spring Boot APIs");
         assertThat(res.rallyTitle()).isEqualTo("Build AI Tutor");
         assertThat(res.applicantDisplayName()).isEqualTo("Jane Doe");
+        assertThat(res.applicantUsername()).isEqualTo("jane-doe");
         assertThat(res.openRoleTitle()).isEqualTo("Backend Dev");
     }
 
@@ -192,7 +195,8 @@ class ApplicationServiceTest {
         when(membershipService.isActiveMember(rallyId, applicantId)).thenReturn(false);
         when(applicationRepository.saveAndFlush(application)).thenReturn(application);
         when(rallyQueryService.getRallyTitlesByIds(Set.of(rallyId))).thenReturn(Map.of(rallyId, "Rally X"));
-        when(profileService.getDisplayNamesByUserIds(Set.of(applicantId))).thenReturn(Map.of(applicantId, "Alex"));
+        when(profileService.getIdentitySummariesByUserIds(Set.of(applicantId)))
+                .thenReturn(Map.of(applicantId, new IdentityProfileSummary("Alex", "alex")));
         when(rallyQueryService.getOpenRoleTitlesByIds(Set.of(roleId))).thenReturn(Map.of(roleId, "Frontend"));
 
         ApplicationResponse res = applicationService.acceptApplication(rallyId, appId, ownerId);
