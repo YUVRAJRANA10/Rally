@@ -206,6 +206,9 @@ export function ReviewApplicationsPage() {
           <CategoryChip category={rally.category} />
           <RallyStatusChip status={rally.status} />
           <RecruitmentChip status={rally.recruitmentStatus} />
+          <Link to={`/rallies/${rally.id}/invitations`} className="btn btn-secondary btn-sm">
+            Invite Builders
+          </Link>
           <Link to={`/rallies/${rally.id}/workspace`} className="btn btn-secondary btn-sm">
             Open Workspace
           </Link>
@@ -342,7 +345,9 @@ export function ReviewApplicationsPage() {
                       {getInitials(app.applicantDisplayName)}
                     </span>
                     <div style={{ minWidth: 0 }}>
-                      <h2 className="review-card-title">{app.applicantDisplayName}</h2>
+                      <h2 className="review-card-title">
+                        <Link to={`/builders/${app.applicantId}`}>{app.applicantDisplayName}</Link>
+                      </h2>
                       <p style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
                         Role: <strong>{app.openRoleTitle || 'General Team Application'}</strong> ·
                         Applied {formatDateShort(app.createdAt)}

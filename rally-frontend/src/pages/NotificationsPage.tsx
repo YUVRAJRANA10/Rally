@@ -8,49 +8,10 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from '../api/endpoints';
-import type { NotificationResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { formatDateTimeShort } from '../utils/formatters';
-
-interface NotificationDestination {
-  to: string;
-  label: string;
-}
-
-/**
- * Resolves only frontend routes that are supported directly by the notification's type
- * and returned `rallyId` without inventing unsupported endpoints or parameters.
- */
-function resolveNotificationDestination(
-  notification: NotificationResponse
-): NotificationDestination | null {
-  const { type, rallyId } = notification;
-
-  switch (type) {
-    case 'APPLICATION_RECEIVED':
-      return rallyId
-        ? { to: `/rallies/${rallyId}/applications`, label: 'Review Applications' }
-        : null;
-    case 'APPLICATION_ACCEPTED':
-    case 'INVITATION_ACCEPTED':
-    case 'MEMBER_JOINED':
-    case 'MEMBER_LEFT':
-      return rallyId ? { to: `/rallies/${rallyId}/workspace`, label: 'Open Workspace' } : null;
-    case 'APPLICATION_REJECTED':
-      return { to: '/applications', label: 'My Applications' };
-    case 'INVITATION_RECEIVED':
-      return { to: '/invitations', label: 'View Invitations' };
-    case 'INVITATION_DECLINED':
-      return rallyId ? { to: `/rallies/${rallyId}`, label: 'View Rally' } : null;
-    case 'MEMBER_REMOVED':
-      return { to: '/my-rallies', label: 'My Rallies' };
-    case 'TASK_ASSIGNED':
-      return rallyId ? { to: `/rallies/${rallyId}/workspace/tasks`, label: 'View Tasks' } : null;
-    default:
-      return rallyId ? { to: `/rallies/${rallyId}`, label: 'Open Rally' } : null;
-  }
-}
+import { resolveNotificationDestination } from '../utils/notifications';
 
 export function NotificationsPage() {
   const { user } = useAuth();

@@ -293,7 +293,9 @@ export function WorkspaceOverviewPage() {
                         </span>
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-                            {member.displayName}
+                            <Link to={`/builders/${member.userId}`} className="builder-link">
+                              {member.displayName}
+                            </Link>
                             {isSelf ? ' (You)' : ''}
                           </div>
                           <div className="mono-meta">Joined {formatDateShort(member.joinedAt)}</div>
@@ -516,6 +518,9 @@ export function WorkspaceOverviewPage() {
               >
                 <Link to={`/rallies/${rally.id}/applications`} className="btn btn-secondary btn-sm">
                   Review Applications
+                </Link>
+                <Link to={`/rallies/${rally.id}/invitations`} className="btn btn-secondary btn-sm">
+                  Manage Invitations
                 </Link>
                 <Link to={`/rallies/${rally.id}/edit`} className="btn btn-secondary btn-sm">
                   Edit Rally Settings

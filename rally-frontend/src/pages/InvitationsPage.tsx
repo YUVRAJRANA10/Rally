@@ -193,9 +193,12 @@ export function InvitationsPage() {
                       <Link to={`/rallies/${inv.rallyId}`}>{inv.rallyTitle}</Link>
                     </h2>
                     <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginTop: 4 }}>
-                      Invited by <strong>{inv.invitedByDisplayName}</strong> · Invited Role:{' '}
-                      <strong>{inv.openRoleTitle || 'General Member'}</strong> · Received{' '}
-                      {formatDateShort(inv.createdAt)}
+                      Invited by{' '}
+                      <Link to={`/builders/${inv.invitedBy}`} className="builder-link">
+                        {inv.invitedByDisplayName}
+                      </Link>{' '}
+                      · Invited Role: <strong>{inv.openRoleTitle || 'General Member'}</strong> ·{' '}
+                      Received {formatDateShort(inv.createdAt)}
                       {inv.expiresAt &&
                         ` · ${isPastExpiry ? 'Expired' : 'Expires'} ${formatDateShort(inv.expiresAt)}`}
                     </p>

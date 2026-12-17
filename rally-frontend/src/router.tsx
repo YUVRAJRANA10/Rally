@@ -4,6 +4,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { WorkspaceLayout } from './layouts/WorkspaceLayout';
+import { BuilderProfilePage } from './pages/BuilderProfilePage';
 import { CreateRallyPage } from './pages/CreateRallyPage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { EditRallyPage } from './pages/EditRallyPage';
@@ -15,6 +16,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RallyDetailPage } from './pages/RallyDetailPage';
+import { RallyInvitationsPage } from './pages/RallyInvitationsPage';
 import { ReviewApplicationsPage } from './pages/ReviewApplicationsPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
@@ -31,6 +33,7 @@ export function AppRoutes() {
         <Route index element={<LandingPage />} />
         <Route path="discover" element={<DiscoverPage />} />
         <Route path="rallies/:rallyId" element={<RallyDetailPage />} />
+        <Route path="builders/:userId" element={<BuilderProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -54,6 +57,7 @@ export function AppRoutes() {
           <Route path="rallies/new" element={<CreateRallyPage />} />
           <Route path="rallies/:rallyId/edit" element={<EditRallyPage />} />
           <Route path="rallies/:rallyId/applications" element={<ReviewApplicationsPage />} />
+          <Route path="rallies/:rallyId/invitations" element={<RallyInvitationsPage />} />
 
           <Route path="rallies/:rallyId/workspace" element={<WorkspaceLayout />}>
             <Route index element={<WorkspaceOverviewPage />} />

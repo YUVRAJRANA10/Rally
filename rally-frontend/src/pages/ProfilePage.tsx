@@ -121,7 +121,7 @@ function formatLinkText(url: string): string {
 }
 
 export function ProfilePage() {
-  const { user, isAuthenticated, isInitializing } = useAuth();
+  const { user, isAuthenticated, isInitializing, syncUserDisplayName } = useAuth();
   const queryClient = useQueryClient();
   const profileQueryKey = ['my-profile', user?.id ?? 'anon'] as const;
 
@@ -195,6 +195,7 @@ export function ProfilePage() {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(profileQueryKey, updated);
+      syncUserDisplayName(updated.displayName);
       setBaselineProfile(updated);
       setForm(profileToFormState(updated));
       setFieldErrors({});

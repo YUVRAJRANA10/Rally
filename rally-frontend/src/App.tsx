@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router';
 import { AuthProvider } from './auth/AuthContext';
+import { RealtimeNotifications } from './components/RealtimeNotifications';
 import { AppRoutes } from './router';
 
 const queryClient = new QueryClient({
@@ -19,6 +20,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <AppRoutes />
+          <RealtimeNotifications />
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

@@ -1883,3 +1883,78 @@ textarea:focus-visible {
     padding: 28px 22px;
   }
 }
+
+/* Builder Profile Links, Invite Search & Live Notification Toasts */
+.builder-link {
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.builder-link:hover {
+  color: var(--brand-evergreen);
+  text-decoration: underline;
+}
+
+.builder-results-box {
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  background: var(--bg-page);
+  padding: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.builder-result-row a {
+  text-decoration: none;
+}
+
+.builder-result-row a:hover {
+  color: var(--brand-evergreen);
+  text-decoration: underline;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: min(360px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 80;
+}
+
+.notif-toast {
+  background: var(--bg-card);
+  border: 1.5px solid var(--brand-evergreen);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(31, 27, 18, 0.14);
+}
+
+@media (max-width: 768px) {
+  .toast-stack {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+  }
+}

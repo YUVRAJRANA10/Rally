@@ -4,6 +4,7 @@ import type {
   ApplicationResponse,
   ApplicationStatus,
   AuthResponse,
+  BuilderSummaryResponse,
   ChatHistoryResponse,
   ChatMessageResponse,
   CreateRallyRequest,
@@ -25,6 +26,7 @@ import type {
   RecruitmentStatus,
   RegisterRequest,
   ResourceResponse,
+  SendInvitationRequest,
   SessionStatusResponse,
   SkillResponse,
   SubmitApplicationRequest,
@@ -83,6 +85,25 @@ export function updateMyProfile(payload: UpdateProfileRequest): Promise<ProfileR
     method: 'PUT',
     body: payload,
     auth: 'required',
+  });
+}
+
+export function fetchPublicProfile(userId: string, signal?: AbortSignal): Promise<ProfileResponse> {
+  return apiRequest<ProfileResponse>(`/api/v1/users/${encodeURIComponent(userId)}/profile`, {
+    auth: 'none',
+    signal,
+  });
+}
+
+export function searchBuilders(
+  query: string,
+  limit = 10,
+  signal?: AbortSignal
+): Promise<BuilderSummaryResponse[]> {
+  return apiRequest<BuilderSummaryResponse[]>('/api/v1/users/search', {
+    query: { query, limit },
+    auth: 'required',
+    signal,
   });
 }
 
@@ -239,6 +260,45 @@ export function declineInvitation(invitationId: string): Promise<InvitationRespo
     `/api/v1/invitations/${encodeURIComponent(invitationId)}/decline`,
     {
       method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchRallyInvitations(
+  rallyId: string,
+  status?: InvitationStatus,
+  signal?: AbortSignal
+): Promise<InvitationResponse[]> {
+  return apiRequest<InvitationResponse[]>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invitations`,
+    {
+      query: { status },
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function sendRallyInvitation(
+  rallyId: string,
+  payload: SendInvitationRequest
+): Promise<InvitationResponse> {
+  return apiRequest<InvitationResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invitations`,
+    {
+      method: 'POST',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function cancelRallyInvitation(rallyId: string, invitationId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invitations/${encodeURIComponent(invitationId)}`,
+    {
+      method: 'DELETE',
       auth: 'required',
     }
   );

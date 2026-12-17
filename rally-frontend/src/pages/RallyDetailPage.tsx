@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
-import { fetchRallyDetail, submitRallyApplication } from '../api/endpoints';
+import { fetchMyApplications, fetchRallyDetail, submitRallyApplication } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import {
   clearPendingIntent,
@@ -48,6 +48,17 @@ export function RallyDetailPage() {
       }
       return failureCount < 1;
     },
+  });
+
+  const myApplicationsQuery = useQuery({
+    queryKey: ['my-applications'],
+    queryFn: ({ signal }) => fetchMyApplications(signal),
+    enabled:
+      Boolean(rallyQuery.data) &&
+      isAuthenticated &&
+      !isInitializing &&
+      !rallyQuery.data?.isMember,
+    staleTime: 30_000,
   });
 
   // Restore pending application draft if the visitor just returned from Sign In / Sign Up
@@ -261,6 +272,13 @@ export function RallyDetailPage() {
     rally.recruitmentStatus === 'OPEN' &&
     !rally.isMember;
 
+  const myRallyApps = (myApplicationsQuery.data ?? []).filter((app) => app.rallyId === rally.id);
+  const existingPendingApp = myRallyApps.find((app) => app.status === 'PENDING') ?? null;
+  const previousClosedApp =
+    !existingPendingApp
+      ? myRallyApps.find((app) => app.status === 'REJECTED' || app.status === 'WITHDRAWN') ?? null
+      : null;
+
   return (
     <div className="container" style={{ paddingBottom: 64 }}>
       <div
@@ -284,6 +302,9 @@ export function RallyDetailPage() {
               <>
                 <Link to={`/rallies/${rally.id}/applications`} className="btn btn-secondary btn-sm">
                   Review Applications
+                </Link>
+                <Link to={`/rallies/${rally.id}/invitations`} className="btn btn-secondary btn-sm">
+                  Invite Builders
                 </Link>
                 <Link to={`/rallies/${rally.id}/edit`} className="btn btn-secondary btn-sm">
                   Edit Rally
@@ -358,7 +379,10 @@ export function RallyDetailPage() {
                 {getInitials(rally.owner.displayName)}
               </span>
               <span>
-                Organized by <strong>{rally.owner.displayName}</strong>
+                Organized by{' '}
+                <Link to={`/builders/${rally.owner.id}`} className="builder-link">
+                  {rally.owner.displayName}
+                </Link>
               </span>
             </div>
 
@@ -525,7 +549,9 @@ export function RallyDetailPage() {
                       <span className="avatar-initials avatar-sm" aria-hidden="true">
                         {getInitials(member.displayName)}
                       </span>
-                      <strong>{member.displayName}</strong>
+                      <Link to={`/builders/${member.userId}`} className="builder-link">
+                        {member.displayName}
+                      </Link>
                     </div>
                     <span
                       className={`chip ${member.role === 'OWNER' ? 'chip-evergreen' : 'chip-neutral'}`}
@@ -576,7 +602,7 @@ export function RallyDetailPage() {
 
             {canApply && (
               <>
-                {submittedAppSuccess && (
+                {submittedAppSuccess ? (
                   <div className="alert alert-success" role="status">
                     <div>
                       <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -593,97 +619,126 @@ export function RallyDetailPage() {
                       </div>
                     </div>
                   </div>
-                )}
-
-                {resumedIntentBanner && isAuthenticated && !submittedAppSuccess && (
-                  <div className="alert alert-info" role="status">
-                    <div>
-                      <strong>Signed in as {user?.displayName}</strong>
-                      <p style={{ marginTop: 2 }}>
-                        Your selected role and note have been restored. Review and click Submit
-                        Application below.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {applyMutation.isError && (
-                  <ErrorBanner
-                    title="Application could not be submitted"
-                    message={applyMutation.error.message}
-                  />
-                )}
-
-                <form
-                  onSubmit={handleApplySubmit}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-                >
-                  <div className="field">
-                    <label className="field-label" htmlFor="apply-role">
-                      Role (optional)
-                    </label>
-                    <select
-                      id="apply-role"
-                      className="control"
-                      value={selectedRoleId}
-                      onChange={(e) => setSelectedRoleId(e.target.value)}
-                    >
-                      <option value="">General Team Application</option>
-                      {rally.openRoles.map((role) => (
-                        <option key={role.id} value={role.id} disabled={role.isFilled}>
-                          {role.title}{' '}
-                          {role.isFilled ? '(Filled)' : `(${role.slotsAvailable} available)`}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field">
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <label className="field-label" htmlFor="apply-message">
-                        Short message (optional)
-                      </label>
-                      <span className="mono-meta">{message.length}/2000</span>
-                    </div>
-                    <textarea
-                      id="apply-message"
-                      rows={4}
-                      maxLength={2000}
-                      className="control"
-                      placeholder="Share what you would like to build and relevant experience..."
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn btn-primary btn-block"
-                    disabled={applyMutation.isPending}
-                  >
-                    {applyMutation.isPending
-                      ? 'Submitting Application...'
-                      : isAuthenticated
-                        ? 'Submit Application'
-                        : 'Sign In to Apply'}
-                  </button>
-                </form>
-
-                {!isAuthenticated && (
-                  <div className="callout-inset">
-                    <strong>Account needed to submit</strong>
+                ) : existingPendingApp ? (
+                  <div className="callout-inset" role="status">
+                    <strong>You already have a pending application</strong>
                     <p style={{ color: 'var(--ink-muted)' }}>
-                      You can choose a role and write your note first. Clicking{' '}
-                      <strong>Sign In to Apply</strong> brings you straight back to finish this
-                      submission.
+                      Applied for{' '}
+                      <strong>
+                        {existingPendingApp.openRoleTitle || 'General Team Application'}
+                      </strong>{' '}
+                      on {formatDateShort(existingPendingApp.createdAt)}. You can review or
+                      withdraw your pending request in My Applications.
                     </p>
+                    <div style={{ marginTop: 6 }}>
+                      <Link to="/applications" className="btn btn-primary btn-sm">
+                        Manage in My Applications
+                      </Link>
+                    </div>
                   </div>
+                ) : (
+                  <>
+                    {previousClosedApp && (
+                      <div className="alert alert-info" role="status">
+                        <span>
+                          A previous application was{' '}
+                          {previousClosedApp.status === 'REJECTED' ? 'not selected' : 'withdrawn'}.
+                          You can submit a new application below.
+                        </span>
+                      </div>
+                    )}
+
+                    {resumedIntentBanner && isAuthenticated && (
+                      <div className="alert alert-info" role="status">
+                        <div>
+                          <strong>Signed in as {user?.displayName}</strong>
+                          <p style={{ marginTop: 2 }}>
+                            Your selected role and note have been restored. Review and click Submit
+                            Application below.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {applyMutation.isError && (
+                      <ErrorBanner
+                        title="Application could not be submitted"
+                        message={applyMutation.error.message}
+                      />
+                    )}
+
+                    <form
+                      onSubmit={handleApplySubmit}
+                      style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+                    >
+                      <div className="field">
+                        <label className="field-label" htmlFor="apply-role">
+                          Role (optional)
+                        </label>
+                        <select
+                          id="apply-role"
+                          className="control"
+                          value={selectedRoleId}
+                          onChange={(e) => setSelectedRoleId(e.target.value)}
+                        >
+                          <option value="">General Team Application</option>
+                          {rally.openRoles.map((role) => (
+                            <option key={role.id} value={role.id} disabled={role.isFilled}>
+                              {role.title}{' '}
+                              {role.isFilled ? '(Filled)' : `(${role.slotsAvailable} available)`}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="field">
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <label className="field-label" htmlFor="apply-message">
+                            Short message (optional)
+                          </label>
+                          <span className="mono-meta">{message.length}/2000</span>
+                        </div>
+                        <textarea
+                          id="apply-message"
+                          rows={4}
+                          maxLength={2000}
+                          className="control"
+                          placeholder="Share what you would like to build and relevant experience..."
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="btn btn-primary btn-block"
+                        disabled={applyMutation.isPending}
+                      >
+                        {applyMutation.isPending
+                          ? 'Submitting Application...'
+                          : isAuthenticated
+                            ? 'Submit Application'
+                            : 'Sign In to Apply'}
+                      </button>
+                    </form>
+
+                    {!isAuthenticated && (
+                      <div className="callout-inset">
+                        <strong>Account needed to submit</strong>
+                        <p style={{ color: 'var(--ink-muted)' }}>
+                          You can choose a role and write your note first. Clicking{' '}
+                          <strong>Sign In to Apply</strong> brings you straight back to finish
+                          this submission.
+                        </p>
+                      </div>
+                    )}
+                  </>
                 )}
               </>
             )}

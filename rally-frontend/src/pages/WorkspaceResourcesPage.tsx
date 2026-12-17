@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
+import { Link } from 'react-router';
 import { ApiError } from '../api/client';
 import {
   addWorkspaceResource,
@@ -274,7 +275,10 @@ export function WorkspaceResourcesPage() {
                         {getInitials(res.addedByDisplayName)}
                       </span>
                       <span>
-                        Added by <strong>{res.addedByDisplayName}</strong>
+                        Added by{' '}
+                        <Link to={`/builders/${res.addedBy}`} className="builder-link">
+                          {res.addedByDisplayName}
+                        </Link>
                       </span>
                     </div>
                     <span className="mono-meta">{formatDateShort(res.createdAt)}</span>

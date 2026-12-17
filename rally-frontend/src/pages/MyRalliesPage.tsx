@@ -61,7 +61,10 @@ function RallySummaryCard({
               {getInitials(rally.owner.displayName)}
             </span>
             <span>
-              Organized by <strong>{rally.owner.displayName}</strong>
+              Organized by{' '}
+              <Link to={`/builders/${rally.owner.id}`} className="builder-link">
+                {rally.owner.displayName}
+              </Link>
             </span>
           </div>
         )}
@@ -104,6 +107,9 @@ function RallySummaryCard({
             </Link>
             <Link to={`/rallies/${rally.id}/applications`} className="btn btn-secondary btn-sm">
               Review Applications
+            </Link>
+            <Link to={`/rallies/${rally.id}/invitations`} className="btn btn-secondary btn-sm">
+              Invite Builders
             </Link>
             <Link to={`/rallies/${rally.id}/edit`} className="btn btn-primary btn-sm">
               Edit Rally

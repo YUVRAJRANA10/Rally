@@ -15,17 +15,11 @@ import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import { formatDateTimeShort, getInitials } from '../utils/formatters';
+import { buildStompWebSocketUrl } from '../utils/websocket';
 
 const MESSAGE_MAX = 4000;
 
 type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting';
-
-function buildStompWebSocketUrl(apiBaseUrl: string): string {
-  const parsed = new URL(apiBaseUrl);
-  const wsProtocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
-  const basePath = parsed.pathname.replace(/\/+$/, '');
-  return `${wsProtocol}//${parsed.host}${basePath}/ws/websocket`;
-}
 
 function mergeChronologicalMessages(
   existing: ChatMessageResponse[],

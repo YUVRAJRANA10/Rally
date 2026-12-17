@@ -351,7 +351,10 @@ export function DiscoverPage() {
                         {getInitials(rally.owner.displayName)}
                       </span>
                       <span>
-                        Organized by <strong>{rally.owner.displayName}</strong>
+                        Organized by{' '}
+                        <Link to={`/builders/${rally.owner.id}`} className="builder-link">
+                          {rally.owner.displayName}
+                        </Link>
                       </span>
                     </div>
                   </div>

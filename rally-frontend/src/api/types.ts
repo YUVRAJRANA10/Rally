@@ -50,6 +50,21 @@ export interface UpdateProfileRequest {
   skillIds: number[];
 }
 
+export interface BuilderSummaryResponse {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  availability: Availability | null;
+  skills: SkillResponse[];
+}
+
+export interface SendInvitationRequest {
+  inviteeId: string;
+  openRoleId: string | null;
+  message: string | null;
+  expiresAt: string | null;
+}
+
 export interface UserIdentityResponse {
   id: string;
   email: string;
