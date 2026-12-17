@@ -41,7 +41,7 @@ const INVITE_FILTERS: Array<{ value: InvitationStatus | ''; label: string }> = [
 
 export function RallyInvitationsPage() {
   const { rallyId = '' } = useParams<{ rallyId: string }>();
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { user, isAuthenticated, isInitializing } = useAuth();
   const queryClient = useQueryClient();
 
   const [statusFilter, setStatusFilter] = useState<InvitationStatus | ''>('');
@@ -549,11 +549,28 @@ export function RallyInvitationsPage() {
                       </span>
                     )}
 
-                    {builderSearchQuery.data && searchResults.length === 0 && (
-                      <span className="field-hint">
-                        No matching active builders found for &ldquo;{debouncedQuery}&rdquo;.
-                      </span>
-                    )}
+                    {builderSearchQuery.data && searchResults.length === 0 && (() => {
+                      const normalizedQuery = debouncedQuery.trim().toLowerCase();
+                      const handleQuery = normalizedQuery.startsWith('@')
+                        ? normalizedQuery.slice(1).trim()
+                        : normalizedQuery;
+                      const matchesSelf = Boolean(
+                        user &&
+                          handleQuery.length >= 2 &&
+                          (user.username?.toLowerCase().includes(handleQuery) ||
+                            user.email.toLowerCase() === normalizedQuery ||
+                            (!normalizedQuery.startsWith('@') &&
+                              user.displayName.toLowerCase().includes(handleQuery)))
+                      );
+
+                      return (
+                        <span className="field-hint">
+                          {matchesSelf && user
+                            ? `That matches your own account (${user.username ? `@${user.username}` : user.displayName}) — you cannot invite yourself to a Rally. Register or search for another builder account.`
+                            : `No matching active builders found for “${debouncedQuery}”.`}
+                        </span>
+                      );
+                    })()}
 
                     {searchResults.map((builder) => {
                       const alreadyMember = activeMemberIds.has(builder.userId);
