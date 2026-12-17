@@ -1073,6 +1073,121 @@ textarea:focus-visible {
   padding-top: 6px;
 }
 
+/* My Profile */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 24px;
+  align-items: start;
+  padding-bottom: 56px;
+}
+
+.profile-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-evergreen);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-lg-img {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+
+.profile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.profile-ext-link {
+  color: var(--brand-evergreen);
+  font-weight: 700;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.profile-ext-link:hover {
+  text-decoration: underline;
+}
+
+.skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-search-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skill-catalog-box {
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-control);
+  background: var(--bg-page);
+  padding: 10px;
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-option-btn {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-card);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.skill-option-btn:hover:not(:disabled) {
+  background: var(--bg-inset);
+  border-color: var(--border-input);
+}
+
+.skill-option-btn.selected {
+  background: var(--bg-nav-active);
+  border-color: var(--brand-evergreen);
+  color: var(--brand-evergreen);
+}
+
+.skill-option-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 960px) {
   .filter-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1088,7 +1203,8 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .detail-grid {
+  .detail-grid,
+  .profile-layout {
     grid-template-columns: 1fr;
   }
 }

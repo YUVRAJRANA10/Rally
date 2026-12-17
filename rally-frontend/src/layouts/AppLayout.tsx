@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { getInitials } from '../utils/formatters';
 import { BrandLogo } from '../components/BrandLogo';
+import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
 
 const APP_NAV_ITEMS: NavItem[] = [
@@ -18,12 +19,22 @@ const APP_NAV_ITEMS: NavItem[] = [
 export function AppLayout() {
   const { user, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
     setDrawerOpen(false);
-    await signOut();
-    navigate('/');
+    setSignOutError(null);
+    try {
+      await signOut();
+      navigate('/');
+    } catch (err) {
+      setSignOutError(
+        err instanceof Error
+          ? err.message
+          : 'Could not reach Rally to sign out and clear session cookies.'
+      );
+    }
   };
 
   return (
@@ -111,6 +122,11 @@ export function AppLayout() {
       />
 
       <main className="app-main">
+        {signOutError && (
+          <div className="container" style={{ paddingTop: 16 }}>
+            <ErrorBanner title="Sign out incomplete" message={signOutError} onRetry={handleSignOut} />
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

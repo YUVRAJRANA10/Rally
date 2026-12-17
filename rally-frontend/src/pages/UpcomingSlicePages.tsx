@@ -77,16 +77,6 @@ export function NotificationsPage() {
   );
 }
 
-export function ProfilePage() {
-  return (
-    <SliceScaffoldPage
-      title="My Profile"
-      subtitle="Manage your bio, headline, links, and builder skills."
-      description="This view will let signed-in builders inspect and edit their public profile details and select verified skills."
-    />
-  );
-}
-
 export function ReviewApplicationsPage() {
   const { rallyId = '' } = useParams<{ rallyId: string }>();
   return (

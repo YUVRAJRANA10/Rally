@@ -1,5 +1,6 @@
 import type {
   ApplicationStatus,
+  Availability,
   RallyCategory,
   RallyStatus,
   RecruitmentStatus,
@@ -54,6 +55,20 @@ const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   WITHDRAWN: 'Withdrawn',
 };
 
+export const AVAILABILITY_OPTIONS: Array<{ value: Availability; label: string }> = [
+  { value: 'FULL_TIME', label: 'Full-time' },
+  { value: 'PART_TIME', label: 'Part-time' },
+  { value: 'WEEKENDS', label: 'Weekends' },
+  { value: 'FLEXIBLE', label: 'Flexible' },
+];
+
+const AVAILABILITY_LABELS: Record<Availability, string> = {
+  FULL_TIME: 'Full-time',
+  PART_TIME: 'Part-time',
+  WEEKENDS: 'Weekends',
+  FLEXIBLE: 'Flexible',
+};
+
 export function formatCategory(category: RallyCategory): string {
   return CATEGORY_LABELS[category] ?? category;
 }
@@ -86,6 +101,33 @@ export function formatRecruitmentStatus(status: RecruitmentStatus): string {
 
 export function formatApplicationStatus(status: ApplicationStatus): string {
   return APPLICATION_STATUS_LABELS[status] ?? status;
+}
+
+export function formatAvailability(availability: Availability | null | undefined): string {
+  if (!availability) return 'Not specified';
+  return AVAILABILITY_LABELS[availability] ?? availability;
+}
+
+/**
+ * Validates that a non-empty string parses as an HTTP(S) URL with a hostname.
+ */
+export function isValidHttpUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Normalizes the URL scheme to lowercase http:// or https:// so valid URLs
+ * consistently match the backend case-sensitive validation pattern.
+ */
+export function normalizeHttpUrl(raw: string): string {
+  return raw.trim().replace(/^https?:\/\//i, (prefix) => prefix.toLowerCase());
 }
 
 export function formatDateShort(isoString: string | null | undefined): string {

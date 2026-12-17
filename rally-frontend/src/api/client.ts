@@ -1,11 +1,19 @@
-import type { AuthResponse, ErrorResponse } from './types';
+import type { AuthResponse, CsrfTokenResponse, ErrorResponse, UserIdentityResponse } from './types';
 
 export const API_BASE_URL = (
   (import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://localhost:8080'
 ).replace(/\/+$/, '');
 
-const REFRESH_TOKEN_STORAGE_KEY = 'rally.refreshToken';
 const AUTH_CHANNEL_NAME = 'rally.auth.sync';
+const DEFAULT_CSRF_HEADER = 'X-XSRF-TOKEN';
+const CSRF_COOKIE_NAME = 'XSRF-TOKEN';
+
+// Clean up any pre-migration token from older builds without reading it.
+try {
+  localStorage.removeItem('rally.refreshToken');
+} catch {
+  // Ignore storage restrictions
+}
 
 export class ApiError extends Error {
   status: number;
@@ -29,13 +37,18 @@ export class ApiError extends Error {
   }
 }
 
-let inMemoryAccessToken: string | null = null;
+let hasActiveSessionHint = false;
+let inMemoryCsrfToken: string | null = null;
+let csrfHeaderName = DEFAULT_CSRF_HEADER;
+let inFlightCsrfPromise: Promise<string | null> | null = null;
 let inFlightRefreshPromise: Promise<AuthResponse | null> | null = null;
+let lastRemoteRefreshAt = 0;
+
 let authInvalidatedListeners: Array<() => void> = [];
-let sessionUpdatedListeners: Array<(auth: AuthResponse) => void> = [];
+let sessionUpdatedListeners: Array<(user: UserIdentityResponse | null) => void> = [];
 
 type AuthBroadcastMessage =
-  | { type: 'TOKEN_REFRESHED'; payload: AuthResponse }
+  | { type: 'SESSION_UPDATED'; at: number }
   | { type: 'SIGNED_OUT' };
 
 const authChannel =
@@ -44,11 +57,14 @@ const authChannel =
 if (authChannel) {
   authChannel.onmessage = (event: MessageEvent<AuthBroadcastMessage>) => {
     const msg = event.data;
-    if (msg.type === 'TOKEN_REFRESHED') {
-      inMemoryAccessToken = msg.payload.accessToken;
-      sessionUpdatedListeners.forEach((fn) => fn(msg.payload));
+    if (msg.type === 'SESSION_UPDATED') {
+      hasActiveSessionHint = true;
+      lastRemoteRefreshAt = Math.max(lastRemoteRefreshAt, msg.at);
+      inMemoryCsrfToken = null;
+      sessionUpdatedListeners.forEach((fn) => fn(null));
     } else if (msg.type === 'SIGNED_OUT') {
-      inMemoryAccessToken = null;
+      hasActiveSessionHint = false;
+      inMemoryCsrfToken = null;
       authInvalidatedListeners.forEach((fn) => fn());
     }
   };
@@ -61,43 +77,101 @@ export function onAuthInvalidated(listener: () => void): () => void {
   };
 }
 
-export function onSessionRefreshed(listener: (auth: AuthResponse) => void): () => void {
+export function onSessionSynced(listener: (user: UserIdentityResponse | null) => void): () => void {
   sessionUpdatedListeners.push(listener);
   return () => {
     sessionUpdatedListeners = sessionUpdatedListeners.filter((fn) => fn !== listener);
   };
 }
 
-export function getAccessToken(): string | null {
-  return inMemoryAccessToken;
+export function setSessionActiveHint(active: boolean): void {
+  hasActiveSessionHint = active;
 }
 
-export function getStoredRefreshToken(): string | null {
-  try {
-    return localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
-  } catch {
+export function broadcastSessionUpdated(user: UserIdentityResponse): void {
+  hasActiveSessionHint = true;
+  inMemoryCsrfToken = null;
+  const at = Date.now();
+  lastRemoteRefreshAt = at;
+  authChannel?.postMessage({ type: 'SESSION_UPDATED', at } satisfies AuthBroadcastMessage);
+  sessionUpdatedListeners.forEach((fn) => fn(user));
+}
+
+export function broadcastSignedOut(): void {
+  hasActiveSessionHint = false;
+  inMemoryCsrfToken = null;
+  authChannel?.postMessage({ type: 'SIGNED_OUT' } satisfies AuthBroadcastMessage);
+  authInvalidatedListeners.forEach((fn) => fn());
+}
+
+export function setCsrfToken(token: string | null, headerName?: string): void {
+  if (headerName) {
+    csrfHeaderName = headerName;
+  }
+  inMemoryCsrfToken = token;
+}
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) {
     return null;
   }
+  const prefix = `${name}=`;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      const raw = trimmed.slice(prefix.length);
+      if (!raw) return null;
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return raw;
+      }
+    }
+  }
+  return null;
 }
 
-export function storeAuthTokens(auth: AuthResponse): void {
-  inMemoryAccessToken = auth.accessToken;
-  try {
-    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, auth.refreshToken);
-  } catch {
-    // Ignore storage quota errors in restricted browsing modes
-  }
-  authChannel?.postMessage({ type: 'TOKEN_REFRESHED', payload: auth } satisfies AuthBroadcastMessage);
+function getCurrentCsrfToken(): string | null {
+  return readCookie(CSRF_COOKIE_NAME) || inMemoryCsrfToken;
 }
 
-export function clearAuthTokens(): void {
-  inMemoryAccessToken = null;
-  try {
-    localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-  } catch {
-    // Ignore storage access errors
+async function ensureCsrfToken(forceRefresh = false): Promise<string | null> {
+  if (!forceRefresh) {
+    const existing = getCurrentCsrfToken();
+    if (existing) {
+      return existing;
+    }
+  } else {
+    inMemoryCsrfToken = null;
   }
-  authChannel?.postMessage({ type: 'SIGNED_OUT' } satisfies AuthBroadcastMessage);
+
+  if (inFlightCsrfPromise && !forceRefresh) {
+    return inFlightCsrfPromise;
+  }
+
+  inFlightCsrfPromise = fetch(`${API_BASE_URL}/api/v1/auth/csrf`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+    },
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        return null;
+      }
+      const data = (await res.json()) as CsrfTokenResponse;
+      csrfHeaderName = data.headerName || DEFAULT_CSRF_HEADER;
+      inMemoryCsrfToken = data.token;
+      return data.token;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightCsrfPromise = null;
+    });
+
+  return inFlightCsrfPromise;
 }
 
 async function parseErrorResponse(response: Response): Promise<ApiError> {
@@ -127,52 +201,119 @@ async function runWithCrossTabLock<T>(work: () => Promise<T>): Promise<T> {
   return work();
 }
 
-export async function refreshSessionTokens(): Promise<AuthResponse | null> {
+export type RefreshOutcome =
+  | { status: 'refreshed'; auth: AuthResponse | null }
+  | { status: 'failed' };
+
+export async function refreshSessionCookies(): Promise<RefreshOutcome> {
   if (inFlightRefreshPromise) {
-    return inFlightRefreshPromise;
+    const auth = await inFlightRefreshPromise;
+    return auth || hasActiveSessionHint ? { status: 'refreshed', auth } : { status: 'failed' };
   }
 
-  const tokenAtStart = getStoredRefreshToken();
-  if (!tokenAtStart) {
-    return null;
-  }
+  const startedAt = Date.now();
 
+  let succeededViaSiblingTab = false;
   inFlightRefreshPromise = runWithCrossTabLock(async () => {
-    const tokenInsideLock = getStoredRefreshToken();
-    if (!tokenInsideLock) {
+    // If a sibling tab completed a refresh after we started waiting, browser cookies
+    // are already updated; retry the request directly without re-rotating.
+    if (lastRemoteRefreshAt > startedAt && hasActiveSessionHint) {
+      succeededViaSiblingTab = true;
       return null;
     }
 
-    // If another browser tab rotated the refresh token while we waited for the lock
-    // and broadcast the new access token, do not call /refresh again with the old value.
-    if (tokenInsideLock !== tokenAtStart && inMemoryAccessToken) {
-      return null;
-    }
-
-    const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const sendRefresh = async (forceCsrf: boolean): Promise<Response> => {
+      const csrfToken = await ensureCsrfToken(forceCsrf);
+      const headers: Record<string, string> = {
         Accept: 'application/json',
-      },
-      body: JSON.stringify({ refreshToken: tokenInsideLock }),
-    });
+      };
+      if (csrfToken) {
+        headers[csrfHeaderName] = csrfToken;
+      }
+      return fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+      });
+    };
+
+    let response = await sendRefresh(false);
+    if (response.status === 403) {
+      response = await sendRefresh(true);
+    }
 
     if (!response.ok) {
-      clearAuthTokens();
-      authInvalidatedListeners.forEach((fn) => fn());
+      if (response.status === 401) {
+        broadcastSignedOut();
+      }
       return null;
     }
 
     const auth = (await response.json()) as AuthResponse;
-    storeAuthTokens(auth);
-    sessionUpdatedListeners.forEach((fn) => fn(auth));
+    broadcastSessionUpdated(auth.user);
     return auth;
   }).finally(() => {
     inFlightRefreshPromise = null;
   });
 
-  return inFlightRefreshPromise;
+  const auth = await inFlightRefreshPromise;
+  if (auth || succeededViaSiblingTab) {
+    return { status: 'refreshed', auth };
+  }
+  return { status: 'failed' };
+}
+
+export async function performLogoutRequest(): Promise<void> {
+  await runWithCrossTabLock(async () => {
+    // Wait for any in-flight refresh to complete before logging out so a
+    // concurrent refresh cannot re-write cookies after /logout clears them.
+    if (inFlightRefreshPromise) {
+      await inFlightRefreshPromise.catch(() => null);
+    }
+
+    const sendLogout = async (forceCsrf: boolean): Promise<Response> => {
+      const csrfToken = await ensureCsrfToken(forceCsrf);
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+      };
+      if (csrfToken) {
+        headers[csrfHeaderName] = csrfToken;
+      }
+      return fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+      });
+    };
+
+    let response: Response;
+    try {
+      response = await sendLogout(false);
+      // Recover once if CsrfFilter rejected a stale CSRF token before AuthController.logout could clear cookies.
+      if (response.status === 403) {
+        response = await sendLogout(true);
+      }
+    } catch {
+      throw new ApiError({
+        status: 0,
+        error: 'NetworkError',
+        message: 'Could not reach the Rally server to clear session cookies.',
+      });
+    }
+
+    if (!response.ok && response.status !== 204) {
+      const apiError = await parseErrorResponse(response);
+      // AuthController.logout still sends cookie-clearing headers on its own 401/403
+      // (for example, a foreign refresh cookie); CsrfFilter 403 and 5xx do not.
+      const clearedByController =
+        (apiError.status === 401 || apiError.status === 403) &&
+        !apiError.message.includes('CSRF');
+      if (!clearedByController) {
+        throw apiError;
+      }
+      throw Object.assign(apiError, { cookiesCleared: true as const });
+    }
+  });
 }
 
 export interface RequestOptions {
@@ -183,10 +324,7 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
-function buildUrl(
-  path: string,
-  query?: RequestOptions['query']
-): string {
+function buildUrl(path: string, query?: RequestOptions['query']): string {
   const url = new URL(`${API_BASE_URL}${path}`);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -207,20 +345,25 @@ function buildUrl(
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, query, auth = 'optional', signal } = options;
+  const isMutation = method !== 'GET';
 
-  const execute = async (bearerToken: string | null): Promise<Response> => {
+  const execute = async (): Promise<Response> => {
     const headers: Record<string, string> = {
       Accept: 'application/json',
     };
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
-    if (auth !== 'none' && bearerToken) {
-      headers.Authorization = `Bearer ${bearerToken}`;
+    if (isMutation) {
+      const csrfToken = await ensureCsrfToken();
+      if (csrfToken) {
+        headers[csrfHeaderName] = csrfToken;
+      }
     }
 
     return fetch(buildUrl(path, query), {
       method,
+      credentials: 'include',
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
@@ -229,7 +372,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   let response: Response;
   try {
-    response = await execute(auth === 'none' ? null : getAccessToken());
+    response = await execute();
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;
@@ -242,17 +385,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     });
   }
 
-  // Attempt one single-flight refresh if we got 401 and have a refresh token.
-  // Never try refreshing for /auth/* endpoints themselves to avoid loops.
+  // Only attempt silent refresh when the caller needs auth or had an active session hint,
+  // avoiding unnecessary /refresh traffic for anonymous visitors browsing public routes.
   if (
     response.status === 401 &&
     auth !== 'none' &&
     !path.startsWith('/api/v1/auth/') &&
-    getStoredRefreshToken()
+    (auth === 'required' || hasActiveSessionHint)
   ) {
-    const refreshed = await refreshSessionTokens();
-    if (refreshed) {
-      response = await execute(refreshed.accessToken);
+    const refreshOutcome = await refreshSessionCookies();
+    if (refreshOutcome.status === 'refreshed') {
+      response = await execute();
     }
   }
 

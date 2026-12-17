@@ -8,6 +8,30 @@ export type RallyMemberRole = 'OWNER' | 'MEMBER';
 
 export type ApplicationStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
 
+export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
+
+export interface ProfileResponse {
+  userId: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  githubUrl: string | null;
+  portfolioUrl: string | null;
+  availability: Availability | null;
+  skills: SkillResponse[];
+  updatedAt: string;
+}
+
+export interface UpdateProfileRequest {
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  githubUrl: string | null;
+  portfolioUrl: string | null;
+  availability: Availability | null;
+  skillIds: number[];
+}
+
 export interface UserIdentityResponse {
   id: string;
   email: string;
@@ -16,11 +40,21 @@ export interface UserIdentityResponse {
 }
 
 export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  tokenType: string;
   expiresIn: number;
   user: UserIdentityResponse;
+}
+
+export interface CsrfTokenResponse {
+  headerName: string;
+  parameterName: string;
+  token: string;
+}
+
+export interface SessionStatusResponse {
+  authenticated: boolean;
+  canRefresh: boolean;
+  user: UserIdentityResponse | null;
+  csrfToken: string;
 }
 
 export interface RegisterRequest {

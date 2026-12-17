@@ -10,6 +10,7 @@ import { EditRallyPage } from './pages/EditRallyPage';
 import { LandingPage } from './pages/LandingPage';
 import { MyApplicationsPage } from './pages/MyApplicationsPage';
 import { MyRalliesPage } from './pages/MyRalliesPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RallyDetailPage } from './pages/RallyDetailPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
@@ -17,7 +18,6 @@ import {
   InvitationsPage,
   NotFoundPage,
   NotificationsPage,
-  ProfilePage,
   ReviewApplicationsPage,
   WorkspaceChatPage,
   WorkspaceOverviewPage,

@@ -8,15 +8,17 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  clearAuthTokens,
-  getStoredRefreshToken,
+  broadcastSessionUpdated,
+  broadcastSignedOut,
   onAuthInvalidated,
-  onSessionRefreshed,
-  refreshSessionTokens,
-  storeAuthTokens,
+  onSessionSynced,
+  refreshSessionCookies,
+  setCsrfToken,
+  setSessionActiveHint,
 } from '../api/client';
 import {
   fetchCurrentUser,
+  fetchSessionStatus,
   loginAccount,
   logoutAccount,
   registerAccount,
@@ -41,45 +43,65 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserIdentityResponse | null>(null);
-  const [isInitializing, setIsInitializing] = useState<boolean>(() => Boolean(getStoredRefreshToken()));
+  const [isInitializing, setIsInitializing] = useState<boolean>(true);
 
   useEffect(() => {
     const unsubInvalidate = onAuthInvalidated(() => {
       setUser(null);
     });
-    const unsubRefresh = onSessionRefreshed((auth) => {
-      setUser(auth.user);
+    const unsubSync = onSessionSynced((syncedUser) => {
+      if (syncedUser) {
+        setUser(syncedUser);
+        return;
+      }
+      // Sibling tab updated session cookies; fetch user identity without transmitting tokens.
+      fetchCurrentUser()
+        .then((me) => setUser(me))
+        .catch(() => setUser(null));
     });
     return () => {
       unsubInvalidate();
-      unsubRefresh();
+      unsubSync();
     };
   }, []);
 
   useEffect(() => {
     let active = true;
-    const storedRefresh = getStoredRefreshToken();
-    if (!storedRefresh) {
-      setIsInitializing(false);
-      return;
-    }
 
     (async () => {
       try {
-        const refreshed = await refreshSessionTokens();
+        const session = await fetchSessionStatus();
         if (!active) return;
-        if (refreshed) {
-          // Confirm current user identity from backend source of truth
-          const me = await fetchCurrentUser();
-          if (active) {
-            setUser(me);
-          }
-        } else {
-          setUser(null);
+
+        setCsrfToken(session.csrfToken);
+
+        if (session.authenticated && session.user) {
+          setSessionActiveHint(true);
+          setUser(session.user);
+          return;
         }
+
+        if (session.canRefresh) {
+          const refreshed = await refreshSessionCookies();
+          if (!active) return;
+          if (refreshed.status === 'refreshed') {
+            if (refreshed.auth) {
+              setUser(refreshed.auth.user);
+            } else {
+              const me = await fetchCurrentUser();
+              if (active) {
+                setUser(me);
+              }
+            }
+            return;
+          }
+        }
+
+        setSessionActiveHint(false);
+        setUser(null);
       } catch {
         if (active) {
-          clearAuthTokens();
+          setSessionActiveHint(false);
           setUser(null);
         }
       } finally {
@@ -96,29 +118,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (payload: LoginRequest): Promise<AuthResponse> => {
     const auth = await loginAccount(payload);
-    storeAuthTokens(auth);
     setUser(auth.user);
+    broadcastSessionUpdated(auth.user);
     return auth;
   }, []);
 
   const signUp = useCallback(async (payload: RegisterRequest): Promise<AuthResponse> => {
     const auth = await registerAccount(payload);
-    storeAuthTokens(auth);
     setUser(auth.user);
+    broadcastSessionUpdated(auth.user);
     return auth;
   }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
-    const refreshToken = getStoredRefreshToken();
     try {
-      if (refreshToken) {
-        await logoutAccount(refreshToken);
-      }
-    } catch {
-      // Clear local session cleanly even if token was already invalidated server-side
-    } finally {
-      clearAuthTokens();
+      await logoutAccount();
       setUser(null);
+      broadcastSignedOut();
+    } catch (err) {
+      // Only clear signed-in UI state if the backend confirmed cookies were cleared.
+      if (typeof err === 'object' && err !== null && 'cookiesCleared' in err && err.cookiesCleared === true) {
+        setUser(null);
+        broadcastSignedOut();
+        return;
+      }
+      throw err;
     }
   }, []);
 

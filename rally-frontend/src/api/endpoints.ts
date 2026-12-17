@@ -1,19 +1,28 @@
-import { apiRequest } from './client';
+import { apiRequest, performLogoutRequest } from './client';
 import type {
   ApplicationResponse,
   AuthResponse,
   CreateRallyRequest,
   LoginRequest,
   PagedResponse,
+  ProfileResponse,
   RallyResponse,
   RallySearchParams,
   RallySummaryResponse,
   RegisterRequest,
+  SessionStatusResponse,
   SkillResponse,
   SubmitApplicationRequest,
+  UpdateProfileRequest,
   UpdateRallyRequest,
   UserIdentityResponse,
 } from './types';
+
+export function fetchSessionStatus(): Promise<SessionStatusResponse> {
+  return apiRequest<SessionStatusResponse>('/api/v1/auth/session', {
+    auth: 'none',
+  });
+}
 
 export function registerAccount(payload: RegisterRequest): Promise<AuthResponse> {
   return apiRequest<AuthResponse>('/api/v1/auth/register', {
@@ -31,16 +40,27 @@ export function loginAccount(payload: LoginRequest): Promise<AuthResponse> {
   });
 }
 
-export function logoutAccount(refreshToken: string): Promise<void> {
-  return apiRequest<void>('/api/v1/auth/logout', {
-    method: 'POST',
-    body: { refreshToken },
-    auth: 'required',
-  });
+export function logoutAccount(): Promise<void> {
+  return performLogoutRequest();
 }
 
 export function fetchCurrentUser(): Promise<UserIdentityResponse> {
   return apiRequest<UserIdentityResponse>('/api/v1/auth/me', {
+    auth: 'required',
+  });
+}
+
+export function fetchMyProfile(signal?: AbortSignal): Promise<ProfileResponse> {
+  return apiRequest<ProfileResponse>('/api/v1/users/me/profile', {
+    auth: 'required',
+    signal,
+  });
+}
+
+export function updateMyProfile(payload: UpdateProfileRequest): Promise<ProfileResponse> {
+  return apiRequest<ProfileResponse>('/api/v1/users/me/profile', {
+    method: 'PUT',
+    body: payload,
     auth: 'required',
   });
 }

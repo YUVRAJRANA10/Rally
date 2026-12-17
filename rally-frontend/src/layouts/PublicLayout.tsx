@@ -4,11 +4,13 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { getInitials } from '../utils/formatters';
 import { BrandLogo } from '../components/BrandLogo';
+import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
 
 export function PublicLayout() {
   const { user, isAuthenticated, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const showFooter = !isAuthenticated || location.pathname === '/';
@@ -41,8 +43,17 @@ export function PublicLayout() {
 
   const handleSignOut = async () => {
     setDrawerOpen(false);
-    await signOut();
-    navigate('/');
+    setSignOutError(null);
+    try {
+      await signOut();
+      navigate('/');
+    } catch (err) {
+      setSignOutError(
+        err instanceof Error
+          ? err.message
+          : 'Could not reach Rally to sign out and clear session cookies.'
+      );
+    }
   };
 
   return (
@@ -156,6 +167,11 @@ export function PublicLayout() {
       />
 
       <main className="app-main">
+        {signOutError && (
+          <div className="container" style={{ paddingTop: 16 }}>
+            <ErrorBanner title="Sign out incomplete" message={signOutError} onRetry={handleSignOut} />
+          </div>
+        )}
         <Outlet />
       </main>
 

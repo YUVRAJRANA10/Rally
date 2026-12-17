@@ -15,7 +15,7 @@ Copy `.env.example` to `.env` if your backend runs on a URL other than `http://l
 Copy-Item .env.example .env
 ```
 
-The frontend reads `VITE_API_BASE_URL` (defaults to `http://localhost:8080`). Keep Vite running on port `5173` (`strictPort: true` in `vite.config.ts`) so requests match the backend's allowed CORS origins.
+The frontend reads `VITE_API_BASE_URL` (defaults to `http://localhost:8080`). Keep Vite running on port `5173` (`strictPort: true` in `vite.config.ts`) so credentialed requests (`HttpOnly` cookies + `X-XSRF-TOKEN` CSRF protection) match the backend's exact allowed CORS origins.
 
 ## Commands
 
