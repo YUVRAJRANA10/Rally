@@ -186,6 +186,71 @@ class ProfileIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should search active builders by display name or exact email without exposing emails and require auth")
+    void searchBuildersByDisplayNameAndExactEmail() throws Exception {
+        mockMvc.perform(get("/api/v1/users/search").param("query", "alice"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));
+
+        MvcResult searcherRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest("searcher@example.com", "StrongPass123", "Searcher Dev"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Cookie searcherCookie = searcherRes.getResponse().getCookie("rally_access_token");
+
+        MvcResult aliceRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest("alice.builder@example.com", "StrongPass123", "Alice Builder"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        UUID aliceId = UUID.fromString(objectMapper.readTree(aliceRes.getResponse().getContentAsString())
+                .get("user").get("id").asText());
+
+        // Short queries under 2 chars return empty without error
+        mockMvc.perform(get("/api/v1/users/search").param("query", "a").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Display name search finds Alice (case-insensitive) and excludes caller and email address
+        mockMvc.perform(get("/api/v1/users/search").param("query", "alice").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].userId", is(aliceId.toString())))
+                .andExpect(jsonPath("$[0].displayName", is("Alice Builder")))
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+
+        // Self-search does not return the current user
+        mockMvc.perform(get("/api/v1/users/search").param("query", "Searcher").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Exact email lookup matches case-insensitively without returning email; partial email does not enumerate
+        mockMvc.perform(get("/api/v1/users/search").param("query", "ALICE.BUILDER@example.com").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].userId", is(aliceId.toString())))
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/users/search").param("query", "alice.builder@").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        // Inactive accounts are excluded
+        var aliceUser = userRepository.findById(aliceId).orElseThrow();
+        aliceUser.setActive(false);
+        userRepository.saveAndFlush(aliceUser);
+
+        mockMvc.perform(get("/api/v1/users/search").param("query", "alice").cookie(searcherCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
     @DisplayName("Should expose OpenAPI specification publicly")
     void openApiDocsAccessible() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))

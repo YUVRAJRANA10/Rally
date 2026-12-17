@@ -1,7 +1,9 @@
 package com.rally.profile.controller;
 
+import com.rally.profile.dto.BuilderSummaryResponse;
 import com.rally.profile.dto.ProfileResponse;
 import com.rally.profile.dto.UpdateProfileRequest;
+import com.rally.profile.service.BuilderSearchService;
 import com.rally.profile.service.ProfileService;
 import com.rally.shared.security.SecurityUtils;
 import jakarta.validation.Valid;
@@ -11,8 +13,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -20,9 +24,19 @@ import java.util.UUID;
 public class ProfileController {
 
     private final ProfileService profileService;
+    private final BuilderSearchService builderSearchService;
 
-    public ProfileController(ProfileService profileService) {
+    public ProfileController(ProfileService profileService, BuilderSearchService builderSearchService) {
         this.profileService = profileService;
+        this.builderSearchService = builderSearchService;
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<BuilderSummaryResponse>> searchBuilders(
+            @RequestParam(defaultValue = "") String query,
+            @RequestParam(defaultValue = "10") int limit) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        return ResponseEntity.ok(builderSearchService.searchBuilders(query, currentUserId, limit));
     }
 
     @GetMapping("/me/profile")
