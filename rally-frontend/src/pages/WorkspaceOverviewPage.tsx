@@ -12,6 +12,7 @@ import {
 import type { ActivityEventResponse, RallyStatus, RecruitmentStatus } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
@@ -293,9 +294,11 @@ export function WorkspaceOverviewPage() {
                         </span>
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-                            <Link to={`/builders/${member.userId}`} className="builder-link">
-                              {member.displayName}
-                            </Link>
+                            <BuilderIdentityLink
+                              userId={member.userId}
+                              displayName={member.displayName}
+                              username={member.username}
+                            />
                             {isSelf ? ' (You)' : ''}
                           </div>
                           <div className="mono-meta">Joined {formatDateShort(member.joinedAt)}</div>

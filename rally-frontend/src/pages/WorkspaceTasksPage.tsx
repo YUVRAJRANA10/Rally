@@ -334,10 +334,18 @@ export function WorkspaceTasksPage() {
 
                         <div className="task-meta">
                           <span>
-                            Assignee: <strong>{task.assigneeDisplayName || 'Unassigned'}</strong>
+                            Assignee:{' '}
+                            <strong>
+                              {task.assigneeDisplayName
+                                ? `${task.assigneeDisplayName}${task.assigneeUsername ? ` (@${task.assigneeUsername})` : ''}`
+                                : 'Unassigned'}
+                            </strong>
                           </span>
                           {task.dueDate && <span>Due {formatDateShort(task.dueDate)}</span>}
-                          <span>Created by {task.createdByDisplayName}</span>
+                          <span>
+                            Created by {task.createdByDisplayName}
+                            {task.createdByUsername ? ` (@${task.createdByUsername})` : ''}
+                          </span>
                         </div>
 
                         <div className="task-controls">
@@ -512,6 +520,7 @@ export function WorkspaceTasksPage() {
                 {members.map((m) => (
                   <option key={m.userId} value={m.userId}>
                     {m.displayName}
+                    {m.username ? ` (@${m.username})` : ''}
                   </option>
                 ))}
               </select>

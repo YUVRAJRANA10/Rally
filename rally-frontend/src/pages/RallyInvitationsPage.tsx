@@ -20,6 +20,7 @@ import {
   SkillChip,
 } from '../components/Chips';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import {
   formatAvailability,
   formatDateShort,
@@ -417,9 +418,12 @@ export function RallyInvitationsPage() {
                         </span>
                         <div style={{ minWidth: 0 }}>
                           <h3 className="review-card-title" style={{ fontSize: 20 }}>
-                            <Link to={`/builders/${inv.inviteeId}`}>
-                              {inv.inviteeDisplayName}
-                            </Link>
+                            <BuilderIdentityLink
+                              userId={inv.inviteeId}
+                              displayName={inv.inviteeDisplayName}
+                              username={inv.inviteeUsername}
+                              className=""
+                            />
                           </h3>
                           <p style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
                             Role: <strong>{inv.openRoleTitle || 'General Member'}</strong> · Sent{' '}

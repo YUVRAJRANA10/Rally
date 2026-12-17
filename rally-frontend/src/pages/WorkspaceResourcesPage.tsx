@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
-import { Link } from 'react-router';
 import { ApiError } from '../api/client';
 import {
   addWorkspaceResource,
@@ -10,6 +9,7 @@ import {
 } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
@@ -276,9 +276,11 @@ export function WorkspaceResourcesPage() {
                       </span>
                       <span>
                         Added by{' '}
-                        <Link to={`/builders/${res.addedBy}`} className="builder-link">
-                          {res.addedByDisplayName}
-                        </Link>
+                        <BuilderIdentityLink
+                          userId={res.addedBy}
+                          displayName={res.addedByDisplayName}
+                          username={res.addedByUsername}
+                        />
                       </span>
                     </div>
                     <span className="mono-meta">{formatDateShort(res.createdAt)}</span>

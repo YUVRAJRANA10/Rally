@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { Link } from 'react-router';
 
 interface HandleBadgeProps {
   username: string;
@@ -44,5 +45,40 @@ export function HandleBadge({ username, showCopy = true }: HandleBadgeProps) {
         </button>
       )}
     </div>
+  );
+}
+
+interface BuilderIdentityLinkProps {
+  userId: string;
+  displayName: string;
+  username?: string | null;
+  className?: string;
+  openInNewTab?: boolean;
+}
+
+/** Links to a builder's public profile and renders their compact @username handle when available. */
+export function BuilderIdentityLink({
+  userId,
+  displayName,
+  username,
+  className = 'builder-link',
+  openInNewTab = false,
+}: BuilderIdentityLinkProps) {
+  return (
+    <>
+      <Link
+        to={`/builders/${userId}`}
+        className={className}
+        target={openInNewTab ? '_blank' : undefined}
+        rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      >
+        {displayName}
+      </Link>
+      {username && (
+        <span className="mono-meta" style={{ marginLeft: 5, fontWeight: 600 }}>
+          @{username}
+        </span>
+      )}
+    </>
   );
 }

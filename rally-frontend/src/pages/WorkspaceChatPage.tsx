@@ -13,6 +13,7 @@ import {
 import type { ChatMessageResponse, TypingIndicatorEvent } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import { formatDateTimeShort, getInitials } from '../utils/formatters';
 import { buildStompWebSocketUrl } from '../utils/websocket';
@@ -532,7 +533,16 @@ export function WorkspaceChatPage() {
                   <div className="msg-body">
                     <div className="msg-meta">
                       <div className="msg-sender-group">
-                        <span className="msg-sender">{msg.senderDisplayName}</span>
+                        {msg.senderId ? (
+                          <BuilderIdentityLink
+                            userId={msg.senderId}
+                            displayName={msg.senderDisplayName}
+                            username={msg.senderUsername}
+                            className="msg-sender builder-link"
+                          />
+                        ) : (
+                          <span className="msg-sender">{msg.senderDisplayName}</span>
+                        )}
                         {isSenderOwner && (
                           <span className="chip chip-neutral" style={{ padding: '1px 8px' }}>
                             Owner

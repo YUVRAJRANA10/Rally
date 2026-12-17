@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
-import { fetchPublicProfile } from '../api/endpoints';
+import { fetchPublicProfile, fetchPublicProfileByUsername } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
@@ -27,15 +27,21 @@ function formatLinkLabel(url: string): string {
 }
 
 export function BuilderProfilePage() {
-  const { userId = '' } = useParams<{ userId: string }>();
+  const { userId = '', username = '' } = useParams<{ userId?: string; username?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [avatarLoadError, setAvatarLoadError] = useState(false);
 
+  const normalizedHandle = username.trim().replace(/^@+/, '').toLowerCase();
+  const lookupKey = normalizedHandle || userId;
+
   const profileQuery = useQuery({
-    queryKey: ['public-profile', userId],
-    queryFn: ({ signal }) => fetchPublicProfile(userId, signal),
-    enabled: Boolean(userId),
+    queryKey: ['public-profile', normalizedHandle ? `handle:${normalizedHandle}` : userId],
+    queryFn: ({ signal }) =>
+      normalizedHandle
+        ? fetchPublicProfileByUsername(normalizedHandle, signal)
+        : fetchPublicProfile(userId, signal),
+    enabled: Boolean(lookupKey),
     retry: (failureCount, err) => {
       if (err instanceof ApiError && (err.status === 400 || err.status === 404)) {
         return false;

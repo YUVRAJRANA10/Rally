@@ -10,6 +10,7 @@ import {
 import type { InvitationStatus } from '../api/types';
 import { InvitationStatusChip } from '../components/Chips';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { formatDateShort } from '../utils/formatters';
 
 const INVITATION_FILTERS: Array<{ value: InvitationStatus | ''; label: string }> = [
@@ -194,9 +195,11 @@ export function InvitationsPage() {
                     </h2>
                     <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginTop: 4 }}>
                       Invited by{' '}
-                      <Link to={`/builders/${inv.invitedBy}`} className="builder-link">
-                        {inv.invitedByDisplayName}
-                      </Link>{' '}
+                      <BuilderIdentityLink
+                        userId={inv.invitedBy}
+                        displayName={inv.invitedByDisplayName}
+                        username={inv.invitedByUsername}
+                      />{' '}
                       · Invited Role: <strong>{inv.openRoleTitle || 'General Member'}</strong> ·{' '}
                       Received {formatDateShort(inv.createdAt)}
                       {inv.expiresAt &&

@@ -86,6 +86,7 @@ export function AppRoutes() {
           <Route path="discover" element={<DiscoverPage />} />
           <Route path="rallies/:rallyId" element={<RallyDetailPage />} />
           <Route path="builders/:userId" element={<BuilderProfilePage />} />
+          <Route path="u/:username" element={<BuilderProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 

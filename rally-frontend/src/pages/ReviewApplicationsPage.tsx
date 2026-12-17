@@ -18,6 +18,7 @@ import {
   RecruitmentChip,
 } from '../components/Chips';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import {
   formatDateShort,
   formatRecruitmentStatus,
@@ -346,7 +347,12 @@ export function ReviewApplicationsPage() {
                     </span>
                     <div style={{ minWidth: 0 }}>
                       <h2 className="review-card-title">
-                        <Link to={`/builders/${app.applicantId}`}>{app.applicantDisplayName}</Link>
+                        <BuilderIdentityLink
+                          userId={app.applicantId}
+                          displayName={app.applicantDisplayName}
+                          username={app.applicantUsername}
+                          className=""
+                        />
                       </h2>
                       <p style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
                         Role: <strong>{app.openRoleTitle || 'General Team Application'}</strong> ·

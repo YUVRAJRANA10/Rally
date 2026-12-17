@@ -95,6 +95,20 @@ export function fetchPublicProfile(userId: string, signal?: AbortSignal): Promis
   });
 }
 
+export function fetchPublicProfileByUsername(
+  username: string,
+  signal?: AbortSignal
+): Promise<ProfileResponse> {
+  const cleaned = username.trim().replace(/^@+/, '');
+  return apiRequest<ProfileResponse>(
+    `/api/v1/users/by-username/${encodeURIComponent(cleaned)}/profile`,
+    {
+      auth: 'none',
+      signal,
+    }
+  );
+}
+
 export function searchBuilders(
   query: string,
   limit = 10,

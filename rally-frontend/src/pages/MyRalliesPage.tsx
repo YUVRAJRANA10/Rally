@@ -10,6 +10,7 @@ import {
   RecruitmentChip,
 } from '../components/Chips';
 import { CardSkeletonList, EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { formatDateShort, getInitials } from '../utils/formatters';
 
 function RallySummaryCard({
@@ -62,9 +63,11 @@ function RallySummaryCard({
             </span>
             <span>
               Organized by{' '}
-              <Link to={`/builders/${rally.owner.id}`} className="builder-link">
-                {rally.owner.displayName}
-              </Link>
+              <BuilderIdentityLink
+                userId={rally.owner.id}
+                displayName={rally.owner.displayName}
+                username={rally.owner.username}
+              />
             </span>
           </div>
         )}

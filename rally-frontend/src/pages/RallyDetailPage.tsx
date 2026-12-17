@@ -18,6 +18,7 @@ import {
   SkillChip,
 } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
+import { BuilderIdentityLink } from '../components/HandleBadge';
 import { formatDateShort, getInitials } from '../utils/formatters';
 
 export function RallyDetailPage() {
@@ -380,9 +381,11 @@ export function RallyDetailPage() {
               </span>
               <span>
                 Organized by{' '}
-                <Link to={`/builders/${rally.owner.id}`} className="builder-link">
-                  {rally.owner.displayName}
-                </Link>
+                <BuilderIdentityLink
+                  userId={rally.owner.id}
+                  displayName={rally.owner.displayName}
+                  username={rally.owner.username}
+                />
               </span>
             </div>
 
@@ -545,13 +548,15 @@ export function RallyDetailPage() {
                       fontSize: 13.5,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <span className="avatar-initials avatar-sm" aria-hidden="true">
                         {getInitials(member.displayName)}
                       </span>
-                      <Link to={`/builders/${member.userId}`} className="builder-link">
-                        {member.displayName}
-                      </Link>
+                      <BuilderIdentityLink
+                        userId={member.userId}
+                        displayName={member.displayName}
+                        username={member.username}
+                      />
                     </div>
                     <span
                       className={`chip ${member.role === 'OWNER' ? 'chip-evergreen' : 'chip-neutral'}`}

@@ -127,6 +127,7 @@ export interface SkillResponse {
 export interface OwnerSummary {
   id: string;
   displayName: string;
+  username: string | null;
 }
 
 export interface OpenRoleResponse {
@@ -143,6 +144,7 @@ export interface OpenRoleResponse {
 export interface MemberResponse {
   userId: string;
   displayName: string;
+  username: string | null;
   role: RallyMemberRole;
   joinedAt: string;
 }
@@ -198,6 +200,7 @@ export interface ApplicationResponse {
   rallyTitle: string;
   applicantId: string;
   applicantDisplayName: string;
+  applicantUsername: string | null;
   openRoleId: string | null;
   openRoleTitle: string | null;
   message: string | null;
@@ -219,8 +222,10 @@ export interface InvitationResponse {
   rallyTitle: string;
   inviteeId: string;
   inviteeDisplayName: string;
+  inviteeUsername: string | null;
   invitedBy: string;
   invitedByDisplayName: string;
+  invitedByUsername: string | null;
   openRoleId: string | null;
   openRoleTitle: string | null;
   message: string | null;
@@ -271,8 +276,10 @@ export interface TaskResponse {
   priority: TaskPriority;
   assigneeId: string | null;
   assigneeDisplayName: string | null;
+  assigneeUsername: string | null;
   createdBy: string;
   createdByDisplayName: string;
+  createdByUsername: string | null;
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
@@ -293,6 +300,7 @@ export interface ResourceResponse {
   rallyId: string;
   addedBy: string;
   addedByDisplayName: string;
+  addedByUsername: string | null;
   title: string;
   url: string;
   description: string | null;
@@ -329,6 +337,7 @@ export interface ChatMessageResponse {
   rallyId: string;
   senderId: string | null;
   senderDisplayName: string;
+  senderUsername: string | null;
   content: string;
   isDeleted: boolean;
   createdAt: string;
