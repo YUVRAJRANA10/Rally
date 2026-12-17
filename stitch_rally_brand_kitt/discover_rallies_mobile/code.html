@@ -1,0 +1,574 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Discover Rallies (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="5d16ff32642c2ea9===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .wrap { padding: 0 18px 36px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Mobile Header */
+    .site-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    .page-head { padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .sample-tag {
+      font-family: &#39;PT Mono&#39;, monospace;
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    /* Filters */
+    .filter-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 11.5px; font-weight: 700; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 10px; pointer-events: none; }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .control.has-icon { padding-left: 30px; }
+
+    /* Rally Card */
+    .rally-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title { font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .owner-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); }
+    .initials {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .role-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 9px;
+      background: var(--bg-inset);
+      border-radius: 6px;
+    }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .page-btn {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+    .page-btn.active { background: var(--brand-evergreen); border-color: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* States */
+    .state-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skeleton { height: 10px; border-radius: 5px; background: var(--border-subtle); }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .wrap { padding: 0 18px 36px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Mobile Header */
+    .site-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark {
+      font-family: 'Alegreya', serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    .page-head { padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .sample-tag {
+      font-family: 'PT Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    /* Filters */
+    .filter-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 11.5px; font-weight: 700; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 10px; pointer-events: none; }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .control.has-icon { padding-left: 30px; }
+
+    /* Rally Card */
+    .rally-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title { font-family: 'Alegreya', serif; font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .owner-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); }
+    .initials {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .role-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 9px;
+      background: var(--bg-inset);
+      border-radius: 6px;
+    }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .page-btn {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+    .page-btn.active { background: var(--brand-evergreen); border-color: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* States */
+    .state-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skeleton { height: 10px; border-radius: 5px; background: var(--border-subtle); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-lockup">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+        <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+        <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+      </svg>
+      <span class="wordmark">Rally</span>
+    </a>
+    <div style="display: flex; gap: 6px;">
+      <a href="/signin" class="btn btn-secondary">Sign In</a>
+      <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <span class="sample-tag">ILLUSTRATIVE SAMPLE DATA</span>
+      <h1 class="page-title">Discover Rallies</h1>
+      <p style="font-size: 14px; color: var(--ink-muted);">Browse active builds, open roles, and required skills.</p>
+    </div>
+
+    <!-- Filters -->
+    <section class="filter-card" aria-label="Filter rallies">
+      <div class="field">
+        <label class="field-label" for="m-search">Search</label>
+        <div class="input-wrap">
+          <svg class="input-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="5" stroke="#4B463C" stroke-width="1.75"></circle>
+            <path d="M11 11L14.5 14.5" stroke="#4B463C" stroke-width="1.75" stroke-linecap="round"></path>
+          </svg>
+          <input id="m-search" type="text" class="control has-icon" placeholder="Search title, role, or skill...">
+        </div>
+      </div>
+      <div class="filter-row-2">
+        <div class="field">
+          <label class="field-label" for="m-cat">Category</label>
+          <select id="m-cat" class="control">
+            <option>All Categories</option>
+            <option>Hackathon</option>
+            <option>Academic</option>
+            <option>Startup</option>
+            <option>Open Source</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="m-status">Recruitment</label>
+          <select id="m-status" class="control">
+            <option>All</option>
+            <option selected>Open</option>
+            <option>Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="m-skill">Required Skills</label>
+        <select id="m-skill" class="control">
+          <option>All Skills</option>
+          <option>Rust</option>
+          <option>TypeScript</option>
+          <option>PCB Layout</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Card 1 -->
+    <article class="rally-card">
+      <div class="card-top">
+        <div style="display: flex; gap: 6px;">
+          <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Open Source</span>
+          <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+        </div>
+        <span class="chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting Open</span>
+      </div>
+      <div>
+        <h2 class="rally-title">Solar Weather Station</h2>
+        <div class="owner-row" style="margin-top: 4px;">
+          <span class="initials" style="background: #00442D; color: #FFFFFF;">AL</span>
+          <span>Led by <strong>Ariane Lin</strong></span>
+        </div>
+      </div>
+      <div class="meta-strip">
+        <span><strong>3 / 5</strong> members</span>
+        <span>Deadline: <strong>Jan 18</strong></span>
+      </div>
+      <div class="role-line">
+        <span>Firmware Contributor</span>
+        <strong style="color: var(--brand-evergreen);">1 slot</strong>
+      </div>
+      <div class="skills-row">
+        <span class="skill-chip">Rust</span>
+        <span class="skill-chip">PCB Layout</span>
+      </div>
+      <a href="/rallies/solar-weather-station" class="btn btn-primary" style="width: 100%;">View Rally</a>
+    </article>
+
+    <!-- Card 2 -->
+    <article class="rally-card">
+      <div class="card-top">
+        <div style="display: flex; gap: 6px;">
+          <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Academic</span>
+          <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+        </div>
+        <span class="chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting Open</span>
+      </div>
+      <div>
+        <h2 class="rally-title">Campus Transit Accessibility Map</h2>
+        <div class="owner-row" style="margin-top: 4px;">
+          <span class="initials" style="background: #FE694C; color: #1F1B12;">MK</span>
+          <span>Led by <strong>Maya Kapoor</strong></span>
+        </div>
+      </div>
+      <div class="meta-strip">
+        <span><strong>2 / 4</strong> members</span>
+        <span>Deadline: <strong>Jan 25</strong></span>
+      </div>
+      <div class="role-line">
+        <span>Frontend Map Builder</span>
+        <strong style="color: var(--brand-evergreen);">1 slot</strong>
+      </div>
+      <div class="skills-row">
+        <span class="skill-chip">TypeScript</span>
+        <span class="skill-chip">GeoJSON</span>
+      </div>
+      <a href="/rallies/campus-transit-map" class="btn btn-primary" style="width: 100%;">View Rally</a>
+    </article>
+
+    <!-- Pagination -->
+    <nav class="pagination" aria-label="Pagination">
+      <a href="#" class="page-btn">Prev</a>
+      <div style="display: flex; gap: 6px;">
+        <a href="#" class="page-btn active">1</a>
+        <a href="#" class="page-btn">2</a>
+        <a href="#" class="page-btn">3</a>
+      </div>
+      <a href="#" class="page-btn">Next</a>
+    </nav>
+
+    <!-- Empty, Loading, Error States -->
+    <div style="border-top: 1px solid var(--border-card); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle);">STATES: EMPTY · LOADING · ERROR</span>
+      <div class="state-card" style="text-align: center; align-items: center;">
+        <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 17px;">No matching Rallies</strong>
+        <p style="font-size: 12.5px; color: var(--ink-muted);">Try clearing a skill filter.</p>
+        <button type="button" class="btn btn-secondary">Reset Filters</button>
+      </div>
+      <div class="state-card">
+        <div class="skeleton" style="width: 60%; height: 14px;"></div>
+        <div class="skeleton" style="width: 100%;"></div>
+        <div class="skeleton" style="width: 75%;"></div>
+      </div>
+      <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+        <strong style="font-size: 13.5px; color: var(--destructive-ink);">Could not load Rallies</strong>
+        <button type="button" class="btn btn-destructive" style="align-self: flex-start;">Retry Search</button>
+      </div>
+    </div>
+  </main>
+
+
+</body></html>

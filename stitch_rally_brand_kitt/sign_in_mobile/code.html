@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Sign In (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="7023947b78b78f04===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .auth-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+
+    .wrap {
+      padding: 24px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-title { font-family: &#39;Alegreya&#39;, serif; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .auth-sub { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .btn-primary {
+      width: 100%;
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      border: 1.5px solid var(--brand-evergreen);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .auth-foot {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .auth-foot a { color: var(--brand-evergreen); font-weight: 700; text-decoration: none; }
+
+    .states-panel {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--destructive-ink);
+      font-weight: 700;
+    }
+    .field-error-msg { font-size: 12px; color: var(--destructive-ink); font-weight: 700; }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .auth-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+
+    .wrap {
+      padding: 24px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-title { font-family: 'Alegreya', serif; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .auth-sub { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .btn-primary {
+      width: 100%;
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      border: 1.5px solid var(--brand-evergreen);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .auth-foot {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .auth-foot a { color: var(--brand-evergreen); font-weight: 700; text-decoration: none; }
+
+    .states-panel {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--destructive-ink);
+      font-weight: 700;
+    }
+    .field-error-msg { font-size: 12px; color: var(--destructive-ink); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="auth-header">
+    <a href="/" class="brand-lockup">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+        <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+        <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+      </svg>
+      <span class="wordmark">Rally</span>
+    </a>
+    <a href="/discover" class="back-link">← Discover</a>
+  </header>
+
+  <main class="wrap">
+    <section class="auth-card" aria-label="Sign in form">
+      <div>
+        <h1 class="auth-title">Sign in to Rally</h1>
+        <p class="auth-sub">Continue to your Rallies, applications, and shared workspace.</p>
+      </div>
+      <form style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label class="field-label" for="m-signin-email">Email</label>
+          <input id="m-signin-email" type="email" class="control" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label class="field-label" for="m-signin-password">Password</label>
+          <input id="m-signin-password" type="password" class="control" placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn-primary">Sign In</button>
+      </form>
+      <div class="auth-foot">
+        New to Rally? <a href="/signup">Create an account</a>
+      </div>
+    </section>
+
+    <section class="states-panel" aria-label="Sign in error states">
+      <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10px; color: var(--ink-subtle);">VALIDATION &amp; SUBMISSION ERROR STATES</span>
+      <div class="error-banner">
+        Email or password did not match an account. Try again.
+      </div>
+      <div class="field">
+        <label class="field-label" for="m-signin-err">Email (validation error)</label>
+        <input id="m-signin-err" type="email" class="control is-error" value="maya@">
+        <span class="field-error-msg">Enter a valid email address.</span>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

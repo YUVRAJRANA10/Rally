@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Review Applications for Solar Weather Station</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="38799567516248c7===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-destructive-outline { background: var(--bg-card); color: var(--destructive); border-color: var(--destructive); }
+
+    .page-head { padding: 28px 0 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+    .sample-tag { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle); background: var(--bg-inset); border: 1px solid var(--border-card); padding: 4px 10px; border-radius: 999px; }
+
+    .review-list { display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
+    .review-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .applicant-id { display: flex; align-items: center; gap: 10px; }
+    .applicant-name { font-family: &#39;Alegreya&#39;, serif; font-size: 21px; font-weight: 700; }
+    .chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+    .message-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+    .review-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .states-grid { grid-template-columns: 1fr; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-destructive-outline { background: var(--bg-card); color: var(--destructive); border-color: var(--destructive); }
+
+    .page-head { padding: 28px 0 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+    .sample-tag { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle); background: var(--bg-inset); border: 1px solid var(--border-card); padding: 4px 10px; border-radius: 999px; }
+
+    .review-list { display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
+    .review-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .applicant-id { display: flex; align-items: center; gap: 10px; }
+    .applicant-name { font-family: 'Alegreya', serif; font-size: 21px; font-weight: 700; }
+    .chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+    .message-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+    .review-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .states-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="/" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Signed-in navigation">
+          <a href="/discover" class="nav-link">Discover</a>
+          <a href="/my-rallies" class="nav-link active">My Rallies</a>
+          <a href="/applications" class="nav-link">Applications</a>
+          <a href="/invitations" class="nav-link">Invitations</a>
+          <a href="/profile" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+        <span class="avatar-initials" title="Maya Kapoor">MK</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <a href="/my-rallies" class="back-link">← Back to My Rallies</a>
+        <h1 class="page-title">Review Applications</h1>
+        <p class="page-sub">Incoming applications for <strong>Solar Weather Station</strong>.</p>
+      </div>
+      <span class="sample-tag">ILLUSTRATIVE SAMPLE DATA</span>
+    </div>
+
+    <section class="review-list" aria-label="Incoming applications">
+      <!-- Pending 1 -->
+      <article class="review-card">
+        <div class="review-top">
+          <div class="applicant-id">
+            <span class="avatar-initials" style="background: #FE694C; color: #1F1B12;">NL</span>
+            <div>
+              <h2 class="applicant-name">Nadia Lin</h2>
+              <span style="font-size: 13px; color: var(--ink-muted);">Selected Role: <strong>Firmware Contributor</strong></span>
+            </div>
+          </div>
+          <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">Pending</span>
+        </div>
+        <p class="message-box">
+          “I have written embedded Rust drivers for BME280 environmental sensors over I2C and would love to help optimize the sleep-cycle power budget.”
+        </p>
+        <div class="review-actions">
+          <button type="button" class="btn btn-destructive-outline">Reject</button>
+          <button type="button" class="btn btn-primary">Accept</button>
+        </div>
+      </article>
+
+      <!-- Pending 2 -->
+      <article class="review-card">
+        <div class="review-top">
+          <div class="applicant-id">
+            <span class="avatar-initials" style="background: #FFB840; color: #1F1B12;">DK</span>
+            <div>
+              <h2 class="applicant-name">Devon Kim</h2>
+              <span style="font-size: 13px; color: var(--ink-muted);">Selected Role: <strong>Enclosure &amp; CAD Designer</strong></span>
+            </div>
+          </div>
+          <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">Pending</span>
+        </div>
+        <p class="message-box">
+          “Happy to model a louvered radiation shield for outdoor mounting with a top bracket for the 5V solar panel.”
+        </p>
+        <div class="review-actions">
+          <button type="button" class="btn btn-destructive-outline">Reject</button>
+          <button type="button" class="btn btn-primary">Accept</button>
+        </div>
+      </article>
+
+      <!-- Accepted -->
+      <article class="review-card">
+        <div class="review-top">
+          <div class="applicant-id">
+            <span class="avatar-initials" style="background: #1F1B12; color: #FFF8F0;">PR</span>
+            <div>
+              <h2 class="applicant-name">Priya Raman</h2>
+              <span style="font-size: 13px; color: var(--ink-muted);">General Application</span>
+            </div>
+          </div>
+          <span class="chip" style="background: var(--success-bg); color: var(--success-ink); border: 1px solid var(--success-border);">Accepted</span>
+        </div>
+        <p class="message-box">
+          “I can assist with field-testing calibration and documenting the assembly steps for community gardens.”
+        </p>
+      </article>
+    </section>
+
+    <!-- Empty, Loading, Error States -->
+    <section class="states-section" aria-label="Review applications states">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Empty, Loading &amp; Error States</h2>
+        <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">REFERENCE STATES</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-card" style="align-items: center; text-align: center;">
+          <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 18px;">No incoming applications</strong>
+          <p style="font-size: 13px; color: var(--ink-muted);">Applications submitted to Solar Weather Station will appear here.</p>
+        </div>
+
+        <div class="state-card">
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle);">LOADING APPLICATIONS</span>
+          <div class="skeleton" style="width: 65%; height: 16px;"></div>
+          <div class="skeleton" style="width: 100%;"></div>
+          <div class="skeleton" style="width: 80%;"></div>
+        </div>
+
+        <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+          <strong style="font-size: 14px; color: var(--destructive-ink);">Could not load applications</strong>
+          <p style="font-size: 13px; color: var(--destructive-ink);">Check your connection and try again.</p>
+          <div>
+            <button type="button" class="btn btn-destructive">Retry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

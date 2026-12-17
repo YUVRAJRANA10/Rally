@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Notifications</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="b7b6d414a0185f16===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-text { background: transparent; border: none; padding: 4px 8px; font-size: 13px; font-weight: 700; color: var(--brand-evergreen); cursor: pointer; }
+
+    .page-head { padding: 28px 0 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .notif-list { display: flex; flex-direction: column; gap: 12px; max-width: 820px; padding-bottom: 28px; }
+    .notif-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .notif-card.unread {
+      background: var(--bg-inset);
+      border-color: var(--brand-evergreen);
+    }
+    .notif-left { display: flex; align-items: flex-start; gap: 12px; }
+    .unread-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--brand-coral); margin-top: 6px; flex-shrink: 0; }
+    .read-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--border-card); margin-top: 6px; flex-shrink: 0; }
+    .notif-title { font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+    .notif-card:not(.unread) .notif-title { font-weight: 400; color: var(--ink-muted); }
+    .notif-meta { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle); margin-top: 4px; }
+    .notif-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .notif-card { flex-direction: column; }
+      .states-grid { grid-template-columns: 1fr; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-text { background: transparent; border: none; padding: 4px 8px; font-size: 13px; font-weight: 700; color: var(--brand-evergreen); cursor: pointer; }
+
+    .page-head { padding: 28px 0 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .notif-list { display: flex; flex-direction: column; gap: 12px; max-width: 820px; padding-bottom: 28px; }
+    .notif-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .notif-card.unread {
+      background: var(--bg-inset);
+      border-color: var(--brand-evergreen);
+    }
+    .notif-left { display: flex; align-items: flex-start; gap: 12px; }
+    .unread-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--brand-coral); margin-top: 6px; flex-shrink: 0; }
+    .read-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--border-card); margin-top: 6px; flex-shrink: 0; }
+    .notif-title { font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+    .notif-card:not(.unread) .notif-title { font-weight: 400; color: var(--ink-muted); }
+    .notif-meta { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle); margin-top: 4px; }
+    .notif-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .notif-card { flex-direction: column; }
+      .states-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="#" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#" class="nav-link">Discover</a>
+          <a href="#" class="nav-link">My Rallies</a>
+          <a href="#" class="nav-link">Applications</a>
+          <a href="#" class="nav-link">Invitations</a>
+          <a href="#" class="nav-link active" aria-current="page">Notifications</a>
+          <a href="#" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="#" class="btn btn-primary">Start a Rally</a>
+        <span class="avatar-initials" title="Maya Lin">ML</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Notifications</h1>
+        <p style="font-size: 14.5px; color: var(--ink-muted); margin-top: 4px;">Illustrative updates from your Rallies, applications, and invitations.</p>
+      </div>
+      <button type="button" class="btn btn-secondary">Mark all as read</button>
+    </section>
+
+    <section class="notif-list" aria-label="Notification items">
+      <article class="notif-card unread">
+        <div class="notif-left">
+          <span class="unread-dot" aria-label="Unread"></span>
+          <div>
+            <p class="notif-title">Theo Ramos applied for Hardware Prototype Engineer in Solar Weather Station.</p>
+            <p class="notif-meta">Unread · Dec 15, 2:10 PM</p>
+          </div>
+        </div>
+        <div class="notif-actions">
+          <button type="button" class="btn-text">Mark as read</button>
+          <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Open</a>
+        </div>
+      </article>
+
+      <article class="notif-card unread">
+        <div class="notif-left">
+          <span class="unread-dot" aria-label="Unread"></span>
+          <div>
+            <p class="notif-title">You were invited to join Neighborhood Tool Library as Frontend Builder.</p>
+            <p class="notif-meta">Unread · Dec 14, 5:45 PM</p>
+          </div>
+        </div>
+        <div class="notif-actions">
+          <button type="button" class="btn-text">Mark as read</button>
+          <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Open</a>
+        </div>
+      </article>
+
+      <article class="notif-card">
+        <div class="notif-left">
+          <span class="read-dot" aria-label="Read"></span>
+          <div>
+            <p class="notif-title">Sana Patel accepted your invitation to Solar Weather Station.</p>
+            <p class="notif-meta">Read · Dec 12, 11:20 AM</p>
+          </div>
+        </div>
+        <div class="notif-actions">
+          <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Open</a>
+        </div>
+      </article>
+
+      <article class="notif-card">
+        <div class="notif-left">
+          <span class="read-dot" aria-label="Read"></span>
+          <div>
+            <p class="notif-title">Your application to Campus Transit Map was accepted.</p>
+            <p class="notif-meta">Read · Dec 10, 9:05 AM</p>
+          </div>
+        </div>
+        <div class="notif-actions">
+          <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Open</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="states-section" aria-label="Notifications states">
+      <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Empty, Loading &amp; Error States</h2>
+      <div class="states-grid">
+        <div class="state-card">
+          <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card); align-self: flex-start;">Empty state</span>
+          <p style="font-weight: 700; font-size: 15px;">You are all caught up</p>
+          <p style="font-size: 13px; color: var(--ink-muted);">New updates about your Rallies, applications, and invitations will appear here.</p>
+        </div>
+        <div class="state-card">
+          <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card); align-self: flex-start;">Loading state</span>
+          <div class="skeleton" style="width: 78%;"></div>
+          <div class="skeleton" style="width: 56%;"></div>
+          <div class="skeleton" style="width: 68%;"></div>
+        </div>
+        <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+          <span class="chip" style="background: var(--bg-card); color: var(--destructive-ink); border: 1px solid var(--destructive); align-self: flex-start;">Error state</span>
+          <p style="font-weight: 700; font-size: 15px; color: var(--destructive-ink);">Could not load notifications</p>
+          <p style="font-size: 13px; color: var(--destructive-ink);">Check your connection and try again.</p>
+          <button type="button" class="btn btn-secondary" style="align-self: flex-start; padding: 6px 14px; font-size: 12.5px;">Retry</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

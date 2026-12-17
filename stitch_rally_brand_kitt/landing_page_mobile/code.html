@@ -1,0 +1,503 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Mobile Landing Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="5bd7766f8146544b===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .wrap { padding: 0 18px; }
+
+    /* Mobile Header */
+    .site-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      border-color: var(--brand-evergreen);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-input);
+    }
+    .btn-block {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14.5px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-title {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero-visual {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    /* Steps */
+    .section {
+      padding: 28px 0;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: &#39;PT Mono&#39;, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .step-title {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .step-text {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Categories 2x2 */
+    .cats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cat-card {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cat-name {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .cat-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-card);
+      padding: 20px 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .wrap { padding: 0 18px; }
+
+    /* Mobile Header */
+    .site-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark {
+      font-family: 'Alegreya', serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      border-color: var(--brand-evergreen);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-input);
+    }
+    .btn-block {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14.5px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-title {
+      font-family: 'Alegreya', serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero-visual {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    /* Steps */
+    .section {
+      padding: 28px 0;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-family: 'Alegreya', serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'PT Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .step-title {
+      font-family: 'Alegreya', serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .step-text {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Categories 2x2 */
+    .cats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cat-card {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cat-name {
+      font-family: 'Alegreya', serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .cat-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-card);
+      padding: 20px 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-lockup">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+        <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+        <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+      </svg>
+      <span class="wordmark">Rally</span>
+    </a>
+    <div class="header-actions">
+      <a href="/signin" class="btn btn-secondary">Sign In</a>
+      <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 class="hero-title">Find your team. Build together.</h1>
+      <p class="hero-desc">
+        Rally helps builders discover teammates, form project teams around open roles, and continue working together in a shared workspace.
+      </p>
+      <div class="hero-actions">
+        <a href="/discover" class="btn btn-primary btn-block">Explore Rallies</a>
+        <a href="/rallies/new" class="btn btn-secondary btn-block">Start a Rally</a>
+      </div>
+
+      <div class="hero-visual">
+        <svg width="100%" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="344" height="204" rx="12" fill="#FFF8F0" stroke="#EAE1D3" stroke-width="1.5"></rect>
+          <rect x="76" y="38" width="208" height="144" rx="14" fill="#FFFFFF" stroke="#CDC6B8" stroke-width="1.5"></rect>
+          <rect x="90" y="52" width="180" height="116" rx="8" fill="#F9F0E1"></rect>
+          <rect x="116" y="66" width="34" height="88" rx="17" fill="#00442D"></rect>
+          <path d="M160 66H188C207.882 66 224 82.1177 224 102C224 121.882 207.882 138 188 138H160V66Z" fill="#FE694C"></path>
+          <path d="M160 144H198L234 176H188L160 149V144Z" fill="#FFB840"></path>
+          <circle cx="44" cy="110" r="5" fill="#00442D"></circle>
+          <path d="M52 110H106" stroke="#00442D" stroke-width="2" stroke-dasharray="4 4"></path>
+          <circle cx="316" cy="96" r="5" fill="#FE694C"></circle>
+          <path d="M308 96H234" stroke="#FE694C" stroke-width="2" stroke-dasharray="4 4"></path>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">How Rally works</h2>
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-badge" style="background: #DCE5DD; color: #00442D;">01</span>
+          <h3 class="step-title">Discover Rallies</h3>
+        </div>
+        <p class="step-text">Browse projects by category, required skills, and recruitment status.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-badge" style="background: #FE694C; color: #1F1B12;">02</span>
+          <h3 class="step-title">Form a Team</h3>
+        </div>
+        <p class="step-text">Apply to open roles with a short note or invite builders directly.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-top">
+          <span class="step-badge" style="background: #FFB840; color: #1F1B12;">03</span>
+          <h3 class="step-title">Keep Building</h3>
+        </div>
+        <p class="step-text">Continue working together inside a persistent shared workspace.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Categories</h2>
+      <div class="cats-grid">
+        <a href="/discover?category=Hackathon" class="cat-card">
+          <span class="cat-name">Hackathon</span>
+          <span class="cat-desc">Focused sprints</span>
+        </a>
+        <a href="/discover?category=Academic" class="cat-card">
+          <span class="cat-name">Academic</span>
+          <span class="cat-desc">Research &amp; labs</span>
+        </a>
+        <a href="/discover?category=Startup" class="cat-card">
+          <span class="cat-name">Startup</span>
+          <span class="cat-desc">Early teams</span>
+        </a>
+        <a href="/discover?category=Open+Source" class="cat-card">
+          <span class="cat-name">Open Source</span>
+          <span class="cat-desc">Community tools</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span style="font-family: &#39;Alegreya&#39;, serif; font-weight: 800; font-size: 17px; color: var(--ink-primary);">Rally</span>
+    <a href="/discover" style="color: var(--brand-evergreen); font-weight: 700; text-decoration: none;">Explore Rallies →</a>
+  </footer>
+
+
+</body></html>

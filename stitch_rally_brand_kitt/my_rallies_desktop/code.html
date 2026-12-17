@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — My Rallies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="d9444c4bf688739a===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    /* Page Head */
+    .page-head {
+      padding: 32px 0 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+
+    /* Sections */
+    .group-section { padding-bottom: 32px; display: flex; flex-direction: column; gap: 14px; }
+    .group-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .group-title { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 700; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .rally-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* States Strip */
+    .states-section {
+      border-top: 1px solid var(--border-card);
+      padding: 24px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .header-inner { flex-wrap: wrap; gap: 10px; }
+      .nav-links { display: none; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .cards-grid, .states-grid { grid-template-columns: 1fr; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    /* Page Head */
+    .page-head {
+      padding: 32px 0 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .page-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+
+    /* Sections */
+    .group-section { padding-bottom: 32px; display: flex; flex-direction: column; gap: 14px; }
+    .group-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .group-title { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 700; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .rally-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* States Strip */
+    .states-section {
+      border-top: 1px solid var(--border-card);
+      padding: 24px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .header-inner { flex-wrap: wrap; gap: 10px; }
+      .nav-links { display: none; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .cards-grid, .states-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="/" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Signed-in navigation">
+          <a href="/discover" class="nav-link">Discover</a>
+          <a href="/my-rallies" class="nav-link active">My Rallies</a>
+          <a href="/applications" class="nav-link">Applications</a>
+          <a href="/invitations" class="nav-link">Invitations</a>
+          <a href="/profile" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+        <span class="avatar-initials" title="Maya Kapoor">MK</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">My Rallies</h1>
+        <p class="page-sub">Manage Rallies you created and jump back into teams you joined.</p>
+      </div>
+      <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+    </div>
+
+    <!-- Owned Rallies -->
+    <section class="group-section" aria-label="Owned Rallies">
+      <div class="group-head">
+        <h2 class="group-title">Owned Rallies</h2>
+        <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">ILLUSTRATIVE SAMPLE DATA</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="rally-card">
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Open Source</span>
+              <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+            </div>
+            <span class="chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting Open</span>
+          </div>
+          <h3 class="rally-title">Solar Weather Station</h3>
+          <div class="meta-strip">
+            <span><strong>3 / 5</strong> members</span>
+            <span>·</span>
+            <span><strong>2</strong> open roles</span>
+          </div>
+          <div class="card-actions">
+            <a href="/workspace/solar-weather" class="btn btn-secondary">Open Workspace</a>
+            <a href="/rallies/solar-weather/manage" class="btn btn-primary">Manage Rally</a>
+          </div>
+        </article>
+
+        <article class="rally-card">
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Startup</span>
+              <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+            </div>
+            <span class="chip" style="background: #F9F0E1; color: #4B463C; border: 1px solid #CDC6B8;">Recruiting Closed</span>
+          </div>
+          <h3 class="rally-title">Neighborhood Tool Library</h3>
+          <div class="meta-strip">
+            <span><strong>4 / 4</strong> members</span>
+            <span>·</span>
+            <span><strong>0</strong> open roles</span>
+          </div>
+          <div class="card-actions">
+            <a href="/workspace/tool-library" class="btn btn-secondary">Open Workspace</a>
+            <a href="/rallies/tool-library/manage" class="btn btn-primary">Manage Rally</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Joined Rallies -->
+    <section class="group-section" aria-label="Joined Rallies">
+      <div class="group-head">
+        <h2 class="group-title">Joined Rallies</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="rally-card">
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Academic</span>
+              <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+            </div>
+            <span class="chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting Open</span>
+          </div>
+          <h3 class="rally-title">Campus Transit Accessibility Map</h3>
+          <div class="meta-strip">
+            <span><strong>2 / 4</strong> members</span>
+            <span>·</span>
+            <span>Role: <strong>Frontend Map Builder</strong></span>
+          </div>
+          <div class="card-actions">
+            <a href="/rallies/campus-transit" class="btn btn-secondary">View Rally</a>
+            <a href="/workspace/campus-transit" class="btn btn-primary">Open Workspace</a>
+          </div>
+        </article>
+
+        <article class="rally-card">
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="chip" style="background: #F9F0E1; border: 1px solid #CDC6B8;">Open Source</span>
+              <span class="chip" style="background: #FFB840; color: #1F1B12;">Completed</span>
+            </div>
+            <span class="chip" style="background: #F9F0E1; color: #4B463C; border: 1px solid #CDC6B8;">Recruiting Closed</span>
+          </div>
+          <h3 class="rally-title">Field Notebook Sync CLI</h3>
+          <div class="meta-strip">
+            <span><strong>4 / 4</strong> members</span>
+            <span>·</span>
+            <span>Role: <strong>Contributor</strong></span>
+          </div>
+          <div class="card-actions">
+            <a href="/rallies/field-notebook" class="btn btn-secondary">View Rally</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Empty, Loading, and Error States -->
+    <section class="states-section" aria-label="My Rallies states">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Empty, Loading &amp; Error States</h2>
+        <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">REFERENCE STATES</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-card" style="align-items: center; text-align: center;">
+          <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 18px;">No Rallies yet</strong>
+          <p style="font-size: 13px; color: var(--ink-muted);">Start your own Rally or browse Discover to join a team.</p>
+          <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+        </div>
+
+        <div class="state-card">
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle);">LOADING MY RALLIES</span>
+          <div class="skeleton" style="width: 65%; height: 16px;"></div>
+          <div class="skeleton" style="width: 100%;"></div>
+          <div class="skeleton" style="width: 80%;"></div>
+        </div>
+
+        <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+          <strong style="font-size: 14px; color: var(--destructive-ink);">Could not load your Rallies</strong>
+          <p style="font-size: 13px; color: var(--destructive-ink);">Check your connection and try again.</p>
+          <div>
+            <button type="button" class="btn btn-destructive">Retry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

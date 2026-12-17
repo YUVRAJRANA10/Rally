@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Solar Weather Station Resources (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="924a60958d9e486a===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { padding: 0 18px; }
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .avatar-initials { width: 32px; height: 32px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-text { background: transparent; border: none; padding: 4px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    .ws-head { padding: 18px 0 12px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 4px; }
+    .ws-title { font-family: &#39;Alegreya&#39;, serif; font-size: 28px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1.5px solid var(--border-card); padding-bottom: 12px; margin-bottom: 16px; }
+    .ws-tab { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 36px; }
+    .resource-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .resource-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .resource-title { font-family: &#39;Alegreya&#39;, serif; font-size: 19px; font-weight: 700; line-height: 1.2; }
+    .resource-url { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--brand-evergreen); text-decoration: underline; word-break: break-all; }
+    .resource-desc { font-size: 13.5px; color: var(--ink-muted); }
+    .resource-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--ink-muted); }
+
+    .confirm-box { background: var(--destructive-bg); border: 1.5px solid var(--destructive); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .confirm-text { font-size: 12.5px; font-weight: 700; color: var(--destructive-ink); }
+    .confirm-actions { display: flex; gap: 8px; }
+
+    .add-panel { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: &#39;PT Sans&#39;, sans-serif; font-size: 13.5px; outline: none; }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.24); }
+
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .skeleton { height: 11px; border-radius: 6px; background: var(--border-subtle); }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .container { padding: 0 18px; }
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .avatar-initials { width: 32px; height: 32px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-text { background: transparent; border: none; padding: 4px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    .ws-head { padding: 18px 0 12px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 4px; }
+    .ws-title { font-family: 'Alegreya', serif; font-size: 28px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1.5px solid var(--border-card); padding-bottom: 12px; margin-bottom: 16px; }
+    .ws-tab { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 36px; }
+    .resource-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .resource-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .resource-title { font-family: 'Alegreya', serif; font-size: 19px; font-weight: 700; line-height: 1.2; }
+    .resource-url { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--brand-evergreen); text-decoration: underline; word-break: break-all; }
+    .resource-desc { font-size: 13.5px; color: var(--ink-muted); }
+    .resource-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--ink-muted); }
+
+    .confirm-box { background: var(--destructive-bg); border: 1.5px solid var(--destructive); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .confirm-text { font-size: 12.5px; font-weight: 700; color: var(--destructive-ink); }
+    .confirm-actions { display: flex; gap: 8px; }
+
+    .add-panel { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: 'PT Sans', sans-serif; font-size: 13.5px; outline: none; }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.24); }
+
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .skeleton { height: 11px; border-radius: 6px; background: var(--border-subtle); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+          <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+          <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+        </svg>
+        <span class="wordmark">Rally</span>
+      </a>
+      <div class="header-right">
+        <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Menu</a>
+        <span class="avatar-initials" title="Maya Lin">ML</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="ws-head">
+      <a href="#" class="back-link">← My Rallies</a>
+      <h1 class="ws-title">Solar Weather Station</h1>
+      <div class="chip-row">
+        <span class="chip" style="background: var(--bg-inset); color: var(--ink-primary); border: 1px solid var(--border-card);">Academic</span>
+        <span class="chip" style="background: var(--success-bg); color: var(--success-ink); border: 1px solid var(--success-border);">In progress</span>
+      </div>
+    </section>
+
+    <nav class="ws-tabs" aria-label="Workspace navigation">
+      <a href="#" class="ws-tab">Overview</a>
+      <a href="#" class="ws-tab">Tasks</a>
+      <a href="#" class="ws-tab active" aria-current="page">Resources</a>
+      <a href="#" class="ws-tab">Chat</a>
+    </nav>
+
+    <div class="stack">
+      <article class="resource-card">
+        <div class="resource-head">
+          <h2 class="resource-title">ESP32-S3 LoRa Pinout &amp; Power Budget Notes</h2>
+          <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+        </div>
+        <a href="#" class="resource-url">https://example.org/solar-station/pinout-notes</a>
+        <p class="resource-desc">Reference schematic for solar charge controller wiring and deep-sleep current draw.</p>
+        <div class="resource-foot">
+          <span>Added by <strong>Maya Lin</strong> (Owner)</span>
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px;">Dec 12</span>
+        </div>
+      </article>
+
+      <article class="resource-card">
+        <div class="resource-head">
+          <h2 class="resource-title">Weather Enclosure CAD Working Draft</h2>
+          <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+        </div>
+        <a href="#" class="resource-url">https://example.org/solar-station/enclosure-cad</a>
+        <div class="confirm-box" role="alert">
+          <span class="confirm-text">Remove this resource link? Team members will no longer see it here.</span>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 12px;">Cancel</button>
+            <button type="button" class="btn btn-destructive" style="padding: 5px 12px; font-size: 12px;">Confirm remove</button>
+          </div>
+        </div>
+        <div class="resource-foot">
+          <span>Added by <strong>Theo Ramos</strong></span>
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px;">Dec 14</span>
+        </div>
+      </article>
+
+      <section class="add-panel" aria-label="Add a resource">
+        <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Add Resource</h2>
+        <div class="field">
+          <div class="label-row">
+            <label for="m-res-title" class="field-label">Title</label>
+            <span class="field-limit">0 / 200</span>
+          </div>
+          <input id="m-res-title" type="text" class="control" placeholder="e.g., Sensor calibration sheet">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="m-res-url" class="field-label">URL</label>
+            <span class="field-limit">0 / 2048</span>
+          </div>
+          <input id="m-res-url" type="url" class="control" placeholder="https://...">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="m-res-desc" class="field-label">Description (optional)</label>
+            <span class="field-limit">0 / 2000</span>
+          </div>
+          <textarea id="m-res-desc" rows="2" class="control" placeholder="Helpful context for teammates"></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%;">Add Resource Link</button>
+      </section>
+
+      <div class="state-card">
+        <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card); align-self: flex-start;">Empty state</span>
+        <p style="font-weight: 700; font-size: 14px;">No shared resources yet</p>
+        <p style="font-size: 12.5px; color: var(--ink-muted);">Add a link to your team’s docs or repository.</p>
+      </div>
+      <div class="state-card">
+        <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card); align-self: flex-start;">Loading state</span>
+        <div class="skeleton" style="width: 75%;"></div>
+        <div class="skeleton" style="width: 55%;"></div>
+      </div>
+      <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+        <span class="chip" style="background: var(--bg-card); color: var(--destructive-ink); border: 1px solid var(--destructive); align-self: flex-start;">Error state</span>
+        <p style="font-weight: 700; font-size: 14px; color: var(--destructive-ink);">Could not load resources</p>
+        <button type="button" class="btn btn-secondary" style="align-self: flex-start; padding: 5px 12px; font-size: 12px;">Retry</button>
+      </div>
+    </div>
+  </main>
+
+
+</body></html>

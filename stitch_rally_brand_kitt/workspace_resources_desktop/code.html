@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Solar Weather Station Resources</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="efa090ea45bc362d===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-text { background: transparent; border: none; padding: 4px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    /* Workspace Head &amp; Tabs */
+    .ws-head { padding: 26px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .ws-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ws-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .ws-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid var(--border-card);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .ws-tab-group { display: flex; align-items: center; gap: 6px; }
+    .ws-tab { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 7px 16px; border-radius: 999px; }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* Main 2-Column Layout */
+    .resources-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 28px;
+    }
+    .resource-list { display: flex; flex-direction: column; gap: 14px; }
+    .resource-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resource-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .resource-title { font-family: &#39;Alegreya&#39;, serif; font-size: 21px; font-weight: 700; line-height: 1.2; color: var(--ink-primary); }
+    .resource-url {
+      font-family: &#39;PT Mono&#39;, monospace;
+      font-size: 11.5px;
+      color: var(--brand-evergreen);
+      text-decoration: underline;
+      word-break: break-all;
+      display: inline-block;
+    }
+    .resource-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+    .resource-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .author-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); }
+    .mini-avatar { width: 24px; height: 24px; border-radius: 999px; background: var(--bg-inset); border: 1px solid var(--border-card); color: var(--ink-primary); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Inline Delete Confirmation */
+    .confirm-box {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .confirm-text { font-size: 13px; font-weight: 700; color: var(--destructive-ink); }
+    .confirm-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Add Resource Panel */
+    .add-panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-title { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 700; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 13px; font-weight: 700; }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24); }
+    .helper-text { font-size: 12px; color: var(--ink-subtle); }
+
+    /* States Section */
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .resources-layout, .states-grid { grid-template-columns: 1fr; }
+      .ws-tab-group { flex-wrap: wrap; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-text { background: transparent; border: none; padding: 4px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    /* Workspace Head & Tabs */
+    .ws-head { padding: 26px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .ws-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ws-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .ws-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid var(--border-card);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .ws-tab-group { display: flex; align-items: center; gap: 6px; }
+    .ws-tab { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 7px 16px; border-radius: 999px; }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* Main 2-Column Layout */
+    .resources-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 28px;
+    }
+    .resource-list { display: flex; flex-direction: column; gap: 14px; }
+    .resource-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resource-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .resource-title { font-family: 'Alegreya', serif; font-size: 21px; font-weight: 700; line-height: 1.2; color: var(--ink-primary); }
+    .resource-url {
+      font-family: 'PT Mono', monospace;
+      font-size: 11.5px;
+      color: var(--brand-evergreen);
+      text-decoration: underline;
+      word-break: break-all;
+      display: inline-block;
+    }
+    .resource-desc { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+    .resource-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .author-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); }
+    .mini-avatar { width: 24px; height: 24px; border-radius: 999px; background: var(--bg-inset); border: 1px solid var(--border-card); color: var(--ink-primary); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Inline Delete Confirmation */
+    .confirm-box {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .confirm-text { font-size: 13px; font-weight: 700; color: var(--destructive-ink); }
+    .confirm-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Add Resource Panel */
+    .add-panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-title { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 700; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 13px; font-weight: 700; }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24); }
+    .helper-text { font-size: 12px; color: var(--ink-subtle); }
+
+    /* States Section */
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .resources-layout, .states-grid { grid-template-columns: 1fr; }
+      .ws-tab-group { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="#" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#" class="nav-link">Discover</a>
+          <a href="#" class="nav-link active">My Rallies</a>
+          <a href="#" class="nav-link">Applications</a>
+          <a href="#" class="nav-link">Invitations</a>
+          <a href="#" class="nav-link">Notifications</a>
+          <a href="#" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="#" class="btn btn-primary">Start a Rally</a>
+        <span class="avatar-initials" title="Maya Lin">ML</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="ws-head">
+      <div>
+        <a href="#" class="back-link">← Back to My Rallies</a>
+        <div class="ws-title-row">
+          <h1 class="ws-title">Solar Weather Station</h1>
+          <span class="chip" style="background: var(--bg-inset); color: var(--ink-primary); border: 1px solid var(--border-card);">Academic</span>
+          <span class="chip" style="background: var(--success-bg); color: var(--success-ink); border: 1px solid var(--success-border);">In progress</span>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: var(--ink-muted);">Illustrative shared workspace links</p>
+    </section>
+
+    <nav class="ws-tabs" aria-label="Workspace navigation">
+      <div class="ws-tab-group">
+        <a href="#" class="ws-tab">Overview</a>
+        <a href="#" class="ws-tab">Tasks</a>
+        <a href="#" class="ws-tab active" aria-current="page">Resources</a>
+        <a href="#" class="ws-tab">Chat</a>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: var(--ink-muted);">3 shared links</span>
+    </nav>
+
+    <div class="resources-layout">
+      <section class="resource-list" aria-label="Shared resources">
+        <article class="resource-card">
+          <div class="resource-head">
+            <div>
+              <h2 class="resource-title">ESP32-S3 LoRa Pinout &amp; Power Budget Notes</h2>
+              <a href="#" class="resource-url">https://example.org/solar-station/pinout-notes</a>
+            </div>
+            <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+          </div>
+          <p class="resource-desc">Reference schematic for solar charge controller wiring, deep-sleep current draw, and sensor bus pull-ups.</p>
+          <div class="resource-foot">
+            <div class="author-row">
+              <span class="mini-avatar">ML</span>
+              <span>Added by <strong>Maya Lin</strong> (Owner)</span>
+            </div>
+            <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">Dec 12</span>
+          </div>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-head">
+            <div>
+              <h2 class="resource-title">Weather Enclosure CAD Working Draft</h2>
+              <a href="#" class="resource-url">https://example.org/solar-station/enclosure-cad</a>
+            </div>
+            <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+          </div>
+          <p class="resource-desc">Latest Stevenson screen louver spacing and mounting bracket dimensions for rooftop pole tests.</p>
+          <div class="confirm-box" role="alert">
+            <span class="confirm-text">Remove this resource link? Team members will no longer see it here.</span>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 12.5px;">Cancel</button>
+              <button type="button" class="btn btn-destructive" style="padding: 5px 12px; font-size: 12.5px;">Confirm remove</button>
+            </div>
+          </div>
+          <div class="resource-foot">
+            <div class="author-row">
+              <span class="mini-avatar">TR</span>
+              <span>Added by <strong>Theo Ramos</strong></span>
+            </div>
+            <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">Dec 14</span>
+          </div>
+        </article>
+
+        <article class="resource-card">
+          <div class="resource-head">
+            <div>
+              <h2 class="resource-title">Telemetry Chart Color &amp; Legend Checklist</h2>
+              <a href="#" class="resource-url">https://example.org/solar-station/chart-checklist</a>
+            </div>
+            <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+          </div>
+          <p class="resource-desc">Contrast-checked palette notes for temperature, UV index, and battery voltage graphs.</p>
+          <div class="resource-foot">
+            <div class="author-row">
+              <span class="mini-avatar">SP</span>
+              <span>Added by <strong>Sana Patel</strong></span>
+            </div>
+            <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">Dec 15</span>
+          </div>
+        </article>
+      </section>
+
+      <aside class="add-panel" aria-label="Add a resource">
+        <h2 class="panel-title">Add Resource</h2>
+        <p class="helper-text">Share a helpful link with everyone in this Rally workspace.</p>
+        <div class="field">
+          <div class="label-row">
+            <label for="res-title" class="field-label">Title</label>
+            <span class="field-limit">0 / 200</span>
+          </div>
+          <input id="res-title" type="text" class="control" placeholder="e.g., Sensor calibration spreadsheet">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="res-url" class="field-label">URL</label>
+            <span class="field-limit">0 / 2048</span>
+          </div>
+          <input id="res-url" type="url" class="control" placeholder="https://...">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="res-desc" class="field-label">Description (optional)</label>
+            <span class="field-limit">0 / 2000</span>
+          </div>
+          <textarea id="res-desc" rows="3" class="control" placeholder="What should teammates look for in this link?"></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%;">Add Resource Link</button>
+      </aside>
+    </div>
+
+    <section class="states-section" aria-label="Resources screen states">
+      <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Empty, Loading &amp; Error States</h2>
+      <div class="states-grid">
+        <div class="state-card">
+          <span class="chip" style="background: var(--bg-inset); color: var(--ink-primary); border: 1px solid var(--border-card); align-self: flex-start;">Empty state</span>
+          <p style="font-weight: 700; font-size: 15px;">No shared resources yet</p>
+          <p style="font-size: 13px; color: var(--ink-muted);">Add a link to your team’s docs, repository, or design notes so everyone can find it in one place.</p>
+        </div>
+        <div class="state-card">
+          <span class="chip" style="background: var(--bg-inset); color: var(--ink-primary); border: 1px solid var(--border-card); align-self: flex-start;">Loading state</span>
+          <div class="skeleton" style="width: 72%;"></div>
+          <div class="skeleton" style="width: 90%;"></div>
+          <div class="skeleton" style="width: 54%;"></div>
+        </div>
+        <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+          <span class="chip" style="background: var(--bg-card); color: var(--destructive-ink); border: 1px solid var(--destructive); align-self: flex-start;">Error state</span>
+          <p style="font-weight: 700; font-size: 15px; color: var(--destructive-ink);">Could not load resources</p>
+          <p style="font-size: 13px; color: var(--destructive-ink);">Check your connection and try again.</p>
+          <button type="button" class="btn btn-secondary" style="align-self: flex-start; padding: 6px 14px; font-size: 12.5px;">Retry</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Solar Weather Station Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="ffbffffe09bfad42===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    /* Workspace Header &amp; Sub-Nav */
+    .ws-head { padding: 26px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .ws-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ws-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+    .route-pill { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle); background: var(--bg-inset); border: 1px solid var(--border-card); padding: 4px 10px; border-radius: 999px; }
+
+    .ws-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1.5px solid var(--border-card);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .ws-tab {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* Overview Grid */
+    .ws-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; padding-bottom: 32px; align-items: start; }
+    .col-stack { display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-title { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 700; }
+    .text-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+
+    /* Task Summary */
+    .tasks-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .task-stat {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-num { font-family: &#39;Alegreya&#39;, serif; font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+
+    /* Shared Resources */
+    .resource-list { display: flex; flex-direction: column; gap: 8px; }
+    .resource-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .resource-url { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle); }
+
+    /* Activity Feed */
+    .activity-list { display: flex; flex-direction: column; gap: 10px; }
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+    }
+    .activity-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .activity-time { font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle); white-space: nowrap; }
+
+    /* Members */
+    .member-list { display: flex; flex-direction: column; gap: 8px; }
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+    .member-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+
+    /* Quick Destinations */
+    .quick-links { display: flex; flex-direction: column; gap: 8px; }
+    .quick-link-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* States */
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .ws-grid, .tasks-summary, .states-grid { grid-template-columns: 1fr; }
+      .ws-tabs { flex-wrap: wrap; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 13px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .avatar-initials { width: 34px; height: 34px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+
+    /* Workspace Header & Sub-Nav */
+    .ws-head { padding: 26px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .ws-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ws-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+    .route-pill { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle); background: var(--bg-inset); border: 1px solid var(--border-card); padding: 4px 10px; border-radius: 999px; }
+
+    .ws-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1.5px solid var(--border-card);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .ws-tab {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+    .ws-tab.active { background: var(--brand-evergreen); color: #FFFFFF; }
+
+    /* Overview Grid */
+    .ws-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; padding-bottom: 32px; align-items: start; }
+    .col-stack { display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-title { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 700; }
+    .text-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+
+    /* Task Summary */
+    .tasks-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .task-stat {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-num { font-family: 'Alegreya', serif; font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+
+    /* Shared Resources */
+    .resource-list { display: flex; flex-direction: column; gap: 8px; }
+    .resource-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .resource-url { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle); }
+
+    /* Activity Feed */
+    .activity-list { display: flex; flex-direction: column; gap: 10px; }
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+    }
+    .activity-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .activity-time { font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle); white-space: nowrap; }
+
+    /* Members */
+    .member-list { display: flex; flex-direction: column; gap: 8px; }
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+    .member-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+
+    /* Quick Destinations */
+    .quick-links { display: flex; flex-direction: column; gap: 8px; }
+    .quick-link-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* States */
+    .states-section { border-top: 1px solid var(--border-card); padding: 24px 0 48px; display: flex; flex-direction: column; gap: 14px; }
+    .states-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .skeleton { height: 12px; border-radius: 6px; background: var(--border-subtle); }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .ws-grid, .tasks-summary, .states-grid { grid-template-columns: 1fr; }
+      .ws-tabs { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="/" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Signed-in navigation">
+          <a href="/discover" class="nav-link">Discover</a>
+          <a href="/my-rallies" class="nav-link active">My Rallies</a>
+          <a href="/applications" class="nav-link">Applications</a>
+          <a href="/invitations" class="nav-link">Invitations</a>
+          <a href="/profile" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+        <span class="avatar-initials" title="Maya Kapoor">MK</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="ws-head">
+      <div>
+        <a href="/my-rallies" class="back-link">← Back to My Rallies</a>
+        <div class="ws-title-row">
+          <h1 class="ws-title">Solar Weather Station</h1>
+          <span class="chip" style="background: var(--bg-inset); color: var(--ink-primary); border: 1px solid var(--border-card);">Open Source</span>
+          <span class="chip" style="background: var(--bg-nav-active); color: var(--brand-evergreen);">Active</span>
+        </div>
+      </div>
+      <span class="route-pill">/rallies/rally_01J9X/workspace</span>
+    </div>
+
+    <!-- Workspace Navigation -->
+    <nav class="ws-tabs" aria-label="Workspace navigation">
+      <a href="/rallies/rally_01J9X/workspace" class="ws-tab active">Overview</a>
+      <a href="/rallies/rally_01J9X/workspace/tasks" class="ws-tab">Tasks</a>
+      <a href="/rallies/rally_01J9X/workspace/resources" class="ws-tab">Resources</a>
+      <a href="/rallies/rally_01J9X/workspace/chat" class="ws-tab">Chat</a>
+    </nav>
+
+    <!-- Overview Grid -->
+    <div class="ws-grid">
+      <!-- Left Column: Task Summary, Resources, Recent Activity -->
+      <div class="col-stack">
+        <!-- Task Status Summary -->
+        <section class="card" aria-label="Task status summary">
+          <div class="card-head">
+            <h2 class="card-title">Tasks Summary</h2>
+            <a href="/rallies/rally_01J9X/workspace/tasks" class="text-link">Go to Tasks →</a>
+          </div>
+          <div class="tasks-summary">
+            <div class="task-stat">
+              <span class="stat-num" style="color: var(--ink-primary);">4</span>
+              <span class="stat-label">To do</span>
+            </div>
+            <div class="task-stat" style="background: #FFFDF7; border-color: var(--brand-marigold);">
+              <span class="stat-num" style="color: #805600;">2</span>
+              <span class="stat-label">In progress</span>
+            </div>
+            <div class="task-stat" style="background: #F4FFF6; border-color: var(--success-border);">
+              <span class="stat-num" style="color: var(--brand-evergreen);">7</span>
+              <span class="stat-label">Done</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shared Resource Links -->
+        <section class="card" aria-label="Shared resources">
+          <div class="card-head">
+            <h2 class="card-title">Shared Resources</h2>
+            <a href="/rallies/rally_01J9X/workspace/resources" class="text-link">Go to Resources →</a>
+          </div>
+          <div class="resource-list">
+            <a href="/rallies/rally_01J9X/workspace/resources" class="resource-row">
+              <strong>Sensor Pinout &amp; Schematic</strong>
+              <span class="resource-url">docs.solarstation.org/pinout</span>
+            </a>
+            <a href="/rallies/rally_01J9X/workspace/resources" class="resource-row">
+              <strong>Enclosure CAD Files</strong>
+              <span class="resource-url">git.example/weather-enclosure</span>
+            </a>
+            <a href="/rallies/rally_01J9X/workspace/resources" class="resource-row">
+              <strong>February Field Test Checklist</strong>
+              <span class="resource-url">notes.example/field-checklist</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Recent Activity Feed -->
+        <section class="card" aria-label="Recent activity">
+          <div class="card-head">
+            <h2 class="card-title">Recent Activity</h2>
+            <a href="/rallies/rally_01J9X/workspace/chat" class="text-link">Open Chat →</a>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <span><strong>Ariane Lin</strong> added resource <strong>Sensor Pinout &amp; Schematic</strong></span>
+              <span class="activity-time">2h ago</span>
+            </div>
+            <div class="activity-item">
+              <span><strong>Samir Rao</strong> moved <strong>Calibrate I2C polling</strong> to In progress</span>
+              <span class="activity-time">Yesterday</span>
+            </div>
+            <div class="activity-item">
+              <span><strong>Maya Kapoor</strong> posted a message in <strong>Chat</strong></span>
+              <span class="activity-time">Dec 15</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Team Members & Workspace Shortcuts -->
+      <aside class="col-stack">
+        <section class="card" aria-label="Team members">
+          <div class="card-head">
+            <h2 class="card-title">Team Members</h2>
+            <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">3 ACTIVE</span>
+          </div>
+          <div class="member-list">
+            <div class="member-row">
+              <div class="member-left">
+                <span class="avatar-initials" style="width: 28px; height: 28px; font-size: 11px;">AL</span>
+                <span>Ariane Lin</span>
+              </div>
+              <span class="chip" style="background: var(--bg-nav-active); color: var(--brand-evergreen);">Owner</span>
+            </div>
+            <div class="member-row">
+              <div class="member-left">
+                <span class="avatar-initials" style="width: 28px; height: 28px; font-size: 11px; background: var(--brand-coral); color: var(--ink-primary);">SR</span>
+                <span>Samir Rao</span>
+              </div>
+              <span class="chip" style="background: var(--bg-inset); color: var(--ink-muted); border: 1px solid var(--border-card);">Member</span>
+            </div>
+            <div class="member-row">
+              <div class="member-left">
+                <span class="avatar-initials" style="width: 28px; height: 28px; font-size: 11px; background: var(--brand-marigold); color: var(--ink-primary);">MK</span>
+                <span>Maya Kapoor</span>
+              </div>
+              <span class="chip" style="background: var(--bg-inset); color: var(--ink-muted); border: 1px solid var(--border-card);">Member</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Workspace sections">
+          <h2 class="card-title">Jump to</h2>
+          <div class="quick-links">
+            <a href="/rallies/rally_01J9X/workspace/tasks" class="quick-link-card">
+              <span>Tasks</span>
+              <span>→</span>
+            </a>
+            <a href="/rallies/rally_01J9X/workspace/resources" class="quick-link-card">
+              <span>Resources</span>
+              <span>→</span>
+            </a>
+            <a href="/rallies/rally_01J9X/workspace/chat" class="quick-link-card">
+              <span>Team Chat</span>
+              <span>→</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Empty, Loading, Error States -->
+    <section class="states-section" aria-label="Workspace overview states">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Empty, Loading &amp; Error States</h2>
+        <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">REFERENCE STATES</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-card">
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle);">EMPTY RESOURCES / ACTIVITY</span>
+          <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 17px;">No shared resources or activity yet</strong>
+          <p style="font-size: 13px; color: var(--ink-muted);">Add your first link in Resources or start a conversation in Chat.</p>
+        </div>
+
+        <div class="state-card">
+          <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle);">LOADING WORKSPACE</span>
+          <div class="skeleton" style="width: 65%; height: 16px;"></div>
+          <div class="skeleton" style="width: 100%;"></div>
+          <div class="skeleton" style="width: 80%;"></div>
+        </div>
+
+        <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+          <strong style="font-size: 14px; color: var(--destructive-ink);">Could not load workspace overview</strong>
+          <p style="font-size: 13px; color: var(--destructive-ink);">Check your connection and try again.</p>
+          <div>
+            <button type="button" class="btn btn-destructive">Retry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

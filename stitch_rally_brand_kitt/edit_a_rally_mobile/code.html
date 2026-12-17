@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Edit a Rally (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="7b0913cb82d417ab===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .avatar-initials {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--brand-evergreen); color: #FFFFFF;
+      font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav-link { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 5px 10px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+
+    .wrap { padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 16px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .unsaved-badge {
+      font-family: &#39;PT Mono&#39;, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--brand-marigold);
+      color: var(--ink-primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title { font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .field-error { font-size: 12px; font-weight: 700; color: var(--destructive-ink); }
+
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-card {
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: var(--bg-card);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .choice-card.selected { background: var(--bg-nav-active); border-color: var(--brand-evergreen); color: var(--brand-evergreen); }
+
+    .role-item {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skill-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+    }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .dialog-card {
+      background: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--destructive-ink);
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .avatar-initials {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--brand-evergreen); color: #FFFFFF;
+      font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav-link { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 5px 10px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+
+    .wrap { padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 16px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .unsaved-badge {
+      font-family: 'PT Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--brand-marigold);
+      color: var(--ink-primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title { font-family: 'Alegreya', serif; font-size: 20px; font-weight: 700; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .field-error { font-size: 12px; font-weight: 700; color: var(--destructive-ink); }
+
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-card {
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: var(--bg-card);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .choice-card.selected { background: var(--bg-nav-active); border-color: var(--brand-evergreen); color: var(--brand-evergreen); }
+
+    .role-item {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skill-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+    }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .dialog-card {
+      background: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--destructive-ink);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <a href="/" class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+          <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+          <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+        </svg>
+        <span class="wordmark">Rally</span>
+      </a>
+      <span class="avatar-initials">MK</span>
+    </div>
+    <nav class="nav-strip" aria-label="Signed-in navigation">
+      <a href="/discover" class="nav-link">Discover</a>
+      <a href="/my-rallies" class="nav-link active">My Rallies</a>
+      <a href="/applications" class="nav-link">Applications</a>
+      <a href="/invitations" class="nav-link">Invitations</a>
+      <a href="/profile" class="nav-link">Profile</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <a href="/my-rallies" class="back-link">← Back to My Rallies</a>
+      <h1 class="page-title">Edit Rally</h1>
+      <span class="unsaved-badge">UNSAVED CHANGES</span>
+    </div>
+
+    <section class="card">
+      <h2 class="card-title">1. Project Basics</h2>
+      <div class="field">
+        <div class="label-row">
+          <label class="field-label" for="em-title">Title</label>
+          <span class="field-limit">21 / 120</span>
+        </div>
+        <input id="em-title" type="text" class="control" value="Solar Weather Station">
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label class="field-label" for="em-desc">Description</label>
+          <span class="field-limit">198 / 5000</span>
+        </div>
+        <textarea id="em-desc" rows="3" class="control">Low-power, solar-assisted environmental sensor node for community gardens and rooftops.</textarea>
+      </div>
+      <div class="cat-grid">
+        <div class="choice-card selected">Open Source</div>
+        <div class="choice-card">Hackathon</div>
+        <div class="choice-card">Academic</div>
+        <div class="choice-card">Startup</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">2. Capacity, Deadlines &amp; Visibility</h2>
+      <div class="field">
+        <label class="field-label" for="em-size">Maximum Team Size</label>
+        <input id="em-size" type="number" class="control" value="5">
+      </div>
+      <div class="cat-grid">
+        <div class="field">
+          <label class="field-label" for="em-rec">Recruitment</label>
+          <input id="em-rec" type="date" class="control" value="2027-01-18">
+        </div>
+        <div class="field">
+          <label class="field-label" for="em-proj">Project Due</label>
+          <input id="em-proj" type="date" class="control" value="2027-02-14">
+        </div>
+      </div>
+      <div class="cat-grid">
+        <div class="choice-card selected">Public</div>
+        <div class="choice-card">Private</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">3. Open Roles</h2>
+        <span class="field-limit">2 / 15 ROLES</span>
+      </div>
+      <div class="role-item">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong>Role #1 · Firmware</strong>
+          <span style="font-size: 12px; font-weight: 700; color: var(--destructive);">Remove</span>
+        </div>
+        <input type="text" class="control" value="Firmware Contributor" aria-label="Role title">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <span class="skill-chip">Rust ×</span>
+          <span class="skill-chip">I2C / SPI ×</span>
+        </div>
+      </div>
+      <div class="role-item" style="flex-direction: row; justify-content: space-between; align-items: center;">
+        <div>
+          <strong>Enclosure &amp; CAD</strong>
+          <div style="font-size: 12px; color: var(--ink-muted);">1 slot</div>
+        </div>
+        <span style="font-size: 12.5px; font-weight: 700; color: var(--brand-evergreen);">Edit</span>
+      </div>
+      <button type="button" class="btn btn-secondary">+ Add Open Role</button>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/my-rallies" class="btn btn-secondary">Cancel</a>
+    </div>
+
+    <!-- Unsaved Changes Confirmation -->
+    <section class="dialog-card" aria-label="Unsaved changes confirmation">
+      <span class="field-limit">LEAVE WITH UNSAVED CHANGES</span>
+      <h3 style="font-family: &#39;Alegreya&#39;, serif; font-size: 19px; font-weight: 700;">Leave without saving?</h3>
+      <p style="font-size: 13px; color: var(--ink-muted);">Your edits to Solar Weather Station will be discarded.</p>
+      <div class="cat-grid">
+        <button type="button" class="btn btn-secondary" style="padding: 8px 10px; font-size: 13px;">Keep Editing</button>
+        <button type="button" class="btn btn-destructive" style="padding: 8px 10px; font-size: 13px;">Discard</button>
+      </div>
+    </section>
+
+    <!-- Validation & Submission Error -->
+    <section class="card" style="background: var(--bg-inset);">
+      <span class="field-limit">VALIDATION &amp; SUBMISSION ERROR</span>
+      <div class="error-banner">Could not save changes. Check highlighted fields.</div>
+      <div class="field">
+        <input type="text" class="control is-error" value="A" aria-label="Role title validation error">
+        <span class="field-error">Role title must be 2–80 characters.</span>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

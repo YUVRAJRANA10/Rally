@@ -1,0 +1,648 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Edit Solar Weather Station</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="5b99048bbeab7b96===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+    .header-container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .avatar-initials {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: var(--brand-evergreen); color: #FFFFFF;
+      font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Page Head */
+    .page-head {
+      padding: 28px 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+    .unsaved-badge {
+      font-family: &#39;PT Mono&#39;, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--brand-marigold);
+      color: var(--ink-primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Form Cards */
+    .form-stack { display: flex; flex-direction: column; gap: 20px; padding-bottom: 56px; }
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-title { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .field-label { font-size: 13px; font-weight: 700; color: var(--ink-primary); }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control:focus {
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24);
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .field-error { font-size: 12.5px; font-weight: 700; color: var(--destructive-ink); }
+
+    .choice-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .choice-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .choice-card {
+      border: 1.5px solid var(--border-input);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .choice-card.selected { background: var(--bg-nav-active); border-color: var(--brand-evergreen); }
+    .choice-title { font-size: 14px; font-weight: 700; color: var(--ink-primary); }
+    .choice-desc { font-size: 12px; color: var(--ink-muted); }
+
+    .role-item {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .role-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .skill-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-destructive-text { background: transparent; color: var(--destructive); border-color: transparent; padding: 6px 10px; font-size: 13px; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--destructive-ink);
+    }
+
+    /* Unsaved Changes Confirmation Dialog */
+    .dialog-card {
+      background: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .container, .header-container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .grid-2, .grid-3, .choice-grid-4, .choice-grid-2 { grid-template-columns: 1fr; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+    .header-container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signed-In App Shell Header */
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 24px; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .avatar-initials {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: var(--brand-evergreen); color: #FFFFFF;
+      font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Page Head */
+    .page-head {
+      padding: 28px 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .back-link { font-size: 13.5px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+    .page-sub { font-size: 15px; color: var(--ink-muted); margin-top: 4px; }
+    .unsaved-badge {
+      font-family: 'PT Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--brand-marigold);
+      color: var(--ink-primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Form Cards */
+    .form-stack { display: flex; flex-direction: column; gap: 20px; padding-bottom: 56px; }
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-title { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .field-label { font-size: 13px; font-weight: 700; color: var(--ink-primary); }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .control:focus {
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24);
+    }
+    .control.is-error { border-color: var(--destructive); }
+    .field-error { font-size: 12.5px; font-weight: 700; color: var(--destructive-ink); }
+
+    .choice-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .choice-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .choice-card {
+      border: 1.5px solid var(--border-input);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .choice-card.selected { background: var(--bg-nav-active); border-color: var(--brand-evergreen); }
+    .choice-title { font-size: 14px; font-weight: 700; color: var(--ink-primary); }
+    .choice-desc { font-size: 12px; color: var(--ink-muted); }
+
+    .role-item {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .role-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .skill-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); }
+    .btn-destructive-text { background: transparent; color: var(--destructive); border-color: transparent; padding: 6px 10px; font-size: 13px; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .error-banner {
+      background: var(--destructive-bg);
+      border: 1.5px solid var(--destructive);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--destructive-ink);
+    }
+
+    /* Unsaved Changes Confirmation Dialog */
+    .dialog-card {
+      background: var(--bg-card);
+      border: 2px solid var(--ink-primary);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .container, .header-container { padding: 0 18px; }
+      .nav-links { display: none; }
+      .grid-2, .grid-3, .choice-grid-4, .choice-grid-2 { grid-template-columns: 1fr; }
+      .page-head { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container header-inner">
+      <div class="header-left">
+        <a href="/" class="brand-lockup">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+            <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+            <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+          </svg>
+          <span class="wordmark">Rally</span>
+        </a>
+        <nav class="nav-links" aria-label="Signed-in navigation">
+          <a href="/discover" class="nav-link">Discover</a>
+          <a href="/my-rallies" class="nav-link active">My Rallies</a>
+          <a href="/applications" class="nav-link">Applications</a>
+          <a href="/invitations" class="nav-link">Invitations</a>
+          <a href="/profile" class="nav-link">Profile</a>
+        </nav>
+      </div>
+      <span class="avatar-initials" title="Maya Kapoor">MK</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <a href="/my-rallies" class="back-link">← Back to My Rallies</a>
+        <h1 class="page-title">Edit Rally</h1>
+        <p class="page-sub">Update project details, deadlines, visibility, or open roles for Solar Weather Station.</p>
+      </div>
+      <span class="unsaved-badge">UNSAVED CHANGES</span>
+    </div>
+
+    <form class="form-stack">
+      <!-- Basics -->
+      <section class="card">
+        <h2 class="card-title">1. Project Basics</h2>
+
+        <div class="field">
+          <div class="label-row">
+            <label class="field-label" for="edit-title">Rally Title</label>
+            <span class="field-limit">21 / 120 characters</span>
+          </div>
+          <input id="edit-title" type="text" class="control" value="Solar Weather Station">
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label class="field-label" for="edit-desc">Description</label>
+            <span class="field-limit">198 / 5000 characters</span>
+          </div>
+          <textarea id="edit-desc" rows="3" class="control">Low-power, solar-assisted environmental sensor node for community gardens and neighborhood rooftops. Pairs an open-source PCB layout with sleep-cycle firmware and a weather-resistant enclosure.</textarea>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Category</span>
+          <div class="choice-grid-4">
+            <div class="choice-card selected">
+              <span class="choice-title">Open Source</span>
+              <span class="choice-desc">Community tools &amp; libraries</span>
+            </div>
+            <div class="choice-card">
+              <span class="choice-title">Hackathon</span>
+              <span class="choice-desc">Focused sprint builds</span>
+            </div>
+            <div class="choice-card">
+              <span class="choice-title">Academic</span>
+              <span class="choice-desc">Research &amp; campus labs</span>
+            </div>
+            <div class="choice-card">
+              <span class="choice-title">Startup</span>
+              <span class="choice-desc">Early product teams</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Team Size, Deadlines & Visibility -->
+      <section class="card">
+        <h2 class="card-title">2. Team Size, Deadlines &amp; Visibility</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label class="field-label" for="edit-size">Maximum Team Size</label>
+            <input id="edit-size" type="number" min="2" max="20" class="control" value="5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-rec">Recruitment Deadline</label>
+            <input id="edit-rec" type="date" class="control" value="2027-01-18">
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-proj">Project Deadline</label>
+            <input id="edit-proj" type="date" class="control" value="2027-02-14">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Visibility</span>
+          <div class="choice-grid-2">
+            <div class="choice-card selected">
+              <span class="choice-title">Public</span>
+              <span class="choice-desc">Listed in Discover so builders can browse and apply to open roles.</span>
+            </div>
+            <div class="choice-card">
+              <span class="choice-title">Private</span>
+              <span class="choice-desc">Hidden from Discover; teammates join through direct invitations only.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open Roles (Prefilled, Edit/Remove/Add up to 15) -->
+      <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <h2 class="card-title">3. Open Roles</h2>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="field-limit">2 / 15 ROLES</span>
+            <button type="button" class="btn btn-secondary btn-sm">+ Add Open Role</button>
+          </div>
+        </div>
+
+        <!-- Role 1 -->
+        <div class="role-item">
+          <div class="role-item-head">
+            <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 18px;">Role #1 · Firmware Contributor</strong>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+              <button type="button" class="btn btn-destructive-text">Remove</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <div class="label-row">
+                <label class="field-label" for="e-r1-title">Role Title</label>
+                <span class="field-limit">2–80 chars</span>
+              </div>
+              <input id="e-r1-title" type="text" class="control" value="Firmware Contributor">
+            </div>
+            <div class="field">
+              <label class="field-label" for="e-r1-slots">Number of Slots</label>
+              <input id="e-r1-slots" type="number" class="control" value="1">
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label class="field-label" for="e-r1-desc">Role Description</label>
+              <span class="field-limit">94 / 1000 chars</span>
+            </div>
+            <textarea id="e-r1-desc" rows="2" class="control">Implement I2C sensor polling routines and deep-sleep power transitions in the shared Workspace.</textarea>
+          </div>
+          <div class="skills-row">
+            <span class="skill-chip">Rust ×</span>
+            <span class="skill-chip">I2C / SPI ×</span>
+          </div>
+        </div>
+
+        <!-- Role 2 (Collapsed summary row with Edit / Remove) -->
+        <div class="role-item" style="flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <div>
+            <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 17px;">Role #2 · Enclosure &amp; CAD Designer</strong>
+            <div style="font-size: 13px; color: var(--ink-muted);">1 slot · Skills: CAD / 3D Print</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm">Edit</button>
+            <button type="button" class="btn btn-destructive-text">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a href="/my-rallies" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+
+      <!-- Unsaved Changes Confirmation + Submission Error Reference -->
+      <div class="grid-2" style="padding-top: 8px;">
+        <section class="dialog-card" aria-label="Unsaved changes confirmation">
+          <span class="field-limit">LEAVE WITH UNSAVED CHANGES</span>
+          <h3 style="font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700;">Leave without saving?</h3>
+          <p style="font-size: 13.5px; color: var(--ink-muted);">
+            You have unsaved edits to Solar Weather Station. Leaving now will discard your changes.
+          </p>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn btn-secondary btn-sm">Keep Editing</button>
+            <button type="button" class="btn btn-destructive btn-sm">Discard Changes</button>
+          </div>
+        </section>
+
+        <section class="card" style="background: var(--bg-inset);" aria-label="Validation and submission error">
+          <span class="field-limit">VALIDATION &amp; SUBMISSION ERROR</span>
+          <div class="error-banner">Could not save changes. Check highlighted fields.</div>
+          <div class="field">
+            <label class="field-label" for="e-err-role">Role Title (validation error)</label>
+            <input id="e-err-role" type="text" class="control is-error" value="A">
+            <span class="field-error">Role title must be 2–80 characters.</span>
+          </div>
+        </section>
+      </div>
+    </form>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — My Profile (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="4ff5bd19d1d93dcb===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { padding: 0 18px; }
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .avatar-initials { width: 32px; height: 32px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+
+    .page-head { padding: 18px 0 14px; }
+    .page-title { font-family: &#39;Alegreya&#39;, serif; font-size: 28px; font-weight: 800; line-height: 1.15; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 36px; }
+    .card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .avatar-lg { width: 48px; height: 48px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-family: &#39;Alegreya&#39;, serif; font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip { background: var(--bg-inset); border: 1px solid var(--border-card); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .remove-x { background: transparent; border: none; color: var(--ink-muted); font-weight: 700; cursor: pointer; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: &#39;PT Sans&#39;, sans-serif; font-size: 13.5px; outline: none; }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.24); }
+    .control.invalid { border-color: var(--destructive); background: var(--destructive-bg); }
+    .error-msg { font-size: 12px; font-weight: 700; color: var(--destructive-ink); }
+    .banner-success { background: var(--success-bg); border: 1.5px solid var(--success-border); color: var(--success-ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    .skeleton { height: 11px; border-radius: 6px; background: var(--border-subtle); }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .container { padding: 0 18px; }
+    .app-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-card); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .avatar-initials { width: 32px; height: 32px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+
+    .page-head { padding: 18px 0 14px; }
+    .page-title { font-family: 'Alegreya', serif; font-size: 28px; font-weight: 800; line-height: 1.15; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; padding-bottom: 36px; }
+    .card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .avatar-lg { width: 48px; height: 48px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-family: 'Alegreya', serif; font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip { background: var(--bg-inset); border: 1px solid var(--border-card); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .remove-x { background: transparent; border: none; color: var(--ink-muted); font-weight: 700; cursor: pointer; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12.5px; font-weight: 700; }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10.5px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: 'PT Sans', sans-serif; font-size: 13.5px; outline: none; }
+    .control:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.24); }
+    .control.invalid { border-color: var(--destructive); background: var(--destructive-bg); }
+    .error-msg { font-size: 12px; font-weight: 700; color: var(--destructive-ink); }
+    .banner-success { background: var(--success-bg); border: 1.5px solid var(--success-border); color: var(--success-ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    .skeleton { height: 11px; border-radius: 6px; background: var(--border-subtle); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+          <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+          <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+        </svg>
+        <span class="wordmark">Rally</span>
+      </a>
+      <div class="header-right">
+        <a href="#" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Menu</a>
+        <span class="avatar-initials" title="Maya Lin">ML</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <h1 class="page-title">My Profile</h1>
+      <p style="font-size: 13.5px; color: var(--ink-muted);">How teammates and Rally owners see you.</p>
+    </section>
+
+    <div class="stack">
+      <section class="card" aria-label="Profile preview">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="chip" style="background: var(--bg-nav-active); color: var(--brand-evergreen);">Profile view</span>
+          <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">Weekends</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="avatar-lg">ML</span>
+          <div>
+            <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 21px; font-weight: 800;">Maya Lin</h2>
+            <p style="font-size: 12.5px; color: var(--ink-muted);">Availability: Weekends</p>
+          </div>
+        </div>
+        <p style="font-size: 13.5px;">Electrical engineering student building low-power environmental sensors and field dashboards.</p>
+        <div class="skills-wrap">
+          <span class="skill-chip">Embedded Systems</span>
+          <span class="skill-chip">Python</span>
+          <span class="skill-chip">KiCad</span>
+          <span class="skill-chip">Solar Telemetry</span>
+          <span class="skill-chip">UI Design</span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Edit profile">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-family: &#39;Alegreya&#39;, serif; font-size: 21px; font-weight: 700;">Edit Profile</h2>
+          <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card);">Edit state</span>
+        </div>
+
+        <div class="banner-success" role="status">Profile changes saved.</div>
+
+        <div class="field">
+          <label for="m-prof-name" class="field-label">Display name</label>
+          <input id="m-prof-name" type="text" class="control" value="Maya Lin">
+        </div>
+
+        <div class="field">
+          <label for="m-prof-avail" class="field-label">Availability</label>
+          <select id="m-prof-avail" class="control">
+            <option>Full-time</option>
+            <option>Part-time</option>
+            <option selected>Weekends</option>
+            <option>Flexible</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="m-prof-bio" class="field-label">Bio</label>
+          <textarea id="m-prof-bio" rows="2" class="control">Electrical engineering student building low-power environmental sensors and field dashboards.</textarea>
+        </div>
+
+        <div class="field">
+          <label for="m-prof-avatar" class="field-label">Avatar URL</label>
+          <input id="m-prof-avatar" type="url" class="control" value="https://example.org/avatars/maya-lin.png">
+        </div>
+
+        <div class="field">
+          <label for="m-prof-github" class="field-label">GitHub URL</label>
+          <input id="m-prof-github" type="url" class="control" value="https://github.com/example-mayalin">
+        </div>
+
+        <div class="field">
+          <label for="m-prof-portfolio" class="field-label">Portfolio URL</label>
+          <input id="m-prof-portfolio" type="url" class="control invalid" value="mayalin-builds" aria-invalid="true">
+          <span class="error-msg">Enter a valid URL starting with https:// or http://.</span>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="m-prof-skill" class="field-label">Skills from Rally catalog</label>
+            <span class="field-limit">5 / 20</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <select id="m-prof-skill" class="control">
+              <option>Select a skill…</option>
+              <option>TypeScript</option>
+              <option>PostgreSQL</option>
+            </select>
+            <button type="button" class="btn btn-secondary" style="padding: 8px 12px;">Add</button>
+          </div>
+          <div class="skills-wrap" style="margin-top: 4px;">
+            <span class="skill-chip">Embedded Systems <button type="button" class="remove-x" aria-label="Remove">×</button></span>
+            <span class="skill-chip">Python <button type="button" class="remove-x" aria-label="Remove">×</button></span>
+            <span class="skill-chip">KiCad <button type="button" class="remove-x" aria-label="Remove">×</button></span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width: 100%;">Save Profile</button>
+      </section>
+
+      <div class="card">
+        <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card); align-self: flex-start;">Loading state</span>
+        <div class="skeleton" style="width: 55%;"></div>
+        <div class="skeleton" style="width: 85%;"></div>
+      </div>
+
+      <div class="card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+        <span class="chip" style="background: var(--bg-card); color: var(--destructive-ink); border: 1px solid var(--destructive); align-self: flex-start;">Error state</span>
+        <p style="font-weight: 700; font-size: 14px; color: var(--destructive-ink);">Could not save profile</p>
+        <button type="button" class="btn btn-secondary" style="align-self: flex-start; padding: 5px 12px; font-size: 12px;">Retry</button>
+      </div>
+    </div>
+  </main>
+
+
+</body></html>

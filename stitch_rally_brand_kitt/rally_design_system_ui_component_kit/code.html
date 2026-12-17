@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rally — Design System &amp; UI Component Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&family=PT+Mono&family=PT+Sans:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+
+      --brand-evergreen: #00442D;
+      --brand-evergreen-hover: #003825;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+
+      --success: #1B6B46;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 36px 40px 56px;
+    }
+
+    .board {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Header */
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1.5px solid var(--border-card);
+    }
+
+    .kicker {
+      font-family: 'PT Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-evergreen);
+      margin-bottom: 6px;
+    }
+
+    .board-title {
+      font-family: 'Alegreya', serif;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .board-subtitle {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      max-width: 520px;
+      text-align: right;
+    }
+
+    /* Section Framing */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .section-title {
+      font-family: 'Alegreya', serif;
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .section-note {
+      font-family: 'PT Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-subtle);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sub-label {
+      font-family: 'PT Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+    }
+
+    /* ============================================================
+       1. BRAND ASSETS (FINALIZED COLLECTIVE "R")
+       ============================================================ */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+
+    .lockup-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stage {
+      border-radius: 10px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stage.light {
+      background: var(--bg-page);
+      border: 1px solid var(--border-card);
+    }
+
+    .stage.dark {
+      background: #002114;
+      border: 1px solid #003825;
+    }
+
+    .stage.dark-ink {
+      background: var(--ink-primary);
+      border: 1px solid #343026;
+    }
+
+    .lockup-inline {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .wordmark-light {
+      font-family: 'Alegreya', serif;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .wordmark-dark {
+      font-family: 'Alegreya', serif;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--bg-page);
+    }
+
+    .stage-caption {
+      font-family: 'PT Mono', monospace;
+      font-size: 10px;
+    }
+
+    .icon-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .favicon-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .favicon-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .favicon-samples {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fav-tile-32 {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fav-tile-16 {
+      width: 20px;
+      height: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       2. COLOR TOKENS & TYPOGRAPHY
+       ============================================================ */
+    .tokens-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .token-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .token-swatch {
+      height: 44px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-family: 'PT Mono', monospace;
+      font-size: 10px;
+    }
+
+    .token-meta {
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .token-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .token-role {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .type-row-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .type-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ============================================================
+       3. NAVIGATION & CONTROLS
+       ============================================================ */
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-bar {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-link.active {
+      background: var(--bg-nav-active);
+      color: var(--brand-evergreen);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-initials {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--brand-evergreen);
+      color: #FFFFFF;
+      border-color: var(--brand-evergreen);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-input);
+    }
+
+    .btn-destructive {
+      background: var(--destructive);
+      color: #FFFFFF;
+      border-color: var(--destructive);
+    }
+
+    .btn-destructive-outline {
+      background: var(--bg-card);
+      color: var(--destructive);
+      border-color: var(--destructive);
+    }
+
+    .btn-disabled {
+      background: var(--bg-inset);
+      color: var(--ink-subtle);
+      border-color: var(--border-card);
+      cursor: not-allowed;
+    }
+
+    .btn-focus {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 11px;
+      pointer-events: none;
+    }
+
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .control.has-icon {
+      padding-left: 33px;
+    }
+
+    .control.is-focused {
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-input);
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-box.checked {
+      background: var(--brand-evergreen);
+      border-color: var(--brand-evergreen);
+    }
+
+    /* Chips, Tabs & Pagination */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .skill-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-card);
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1.5px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .tab-item {
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: var(--ink-muted);
+    }
+
+    .tab-item.active {
+      background: var(--bg-nav-active);
+      color: var(--brand-evergreen);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+    }
+
+    .page-btn.active {
+      background: var(--brand-evergreen);
+      border-color: var(--brand-evergreen);
+      color: #FFFFFF;
+    }
+
+    /* ============================================================
+       4. DOMAIN CARDS & ROWS
+       ============================================================ */
+    .cards-three-col {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .domain-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-family: 'Alegreya', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .card-copy {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .initials-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       5. SYSTEM STATES, OVERLAYS & SMALL FORM
+       ============================================================ */
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .state-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--border-subtle);
+    }
+
+    .overlays-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-left: 5px solid var(--brand-evergreen);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <!-- HEADER -->
+    <header class="board-header">
+      <div>
+        <div class="kicker">Rally Design System &middot; Build Club Direction &middot; v1.0</div>
+        <h1 class="board-title">Rally — Design System &amp; UI Component Kit</h1>
+      </div>
+      <p class="board-subtitle">
+        Frontend component reference built on the finalized Collective &ldquo;R&rdquo; mark, verified Build Club palette, and Alegreya / PT Sans typography.
+      </p>
+    </header>
+
+    <!-- =================================================================
+         1. BRAND ASSETS (FINALIZED COLLECTIVE "R")
+         ================================================================= -->
+    <section class="section" aria-label="Brand assets">
+      <div class="section-head">
+        <h2 class="section-title">1. Brand Assets — Finalized Collective &ldquo;R&rdquo;</h2>
+        <span class="section-note">3 joined shapes &middot; True single-color variants &middot; Optically adjusted 16px favicon</span>
+      </div>
+
+      <div class="brand-grid">
+        <!-- Horizontal Wordmark + Icon-Only Matrix -->
+        <div class="panel">
+          <span class="sub-label">Horizontal Wordmark (Light &amp; Dark)</span>
+          <div class="lockup-pair">
+            <div class="stage light">
+              <div class="lockup-inline">
+                <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rally color mark">
+                  <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"/>
+                  <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                  <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+                </svg>
+                <span class="wordmark-light">Rally</span>
+              </div>
+              <span class="stage-caption" style="color: var(--ink-muted);">Color on #FFF8F0</span>
+            </div>
+
+            <div class="stage dark">
+              <div class="lockup-inline">
+                <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rally color mark on dark">
+                  <rect x="4" y="4" width="8" height="24" rx="4" fill="#FFF8F0"/>
+                  <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                  <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+                </svg>
+                <span class="wordmark-dark">Rally</span>
+              </div>
+              <span class="stage-caption" style="color: #EAE1D3;">Color on #002114</span>
+            </div>
+          </div>
+
+          <span class="sub-label">Icon-Only: Color &amp; True Single-Color</span>
+          <div class="icon-matrix">
+            <div class="stage light" style="padding: 14px 8px;">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"/>
+                <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+              </svg>
+              <span class="stage-caption" style="color: var(--ink-muted);">Color Light</span>
+            </div>
+            <div class="stage dark" style="padding: 14px 8px;">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="4" width="8" height="24" rx="4" fill="#FFF8F0"/>
+                <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+              </svg>
+              <span class="stage-caption" style="color: #EAE1D3;">Color Dark</span>
+            </div>
+            <div class="stage light" style="padding: 14px 8px;">
+              <!-- True Single-Color Light: #1F1B12 throughout -->
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="4" width="8" height="24" rx="4" fill="#1F1B12"/>
+                <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#1F1B12"/>
+                <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#1F1B12"/>
+              </svg>
+              <span class="stage-caption" style="color: var(--ink-muted);">1-Color #1F1B12</span>
+            </div>
+            <div class="stage dark-ink" style="padding: 14px 8px;">
+              <!-- True Single-Color Dark: #FFF8F0 throughout -->
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="4" width="8" height="24" rx="4" fill="#FFF8F0"/>
+                <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FFF8F0"/>
+                <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFF8F0"/>
+              </svg>
+              <span class="stage-caption" style="color: #EAE1D3;">1-Color #FFF8F0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favicon Scale Comparison -->
+        <div class="panel">
+          <span class="sub-label">Favicon Scale — 32px Standard vs. 16px Optically Adjusted</span>
+          <div class="favicon-compare">
+            <div class="favicon-box">
+              <div class="favicon-samples">
+                <div class="fav-tile-32">
+                  <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"/>
+                    <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                    <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+                  </svg>
+                </div>
+                <div class="fav-tile-16">
+                  <!-- Simplified, optically adjusted 16px mark: wider stem, bolder gaps -->
+                  <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+                    <rect x="3" y="3" width="9" height="26" rx="4" fill="#00442D"/>
+                    <path d="M15 3H20.5C25.1944 3 29 6.58172 29 11C29 15.4183 25.1944 19 20.5 19H15V3Z" fill="#FE694C"/>
+                    <path d="M15 21.5H22.5L29 29H19.5L15 23V21.5Z" fill="#FFB840"/>
+                  </svg>
+                </div>
+              </div>
+              <span class="stage-caption" style="color: var(--ink-muted);">Light Tab (32px / 16px)</span>
+            </div>
+
+            <div class="favicon-box" style="background: #002114; border-color: #003825;">
+              <div class="favicon-samples">
+                <div class="fav-tile-32" style="background: #002114; border-color: #2F694F;">
+                  <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="8" height="24" rx="4" fill="#FFF8F0"/>
+                    <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                    <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+                  </svg>
+                </div>
+                <div class="fav-tile-16" style="background: #002114; border-color: #2F694F;">
+                  <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+                    <rect x="3" y="3" width="9" height="26" rx="4" fill="#FFF8F0"/>
+                    <path d="M15 3H20.5C25.1944 3 29 6.58172 29 11C29 15.4183 25.1944 19 20.5 19H15V3Z" fill="#FE694C"/>
+                    <path d="M15 21.5H22.5L29 29H19.5L15 23V21.5Z" fill="#FFB840"/>
+                  </svg>
+                </div>
+              </div>
+              <span class="stage-caption" style="color: #EAE1D3;">Dark Tab (32px / 16px)</span>
+            </div>
+          </div>
+
+          <p style="font-size: 13px; color: var(--ink-muted);">
+            The 16px favicon widens the evergreen stem to 9px and opens the gap to 3px so all three shapes stay distinct without blurring at browser-tab scale.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         2. COLOR TOKENS & TYPOGRAPHY
+         ================================================================= -->
+    <section class="section" aria-label="Color tokens and typography">
+      <div class="section-head">
+        <h2 class="section-title">2. Color Tokens &amp; Typography</h2>
+        <span class="section-note">Exact WCAG 2.1 contrast ratios recalculated from foreground/background pairs</span>
+      </div>
+
+      <div class="tokens-grid">
+        <div class="token-card">
+          <div class="token-swatch" style="background: #FFF8F0; border-bottom: 1px solid #EAE1D3; color: #1F1B12;">
+            <span>#FFF8F0</span><span>16.29:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">bg-page</span>
+            <span class="token-role">Warm cream canvas</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #FFFFFF; border-bottom: 1px solid #EAE1D3; color: #1F1B12;">
+            <span>#FFFFFF</span><span>17.16:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">bg-card</span>
+            <span class="token-role">Card &amp; input surface</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #F9F0E1; border-bottom: 1px solid #EAE1D3; color: #1F1B12;">
+            <span>#F9F0E1</span><span>15.18:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">bg-inset</span>
+            <span class="token-role">Skill chip &amp; inset</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #1F1B12; color: #FFF8F0;">
+            <span>#1F1B12</span><span>16.29:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">ink-primary</span>
+            <span class="token-role">Headings &amp; body ink</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #4B463C; color: #FFFFFF;">
+            <span>#4B463C</span><span>9.37:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">ink-muted</span>
+            <span class="token-role">Secondary copy</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #00442D; color: #FFFFFF;">
+            <span>#00442D</span><span>11.26:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">brand-evergreen</span>
+            <span class="token-role">Primary actions</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #FE694C; color: #1F1B12;">
+            <span>#FE694C</span><span>6.00:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">brand-coral</span>
+            <span class="token-role">Accent (dark ink)</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #FFB840; color: #1F1B12;">
+            <span>#FFB840</span><span>9.95:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">brand-marigold</span>
+            <span class="token-role">Accent (dark ink)</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #7C766A; color: #FFFFFF;">
+            <span>#7C766A</span><span>4.51:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">border-input</span>
+            <span class="token-role">Visible input border</span>
+          </div>
+        </div>
+        <div class="token-card">
+          <div class="token-swatch" style="background: #1D5FA7; color: #FFFFFF;">
+            <span>#1D5FA7</span><span>6.47:1</span>
+          </div>
+          <div class="token-meta">
+            <span class="token-name">focus-ring</span>
+            <span class="token-role">Keyboard focus ring</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="type-row-grid">
+        <div class="type-card">
+          <span class="sub-label">Display Headings &middot; Alegreya 700/800</span>
+          <div style="font-family: 'Alegreya', serif; font-size: 24px; font-weight: 800; line-height: 1.15;">
+            Find builders for your next project.
+          </div>
+        </div>
+        <div class="type-card">
+          <span class="sub-label">Body &amp; Controls &middot; PT Sans 400/700</span>
+          <div style="font-size: 14px; color: var(--ink-muted);">
+            Used across all navigation items, buttons, form inputs, card descriptions, and status chips.
+          </div>
+        </div>
+        <div class="type-card">
+          <span class="sub-label">Optional Metadata &middot; PT Mono 400</span>
+          <div style="font-family: 'PT Mono', monospace; font-size: 11.5px; color: var(--ink-subtle);">
+            ROLE-02 &middot; UPDATED DEC 17 &middot; #00442D
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         3. NAVIGATION, BUTTONS, FORM CONTROLS & CHIPS
+         ================================================================= -->
+    <section class="section" aria-label="Navigation and core controls">
+      <div class="section-head">
+        <h2 class="section-title">3. Navigation, Buttons, Inputs &amp; Chips</h2>
+        <span class="section-note">Marketing &amp; app headers &middot; Visible borders &middot; Explicit focus state</span>
+      </div>
+
+      <div class="nav-stack">
+        <!-- Marketing Navigation -->
+        <div class="nav-bar">
+          <div class="lockup-inline">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"/>
+              <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+              <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+            </svg>
+            <span style="font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800;">Rally</span>
+          </div>
+          <nav class="nav-links" aria-label="Marketing navigation">
+            <span class="nav-link active">Discover</span>
+            <span class="nav-link">Open Roles</span>
+            <span class="nav-link">How It Works</span>
+          </nav>
+          <div class="nav-actions">
+            <button type="button" class="btn btn-secondary">Sign In</button>
+            <button type="button" class="btn btn-primary">Start a Rally</button>
+          </div>
+        </div>
+
+        <!-- App Navigation -->
+        <div class="nav-bar">
+          <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="lockup-inline">
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"/>
+                <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"/>
+                <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"/>
+              </svg>
+              <span style="font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800;">Rally</span>
+            </div>
+            <nav class="nav-links" aria-label="App navigation">
+              <span class="nav-link">Discover</span>
+              <span class="nav-link active">My Rallies</span>
+              <span class="nav-link">Applications</span>
+              <span class="nav-link">Invitations</span>
+              <span class="nav-link">Workspace</span>
+            </nav>
+          </div>
+          <div class="nav-actions">
+            <span class="avatar-initials" title="Maya Kapoor">MK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-two-col">
+        <!-- Buttons, Chips, Tabs & Pagination -->
+        <div class="panel">
+          <span class="sub-label">Buttons (Primary, Secondary, Destructive, Focus, Disabled)</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary">Start a Rally</button>
+            <button type="button" class="btn btn-secondary">Save Draft</button>
+            <button type="button" class="btn btn-destructive">Withdraw</button>
+            <button type="button" class="btn btn-destructive-outline">Leave Rally</button>
+            <button type="button" class="btn btn-primary btn-focus">Focused</button>
+            <button type="button" class="btn btn-disabled" disabled>Disabled</button>
+          </div>
+
+          <span class="sub-label">Status Chips &amp; Skill Chips</span>
+          <div class="chip-row">
+            <span class="status-chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting</span>
+            <span class="status-chip" style="background: #FFB840; color: #1F1B12;">In Progress</span>
+            <span class="status-chip" style="background: #DCE5DD; color: #00442D;">Invited</span>
+            <span class="status-chip" style="background: #FFEDEA; color: #690001; border: 1px solid #B62419;">Declined</span>
+            <span class="skill-chip">TypeScript</span>
+            <span class="skill-chip">PCB Layout</span>
+            <span class="skill-chip">Editorial Design</span>
+          </div>
+
+          <span class="sub-label">Tabs &amp; Pagination</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="tabs-bar" style="border-bottom: none; padding-bottom: 0;">
+              <span class="tab-item active">Overview</span>
+              <span class="tab-item">Open Roles</span>
+              <span class="tab-item">Workspace</span>
+            </div>
+            <div class="pagination">
+              <span class="page-btn">Prev</span>
+              <span class="page-btn active">1</span>
+              <span class="page-btn">2</span>
+              <span class="page-btn">3</span>
+              <span class="page-btn">Next</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inputs, Search, Select, Checkbox & Focus -->
+        <div class="panel">
+          <span class="sub-label">Form Controls &amp; Focus State (#1D5FA7)</span>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="ctrl-text">Text Input</label>
+              <input id="ctrl-text" type="text" class="control" value="Solar Weather Station" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="ctrl-focus">Focus State (#1D5FA7 ring)</label>
+              <input id="ctrl-focus" type="text" class="control is-focused" value="Firmware Contributor" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="ctrl-search">Search Input</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <circle cx="7" cy="7" r="5" stroke="#4B463C" stroke-width="1.75"/>
+                  <path d="M11 11L14.5 14.5" stroke="#4B463C" stroke-width="1.75" stroke-linecap="round"/>
+                </svg>
+                <input id="ctrl-search" type="text" class="control has-icon" placeholder="Search rallies or skills..." />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="ctrl-select">Select</label>
+              <select id="ctrl-select" class="control">
+                <option>Hardware &amp; Robotics</option>
+                <option>Developer Tools</option>
+                <option>Community Media</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <span class="check-label">
+              <span class="check-box checked">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 6L5 8.5L9.5 3.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              Open to applications
+            </span>
+            <span class="check-label">
+              <span class="check-box"></span>
+              Remote-friendly schedule
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         4. RALLY CARD, OPEN-ROLE CARD & MEMBER ROW
+         ================================================================= -->
+    <section class="section" aria-label="Domain cards and member rows">
+      <div class="section-head">
+        <h2 class="section-title">4. Rally Card, Open-Role Card &amp; Member Row</h2>
+        <span class="section-note">Initials avatars &middot; No fake metrics or live-presence dots</span>
+      </div>
+
+      <div class="cards-three-col">
+        <!-- Rally Card -->
+        <article class="domain-card">
+          <div class="card-top">
+            <h3 class="card-title">Solar Weather Station</h3>
+            <span class="status-chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting</span>
+          </div>
+          <p class="card-copy">
+            Low-power environmental sensor node with an open firmware spec and shared field-test notes.
+          </p>
+          <div class="chip-row">
+            <span class="skill-chip">Embedded C</span>
+            <span class="skill-chip">PCB Layout</span>
+          </div>
+          <div class="card-footer">
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--ink-muted);">Open Roles: Firmware, Enclosure</span>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">View Rally</button>
+          </div>
+        </article>
+
+        <!-- Open-Role Card -->
+        <article class="domain-card">
+          <div class="card-top">
+            <h3 class="card-title">Firmware Contributor</h3>
+            <span class="status-chip" style="background: #FFB840; color: #1F1B12;">Open Role</span>
+          </div>
+          <p class="card-copy">
+            Write I2C sensor polling routines and power-sleep transitions in the shared Workspace repository.
+          </p>
+          <div class="chip-row">
+            <span class="skill-chip">Rust</span>
+            <span class="skill-chip">I2C / SPI</span>
+          </div>
+          <div class="card-footer">
+            <span style="font-family: 'PT Mono', monospace; font-size: 11px; color: var(--ink-subtle);">APPLICATIONS OPEN</span>
+            <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;">Apply for Role</button>
+          </div>
+        </article>
+
+        <!-- Member Rows -->
+        <div class="domain-card">
+          <span class="sub-label">Member Rows (Initials Only)</span>
+          <div class="member-row">
+            <div class="member-left">
+              <span class="initials-badge" style="background: #00442D; color: #FFFFFF;">AL</span>
+              <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-primary);">Ariane Lin</div>
+                <div style="font-size: 12px; color: var(--ink-muted);">Hardware Lead</div>
+              </div>
+            </div>
+            <span class="status-chip" style="background: #DCE5DD; color: #00442D;">Lead</span>
+          </div>
+
+          <div class="member-row">
+            <div class="member-left">
+              <span class="initials-badge" style="background: #FE694C; color: #1F1B12;">SR</span>
+              <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-primary);">Samir Rao</div>
+                <div style="font-size: 12px; color: var(--ink-muted);">Enclosure &amp; CAD</div>
+              </div>
+            </div>
+            <span class="status-chip" style="background: #F9F0E1; color: #4B463C; border: 1px solid #CDC6B8;">Member</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         5. SYSTEM STATES, TOAST, DIALOG & SMALL FORM
+         ================================================================= -->
+    <section class="section" aria-label="System states, overlays, and small form">
+      <div class="section-head">
+        <h2 class="section-title">5. System States, Overlays &amp; Small Form Layout</h2>
+        <span class="section-note">Empty, loading, error, toast, confirmation dialog, and role form</span>
+      </div>
+
+      <div class="states-grid">
+        <!-- Empty State -->
+        <div class="state-box" style="align-items: center; text-align: center;">
+          <svg width="48" height="32" viewBox="0 0 48 32" fill="none">
+            <path d="M6 26C6 16.0589 14.0589 8 24 8V26H6Z" fill="#DCE5DD"/>
+            <circle cx="33" cy="14" r="6" fill="#FE694C"/>
+            <rect x="28" y="21" width="12" height="5" rx="2.5" fill="#FFB840"/>
+          </svg>
+          <div style="font-family: 'Alegreya', serif; font-size: 18px; font-weight: 700;">No applications yet</div>
+          <p style="font-size: 13px; color: var(--ink-muted);">
+            Browse Open Roles in Discover to apply to an active Rally.
+          </p>
+          <button type="button" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12.5px;">Explore Discover</button>
+        </div>
+
+        <!-- Loading State -->
+        <div class="state-box">
+          <span class="sub-label">Loading Skeleton</span>
+          <div class="skeleton-line" style="width: 65%; height: 16px;"></div>
+          <div class="skeleton-line" style="width: 100%;"></div>
+          <div class="skeleton-line" style="width: 82%;"></div>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <div class="skeleton-line" style="width: 72px; height: 24px; border-radius: 999px;"></div>
+            <div class="skeleton-line" style="width: 86px; height: 24px; border-radius: 999px;"></div>
+          </div>
+        </div>
+
+        <!-- Error State -->
+        <div class="state-box" style="background: #FFEDEA; border-color: #B62419;">
+          <span class="sub-label" style="color: #690001;">Error State</span>
+          <div style="font-size: 14px; font-weight: 700; color: #690001;">Could not save role update</div>
+          <p style="font-size: 13px; color: #690001;">
+            Your changes were not saved. Check your connection and try again.
+          </p>
+          <div>
+            <button type="button" class="btn btn-destructive" style="padding: 6px 14px; font-size: 12.5px;">Retry</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlays-grid">
+        <!-- Toast -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <span class="sub-label">Toast Notification</span>
+          <div class="toast">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-primary);">Invitation sent</div>
+              <div style="font-size: 12.5px; color: var(--ink-muted);">Maya Kapoor was invited to Solar Weather Station.</div>
+            </div>
+            <button type="button" aria-label="Dismiss toast" style="background: none; border: none; font-size: 18px; color: var(--ink-muted); cursor: pointer;">&times;</button>
+          </div>
+        </div>
+
+        <!-- Confirmation Dialog -->
+        <div class="dialog-card">
+          <span class="sub-label">Confirmation Dialog</span>
+          <div style="font-family: 'Alegreya', serif; font-size: 19px; font-weight: 700;">Withdraw application?</div>
+          <p style="font-size: 13px; color: var(--ink-muted);">
+            Your application note for Firmware Contributor will be removed from this Rally.
+          </p>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Keep</button>
+            <button type="button" class="btn btn-destructive" style="padding: 6px 14px; font-size: 12.5px;">Withdraw</button>
+          </div>
+        </div>
+
+        <!-- Small Form Layout -->
+        <div class="domain-card">
+          <span class="sub-label">Small Form Layout — Post an Open Role</span>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="form-role">Role Title</label>
+              <input id="form-role" type="text" class="control" value="Enclosure Designer" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="form-scope">Focus Area</label>
+              <select id="form-scope" class="control">
+                <option>CAD &amp; 3D Print</option>
+                <option>Documentation</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <span class="check-label" style="font-size: 12.5px;">
+              <span class="check-box checked">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 6L5 8.5L9.5 3.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              Accepting applications
+            </span>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;">Cancel</button>
+              <button type="button" class="btn btn-primary" style="padding: 6px 14px; font-size: 12.5px;">Publish Role</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

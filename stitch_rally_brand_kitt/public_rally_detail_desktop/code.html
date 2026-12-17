@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Solar Weather Station</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="6126cdda2b4b6804===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Public Header */
+    .site-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-page); }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 26px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-block { width: 100%; padding: 10px 16px; font-size: 14.5px; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 22px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .back-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-evergreen);
+      text-decoration: none;
+    }
+
+    /* Two-column Detail Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 28px;
+      padding-bottom: 56px;
+      align-items: start;
+    }
+    .main-col { display: flex; flex-direction: column; gap: 22px; }
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+    .owner-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-muted); }
+    .initials {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-h2 {
+      font-family: &#39;Alegreya&#39;, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .body-copy { font-size: 15px; color: var(--ink-muted); line-height: 1.6; }
+
+    .skills-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-card);
+    }
+
+    /* Open Role Cards */
+    .role-card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .role-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .role-title { font-family: &#39;Alegreya&#39;, serif; font-size: 19px; font-weight: 700; }
+    .role-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Side Column Details */
+    .kv-list { display: flex; flex-direction: column; gap: 10px; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .kv-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    /* Apply Form + Sign-in Guidance */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12.5px; font-weight: 700; color: var(--ink-primary); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: &#39;PT Sans&#39;, sans-serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .control:focus {
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24);
+    }
+    .signin-callout {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .header-inner { flex-wrap: wrap; gap: 12px; }
+      .nav-links { display: none; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .rally-title { font-size: 30px; }
+      .header-actions, .role-foot { flex-wrap: wrap; }
+    }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-coral: #FE694C;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 1024px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    /* Public Header */
+    .site-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-page); }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 26px; font-weight: 800; line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-block { width: 100%; padding: 10px 16px; font-size: 14.5px; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 22px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .back-link {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-evergreen);
+      text-decoration: none;
+    }
+
+    /* Two-column Detail Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 28px;
+      padding-bottom: 56px;
+      align-items: start;
+    }
+    .main-col { display: flex; flex-direction: column; gap: 22px; }
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rally-title {
+      font-family: 'Alegreya', serif;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+    .owner-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-muted); }
+    .initials {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-h2 {
+      font-family: 'Alegreya', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .body-copy { font-size: 15px; color: var(--ink-muted); line-height: 1.6; }
+
+    .skills-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-card);
+    }
+
+    /* Open Role Cards */
+    .role-card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .role-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .role-title { font-family: 'Alegreya', serif; font-size: 19px; font-weight: 700; }
+    .role-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Side Column Details */
+    .kv-list { display: flex; flex-direction: column; gap: 10px; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .kv-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    /* Apply Form + Sign-in Guidance */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12.5px; font-weight: 700; color: var(--ink-primary); }
+    .control {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: 'PT Sans', sans-serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .control:focus {
+      border-color: var(--focus-ring);
+      box-shadow: 0 0 0 2.5px rgba(29, 95, 167, 0.24);
+    }
+    .signin-callout {
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 18px; }
+      .header-inner { flex-wrap: wrap; gap: 12px; }
+      .nav-links { display: none; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .rally-title { font-size: 30px; }
+      .header-actions, .role-foot { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-lockup">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+          <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+          <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+        </svg>
+        <span class="wordmark">Rally</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/discover" class="nav-link active">Discover</a>
+        <a href="/" class="nav-link">How It Works</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/signin" class="btn btn-secondary">Sign In</a>
+        <a href="/rallies/new" class="btn btn-primary">Start a Rally</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/discover" class="back-link">← Back to Discover</a>
+      <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">ILLUSTRATIVE RALLY DETAIL</span>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Left Column: Overview, Skills, Open Roles -->
+      <div class="main-col">
+        <section class="card">
+          <div class="badge-row">
+            <span class="chip" style="background: #F9F0E1; color: #1F1B12; border: 1px solid #CDC6B8;">Open Source</span>
+            <span class="chip" style="background: #DCE5DD; color: #00442D;">Active</span>
+            <span class="chip" style="background: #C0FFD7; color: #002111; border: 1px solid #1B6B46;">Recruiting Open</span>
+          </div>
+
+          <h1 class="rally-title">Solar Weather Station</h1>
+
+          <div class="owner-row">
+            <span class="initials" style="background: #00442D; color: #FFFFFF;">AL</span>
+            <span>Organized by <strong>Ariane Lin</strong></span>
+          </div>
+
+          <p class="body-copy">
+            We are building a low-power, solar-assisted environmental sensor node for community gardens and neighborhood rooftops. The project pairs an open-source PCB layout with reliable sleep-cycle firmware and a weather-resistant enclosure.
+          </p>
+          <p class="body-copy">
+            Our current prototype logs temperature, humidity, and barometric pressure to local flash memory. Next, we are finalizing the power-budget firmware and weatherproof housing before our February field test.
+          </p>
+
+          <div>
+            <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--ink-primary);">Required Skills</div>
+            <div class="skills-row">
+              <span class="skill-chip">Rust</span>
+              <span class="skill-chip">Embedded C</span>
+              <span class="skill-chip">PCB Layout</span>
+              <span class="skill-chip">I2C / SPI</span>
+              <span class="skill-chip">CAD / 3D Print</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Open Roles -->
+        <section class="card">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <h2 class="section-h2">Open Roles</h2>
+            <span style="font-family: &#39;PT Mono&#39;, monospace; font-size: 11px; color: var(--ink-subtle);">2 ROLES · 2 SLOTS REMAINING</span>
+          </div>
+
+          <article class="role-card">
+            <div class="role-head">
+              <h3 class="role-title">Firmware Contributor</h3>
+              <span class="chip" style="background: #FFB840; color: #1F1B12;">1 slot remaining</span>
+            </div>
+            <p style="font-size: 13.5px; color: var(--ink-muted);">
+              Implement I2C sensor polling routines and deep-sleep power transitions in the shared Workspace repository.
+            </p>
+            <div class="role-foot">
+              <div class="skills-row">
+                <span class="skill-chip">Rust</span>
+                <span class="skill-chip">I2C / SPI</span>
+              </div>
+              <button type="button" class="btn btn-secondary">Apply for Role</button>
+            </div>
+          </article>
+
+          <article class="role-card">
+            <div class="role-head">
+              <h3 class="role-title">Enclosure &amp; CAD Designer</h3>
+              <span class="chip" style="background: #FFB840; color: #1F1B12;">1 slot remaining</span>
+            </div>
+            <p style="font-size: 13.5px; color: var(--ink-muted);">
+              Design a ventilated, rain-shielded radiation housing with a top mount for a small 5V solar panel.
+            </p>
+            <div class="role-foot">
+              <div class="skills-row">
+                <span class="skill-chip">CAD / 3D Print</span>
+              </div>
+              <button type="button" class="btn btn-secondary">Apply for Role</button>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- Right Column: Team, Deadlines & Apply to Join -->
+      <aside class="side-col">
+        <!-- Team Capacity & Deadlines -->
+        <section class="card">
+          <h2 class="section-h2">Team &amp; Deadlines</h2>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span style="color: var(--ink-muted);">Team capacity</span>
+              <strong>3 / 5 members</strong>
+            </div>
+            <div class="kv-row">
+              <span style="color: var(--ink-muted);">Application deadline</span>
+              <strong>Jan 18, 2027</strong>
+            </div>
+            <div class="kv-row">
+              <span style="color: var(--ink-muted);">Target milestone</span>
+              <strong>Feb 14, 2027</strong>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px;">
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--ink-primary);">Current Team</span>
+            <div class="member-item">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="initials" style="width: 26px; height: 26px; font-size: 10.5px; background: #00442D; color: #FFFFFF;">AL</span>
+                <span><strong>Ariane Lin</strong></span>
+              </div>
+              <span class="chip" style="background: #DCE5DD; color: #00442D;">Owner</span>
+            </div>
+            <div class="member-item">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="initials" style="width: 26px; height: 26px; font-size: 10.5px; background: #FE694C; color: #1F1B12;">SR</span>
+                <span><strong>Samir Rao</strong></span>
+              </div>
+              <span style="font-size: 12px; color: var(--ink-muted);">PCB Layout</span>
+            </div>
+            <div class="member-item">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="initials" style="width: 26px; height: 26px; font-size: 10.5px; background: #FFB840; color: #1F1B12;">MK</span>
+                <span><strong>Maya Kapoor</strong></span>
+              </div>
+              <span style="font-size: 12px; color: var(--ink-muted);">Testing</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Apply to Join -->
+        <section class="card">
+          <h2 class="section-h2">Apply to Join</h2>
+          <div class="field">
+            <label class="field-label" for="role-select">Role (optional)</label>
+            <select id="role-select" class="control">
+              <option>General Team Application</option>
+              <option>Firmware Contributor (1 slot)</option>
+              <option>Enclosure &amp; CAD Designer (1 slot)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="apply-msg">Short message</label>
+            <textarea id="apply-msg" rows="3" class="control" placeholder="Share what you would like to build with the team..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-block">Apply to Join</button>
+
+          <div class="signin-callout">
+            <strong>Sign in required to apply</strong>
+            <span style="color: var(--ink-muted);">
+              Visitors can browse all public details. <a href="/signin" style="color: var(--brand-evergreen); font-weight: 700;">Sign in to Rally</a> before submitting your application.
+            </span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally — Workspace Tasks (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;0,800;1,600&amp;family=PT+Mono&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="df2d7d307f07a593===
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: &#39;PT Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .app-header { background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: &#39;Alegreya&#39;, serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .avatar-initials { width: 30px; height: 30px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav-link { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 5px 10px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+
+    .wrap { padding: 16px 18px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+    .ws-title { font-family: &#39;Alegreya&#39;, serif; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1.5px solid var(--border-card); }
+    .ws-tab { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-card); }
+    .ws-tab.active { background: var(--brand-evergreen); border-color: var(--brand-evergreen); color: #FFFFFF; }
+
+    .group-head { display: flex; justify-content: space-between; align-items: center; }
+    .group-title { font-family: &#39;Alegreya&#39;, serif; font-size: 20px; font-weight: 700; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .task-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-family: &#39;Alegreya&#39;, serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .task-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+    .status-select { background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 5px 8px; font-family: &#39;PT Sans&#39;, sans-serif; font-size: 12.5px; font-weight: 700; }
+
+    .create-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12px; font-weight: 700; }
+    .field-limit { font-family: &#39;PT Mono&#39;, monospace; font-size: 10px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: &#39;PT Sans&#39;, sans-serif; font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn {
+      font-family: &#39;PT Sans&#39;, sans-serif; font-size: 13.5px; font-weight: 700;
+      padding: 9px 14px; border-radius: 999px; border: 1.5px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); width: auto; padding: 7px 14px; font-size: 13px; }
+    .btn-text { background: transparent; border: none; padding: 4px 6px; font-size: 12px; font-weight: 700; }
+
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .skeleton { height: 10px; border-radius: 5px; background: var(--border-subtle); }
+  ">
+    :root {
+      --bg-page: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --bg-inset: #F9F0E1;
+      --bg-nav-active: #DCE5DD;
+      --ink-primary: #1F1B12;
+      --ink-muted: #4B463C;
+      --ink-subtle: #635E52;
+      --brand-evergreen: #00442D;
+      --brand-marigold: #FFB840;
+      --border-subtle: #EAE1D3;
+      --border-card: #CDC6B8;
+      --border-input: #7C766A;
+      --focus-ring: #1D5FA7;
+      --destructive: #B62419;
+      --destructive-bg: #FFEDEA;
+      --destructive-ink: #690001;
+      --success-bg: #C0FFD7;
+      --success-ink: #002111;
+      --success-border: #1B6B46;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 884px;
+    }
+    .app-header { background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand-lockup { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink-primary); }
+    .wordmark { font-family: 'Alegreya', serif; font-size: 22px; font-weight: 800; line-height: 1; }
+    .avatar-initials { width: 30px; height: 30px; border-radius: 999px; background: var(--brand-evergreen); color: #FFFFFF; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .nav-link { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 5px 10px; border-radius: 999px; }
+    .nav-link.active { background: var(--bg-nav-active); color: var(--brand-evergreen); }
+
+    .wrap { padding: 16px 18px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .back-link { font-size: 13px; font-weight: 700; color: var(--brand-evergreen); text-decoration: none; }
+    .ws-title { font-family: 'Alegreya', serif; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .ws-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1.5px solid var(--border-card); }
+    .ws-tab { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-card); }
+    .ws-tab.active { background: var(--brand-evergreen); border-color: var(--brand-evergreen); color: #FFFFFF; }
+
+    .group-head { display: flex; justify-content: space-between; align-items: center; }
+    .group-title { font-family: 'Alegreya', serif; font-size: 20px; font-weight: 700; }
+    .chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; }
+
+    .task-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-family: 'Alegreya', serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .task-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+    .status-select { background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 5px 8px; font-family: 'PT Sans', sans-serif; font-size: 12.5px; font-weight: 700; }
+
+    .create-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-label { font-size: 12px; font-weight: 700; }
+    .field-limit { font-family: 'PT Mono', monospace; font-size: 10px; color: var(--ink-subtle); }
+    .control { width: 100%; background: var(--bg-card); color: var(--ink-primary); border: 1.5px solid var(--border-input); border-radius: 8px; padding: 8px 10px; font-family: 'PT Sans', sans-serif; font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn {
+      font-family: 'PT Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+      padding: 9px 14px; border-radius: 999px; border: 1.5px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    }
+    .btn-primary { background: var(--brand-evergreen); color: #FFFFFF; border-color: var(--brand-evergreen); }
+    .btn-secondary { background: var(--bg-card); color: var(--ink-primary); border-color: var(--border-input); }
+    .btn-destructive { background: var(--destructive); color: #FFFFFF; border-color: var(--destructive); width: auto; padding: 7px 14px; font-size: 13px; }
+    .btn-text { background: transparent; border: none; padding: 4px 6px; font-size: 12px; font-weight: 700; }
+
+    .state-card { background: var(--bg-card); border: 1.5px solid var(--border-card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .skeleton { height: 10px; border-radius: 5px; background: var(--border-subtle); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <a href="/" class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="4" width="8" height="24" rx="4" fill="#00442D"></rect>
+          <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#FE694C"></path>
+          <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#FFB840"></path>
+        </svg>
+        <span class="wordmark">Rally</span>
+      </a>
+      <span class="avatar-initials">MK</span>
+    </div>
+    <nav class="nav-strip" aria-label="Signed-in navigation">
+      <a href="/discover" class="nav-link">Discover</a>
+      <a href="/my-rallies" class="nav-link active">My Rallies</a>
+      <a href="/applications" class="nav-link">Applications</a>
+      <a href="/invitations" class="nav-link">Invitations</a>
+      <a href="/profile" class="nav-link">Profile</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div>
+      <a href="/my-rallies" class="back-link">← My Rallies</a>
+      <h1 class="ws-title" style="margin-top: 4px;">Solar Weather Station</h1>
+    </div>
+
+    <nav class="ws-tabs" aria-label="Workspace navigation">
+      <a href="#" class="ws-tab">Overview</a>
+      <a href="#" class="ws-tab active">Tasks</a>
+      <a href="#" class="ws-tab">Resources</a>
+      <a href="#" class="ws-tab">Chat</a>
+    </nav>
+
+    <!-- To do -->
+    <section style="display: flex; flex-direction: column; gap: 8px;">
+      <div class="group-head">
+        <h2 class="group-title">To do</h2>
+        <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card);">To do</span>
+      </div>
+      <article class="task-card">
+        <div class="task-top">
+          <h3 class="task-title">Order weatherproof cable glands</h3>
+          <span class="chip" style="background: var(--bg-inset); border: 1px solid var(--border-card);">Low</span>
+        </div>
+        <p style="font-size: 13px; color: var(--ink-muted);">Source PG7 glands for external solar lead.</p>
+        <span style="font-size: 12px; color: var(--ink-muted);">Due Jan 22, 2027</span>
+        <div class="task-controls">
+          <select class="status-select" aria-label="Task status">
+            <option selected>To do</option>
+            <option>In progress</option>
+            <option>Done</option>
+          </select>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="btn-text" style="color: var(--brand-evergreen);">Edit</button>
+            <button type="button" class="btn-text" style="color: var(--destructive);">Delete</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- In progress -->
+    <section style="display: flex; flex-direction: column; gap: 8px;">
+      <div class="group-head">
+        <h2 class="group-title">In progress</h2>
+        <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">In progress</span>
+      </div>
+      <article class="task-card">
+        <div class="task-top">
+          <h3 class="task-title">Calibrate I2C polling</h3>
+          <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">Medium</span>
+        </div>
+        <p style="font-size: 13px; color: var(--ink-muted);">Adjust BME280 sampling interval to reduce wake cycles.</p>
+        <span style="font-size: 12px; color: var(--ink-muted);">Assignee: <strong>Samir Rao</strong> · Due Jan 16</span>
+        <div class="task-controls">
+          <select class="status-select" aria-label="Task status">
+            <option>To do</option>
+            <option selected>In progress</option>
+            <option>Done</option>
+          </select>
+        </div>
+      </article>
+    </section>
+
+    <!-- Done -->
+    <section style="display: flex; flex-direction: column; gap: 8px;">
+      <div class="group-head">
+        <h2 class="group-title">Done</h2>
+        <span class="chip" style="background: var(--success-bg); color: var(--success-ink); border: 1px solid var(--success-border);">Done</span>
+      </div>
+      <article class="task-card">
+        <div class="task-top">
+          <h3 class="task-title">Finalize sensor pinout</h3>
+          <span class="chip" style="background: var(--brand-marigold); color: var(--ink-primary);">Medium</span>
+        </div>
+        <span style="font-size: 12px; color: var(--ink-muted);">Assignee: <strong>Ariane Lin</strong></span>
+        <div class="task-controls">
+          <select class="status-select" aria-label="Task status">
+            <option>To do</option>
+            <option>In progress</option>
+            <option selected>Done</option>
+          </select>
+        </div>
+      </article>
+    </section>
+
+    <!-- Compact Create Task -->
+    <section class="create-card" aria-label="Create task form">
+      <h2 class="group-title">Create Task</h2>
+      <div class="field">
+        <div class="label-row">
+          <label class="field-label" for="m-ttitle">Title</label>
+          <span class="field-limit">Max 200</span>
+        </div>
+        <input id="m-ttitle" type="text" class="control" placeholder="Task title...">
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label class="field-label" for="m-tdesc">Description</label>
+          <span class="field-limit">Max 5000</span>
+        </div>
+        <textarea id="m-tdesc" rows="2" class="control" placeholder="Task details..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="m-tprio">Priority</label>
+          <select id="m-tprio" class="control">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="m-tassign">Assignee</label>
+          <select id="m-tassign" class="control">
+            <option>Unassigned</option>
+            <option>Ariane Lin</option>
+            <option>Samir Rao</option>
+            <option>Maya Kapoor</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="m-tdue">Due Date (optional)</label>
+        <input id="m-tdue" type="date" class="control">
+      </div>
+      <button type="submit" class="btn btn-primary">Create Task</button>
+    </section>
+
+    <!-- States -->
+    <div style="border-top: 1px solid var(--border-card); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+      <span class="field-limit">STATES: EMPTY · LOADING · ERROR</span>
+      <div class="state-card" style="text-align: center;">
+        <strong style="font-family: &#39;Alegreya&#39;, serif; font-size: 17px;">No tasks yet</strong>
+      </div>
+      <div class="state-card">
+        <div class="skeleton" style="width: 60%; height: 14px;"></div>
+        <div class="skeleton" style="width: 100%;"></div>
+      </div>
+      <div class="state-card" style="background: var(--destructive-bg); border-color: var(--destructive);">
+        <strong style="font-size: 13.5px; color: var(--destructive-ink);">Could not load tasks</strong>
+        <button type="button" class="btn btn-destructive">Retry</button>
+      </div>
+    </div>
+  </main>
+
+
+</body></html>
