@@ -34,6 +34,7 @@ interface AuthContextValue {
   user: UserIdentityResponse | null;
   isAuthenticated: boolean;
   isInitializing: boolean;
+  oauthProviders: string[];
   signIn: (payload: LoginRequest) => Promise<AuthResponse>;
   signUp: (payload: RegisterRequest) => Promise<AuthResponse>;
   signOut: () => Promise<void>;
@@ -45,6 +46,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserIdentityResponse | null>(null);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
+  const [oauthProviders, setOauthProviders] = useState<string[]>([]);
 
   useEffect(() => {
     const unsubInvalidate = onAuthInvalidated(() => {
@@ -75,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
 
         setCsrfToken(session.csrfToken);
+        setOauthProviders(session.oauthProviders ?? []);
 
         if (session.authenticated && session.user) {
           setSessionActiveHint(true);
@@ -165,12 +168,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isAuthenticated: Boolean(user),
       isInitializing,
+      oauthProviders,
       signIn,
       signUp,
       signOut,
       syncUserProfile,
     }),
-    [user, isInitializing, signIn, signUp, signOut, syncUserProfile]
+    [user, isInitializing, oauthProviders, signIn, signUp, signOut, syncUserProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,4 +1,5 @@
 const PENDING_INTENT_KEY = 'rally.pendingIntent';
+const OAUTH_RETURN_KEY = 'rally.oauthReturnTo';
 
 export interface ApplyPendingIntent {
   type: 'apply';
@@ -70,4 +71,22 @@ export function isPublicRallyDetailPath(from?: string): boolean {
   if (!from) return false;
   const pathname = from.split(/[?#]/)[0];
   return /^\/rallies\/(?!new$)[^/]+$/.test(pathname);
+}
+
+export function saveOAuthReturnTo(from?: string): void {
+  try {
+    sessionStorage.setItem(OAUTH_RETURN_KEY, getSafeAuthRedirectTarget(from));
+  } catch {
+    // Ignore storage failures in restricted browsing contexts
+  }
+}
+
+export function consumeOAuthReturnTo(): string {
+  try {
+    const raw = sessionStorage.getItem(OAUTH_RETURN_KEY);
+    sessionStorage.removeItem(OAUTH_RETURN_KEY);
+    return getSafeAuthRedirectTarget(raw ?? undefined);
+  } catch {
+    return '/my-rallies';
+  }
 }

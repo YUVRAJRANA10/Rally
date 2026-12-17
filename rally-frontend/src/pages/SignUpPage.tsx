@@ -4,6 +4,7 @@ import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { getSafeAuthRedirectTarget, type AuthRedirectState } from '../auth/pendingIntent';
 import { ErrorBanner } from '../components/Feedback';
+import { GoogleAuthButton } from '../components/GoogleAuthButton';
 
 export function SignUpPage() {
   const { signUp } = useAuth();
@@ -99,6 +100,8 @@ export function SignUpPage() {
       )}
 
       {serverError && <ErrorBanner title="Registration failed" message={serverError} />}
+
+      <GoogleAuthButton redirectFrom={redirectState?.from} />
 
       <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div className="field">

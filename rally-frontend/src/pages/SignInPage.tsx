@@ -1,15 +1,30 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { getSafeAuthRedirectTarget, type AuthRedirectState } from '../auth/pendingIntent';
 import { ErrorBanner } from '../components/Feedback';
+import { GoogleAuthButton } from '../components/GoogleAuthButton';
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  cancelled: 'Google sign-in was cancelled before finishing.',
+  account_disabled: 'Your Rally account is currently disabled.',
+  unverified_email: 'Your Google account must have a verified primary email address.',
+  session_missing: 'Google sign-in finished, but no session cookie was received. Please try again.',
+  oauth_failed: 'Unable to complete Google sign-in right now. Please try again.',
+  provider_error: 'Unable to verify Google account details.',
+};
 
 export function SignInPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const redirectState = location.state as AuthRedirectState | null;
+  const oauthErrorCode = searchParams.get('oauth_error') ?? '';
+  const oauthErrorMessage = oauthErrorCode
+    ? OAUTH_ERROR_MESSAGES[oauthErrorCode] ?? 'Google sign-in could not be completed.'
+    : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -78,7 +93,11 @@ export function SignInPage() {
         </div>
       )}
 
-      {serverError && <ErrorBanner title="Sign in failed" message={serverError} />}
+      {(serverError || oauthErrorMessage) && (
+        <ErrorBanner title="Sign in failed" message={serverError ?? oauthErrorMessage!} />
+      )}
+
+      <GoogleAuthButton redirectFrom={redirectState?.from} />
 
       <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div className="field">

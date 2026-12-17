@@ -92,6 +92,7 @@ export interface SessionStatusResponse {
   canRefresh: boolean;
   user: UserIdentityResponse | null;
   csrfToken: string;
+  oauthProviders?: string[];
 }
 
 export interface RegisterRequest {

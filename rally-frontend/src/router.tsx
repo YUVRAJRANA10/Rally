@@ -25,6 +25,10 @@ const BuilderProfilePage = lazyPage(
 );
 const SignInPage = lazyPage(() => import('./pages/SignInPage'), 'SignInPage');
 const SignUpPage = lazyPage(() => import('./pages/SignUpPage'), 'SignUpPage');
+const OAuthCallbackPage = lazyPage(
+  () => import('./pages/OAuthCallbackPage'),
+  'OAuthCallbackPage'
+);
 const MyRalliesPage = lazyPage(() => import('./pages/MyRalliesPage'), 'MyRalliesPage');
 const MyApplicationsPage = lazyPage(
   () => import('./pages/MyApplicationsPage'),
@@ -91,6 +95,10 @@ export function AppRoutes() {
         </Route>
 
         {/* Focused authentication routes */}
+        <Route element={<AuthLayout />}>
+          <Route path="oauth/callback" element={<OAuthCallbackPage />} />
+        </Route>
+
         <Route element={<RedirectIfAuthenticated />}>
           <Route element={<AuthLayout />}>
             <Route path="signin" element={<SignInPage />} />
