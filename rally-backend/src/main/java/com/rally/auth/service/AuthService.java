@@ -64,13 +64,12 @@ public class AuthService {
             throw new DisabledException("Account is disabled");
         }
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (user.getPasswordHash() == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid email or password");
         }
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
-        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
-        return buildIssuedSession(user, summary.displayName(), summary.username(), refreshToken);
+        return issueSessionForUser(user, summary.displayName(), summary.username());
     }
 
     @Transactional(noRollbackFor = {RefreshTokenReuseException.class, DisabledException.class})
@@ -143,6 +142,11 @@ public class AuthService {
         UserProfile profile = profileService.createInitialProfile(savedUser.getId(), normalizedDisplayName);
         String refreshToken = refreshTokenService.issueRefreshToken(savedUser.getId());
         return buildIssuedSession(savedUser, profile.getDisplayName(), profile.getUsername(), refreshToken);
+    }
+
+    public IssuedAuthSession issueSessionForUser(User user, String displayName, String username) {
+        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
+        return buildIssuedSession(user, displayName, username, refreshToken);
     }
 
     private IssuedAuthSession buildIssuedSession(User user, String displayName, String username, String refreshToken) {

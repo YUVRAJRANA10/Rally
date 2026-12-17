@@ -43,3 +43,8 @@ rally:
       secure: false
       same-site: Lax
       domain: ""
+    oauth2:
+      frontend-base-url: ${OAUTH2_FRONTEND_BASE_URL:http://localhost:5173}
+      google:
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}

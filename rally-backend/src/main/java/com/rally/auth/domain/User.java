@@ -24,7 +24,7 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 72)
+    @Column(name = "password_hash", length = 72)
     private String passwordHash;
 
     @Column(name = "is_active", nullable = false)
@@ -43,6 +43,14 @@ public class User {
         this.email = email;
         this.passwordHash = passwordHash;
         this.active = true;
+    }
+
+    public static User createOAuthUser(String email) {
+        return new User(email, null);
+    }
+
+    public boolean hasPassword() {
+        return passwordHash != null;
     }
 
     @PrePersist

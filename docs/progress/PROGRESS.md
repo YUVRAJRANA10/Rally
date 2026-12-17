@@ -92,6 +92,17 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 - React frontend updated with `@username` display across profiles, Rally Detail, Applications, Invitations, Workspace Overview/Tasks/Resources/Chat, `/u/:username` public profile links, route `React.lazy` code-splitting, animated orbital hero, and `scrollbar-gutter: stable`; `tsc -b` and `vite build` succeeded cleanly
 - Automated suites: Backend H2 **66/66 passed**, PostgreSQL 18.4 concurrency suite (`pgtest` on `rally_test`) **9/9 passed**, Frontend Vitest (`npm test`) **4 files / 11 tests passed**
 
+### Google OAuth 2.0 Sign-In / Sign-Up & Account Linking (`V15`) ✅
+**Completed:** 2026-12-18
+**Verified:**
+- Flyway migration `V15__add_oauth_support.sql` makes `users.password_hash` nullable and creates `user_oauth_accounts` (`UNIQUE (provider, provider_user_id)` and `UNIQUE (user_id, provider)`); applied cleanly on local PostgreSQL 18.4 (`rally_test` `pgtest` profile, `now at version v15`) and validated by Hibernate `ddl-auto: validate`
+- `OAuth2ClientConfig` activates Google OAuth (`ClientRegistrationRepository`) conditionally when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are non-blank, keeping local boots and tests working cleanly with no credentials configured; `GET /api/v1/auth/session` exposes active providers via `oauthProviders`
+- `CookieOAuth2AuthorizationRequestRepository` preserves strict `SessionCreationPolicy.STATELESS` with an HMAC-SHA256 signed HttpOnly JSON cookie (`rally_oauth2_auth_request`), `OAuth2AuthService` links existing active accounts by verified Google email (or creates a passwordless user + `@username` + optional avatar URL), and `/api/**` stays `401` JSON rather than redirecting to Google
+- Frontend adds `/oauth/callback` (`OAuthCallbackPage`), conditional `GoogleAuthButton` on `/signin` and `/signup`, `?oauth_error` messaging on `/signin`, and `sessionStorage` return-URL restoration (`saveOAuthReturnTo` / `consumeOAuthReturnTo`)
+- Automated H2 suite (`.\mvnw.cmd test`): **71/71 passed** (0 failures, 0 errors, 0 skipped), including `OAuth2AuthServiceTest`, `CookieOAuth2AuthorizationRequestRepositoryTest`, `OAuth2SecurityIntegrationTest`, `AuthServiceTest`, and `GlobalExceptionHandlerTest`
+- PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** (`6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
+- Frontend Vitest (`npm test`): **5/5 files, 14/14 tests passed** (including `OAuthUI.test.tsx`); `tsc -b --noEmit` and `npm run build` passed
+
 ---
 
 ## Known Issues & Test Constraints
@@ -119,4 +130,4 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 
 ## Next Step
 
-Begin Frontend (`rally-frontend/`) integration or Phase 6 (CI/CD & Production Deployment).
+Configure local `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars if testing Google Sign-In end-to-end, then proceed with Phase 6 (CI/CD & Production Deployment).

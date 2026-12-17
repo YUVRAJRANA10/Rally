@@ -47,9 +47,22 @@ public class ProfileService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public UserProfile createInitialProfile(UUID userId, String displayName) {
+        return createInitialProfile(userId, displayName, null);
+    }
+
+    /**
+     * Creates the initial profile with an optional initial avatar URL (used for OAuth sign-ups).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public UserProfile createInitialProfile(UUID userId, String displayName, String initialAvatarUrl) {
         String normalizedDisplayName = displayName.trim();
         String username = generateUniqueUsername(normalizedDisplayName, userId);
         UserProfile profile = new UserProfile(userId, normalizedDisplayName, username);
+        String normalizedAvatar = normalizeOptional(initialAvatarUrl);
+        if (normalizedAvatar != null && normalizedAvatar.length() <= 2048
+                && normalizedAvatar.matches("^https?://.*")) {
+            profile.setAvatarUrl(normalizedAvatar);
+        }
         return profileRepository.save(profile);
     }
 

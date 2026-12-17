@@ -13,10 +13,12 @@ import com.rally.shared.security.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,10 +37,15 @@ public class AuthController {
 
     private final AuthService authService;
     private final AuthCookieService authCookieService;
+    private final ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider;
 
-    public AuthController(AuthService authService, AuthCookieService authCookieService) {
+    public AuthController(
+            AuthService authService,
+            AuthCookieService authCookieService,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider) {
         this.authService = authService;
         this.authCookieService = authCookieService;
+        this.clientRegistrationProvider = clientRegistrationProvider;
     }
 
     @GetMapping("/csrf")
@@ -54,6 +62,7 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse response,
             CsrfToken csrfToken) {
+        List<String> oauthProviders = enabledOAuthProviders();
         Optional<UUID> currentUserId = SecurityUtils.getOptionalCurrentUserId();
         if (currentUserId.isPresent()) {
             try {
@@ -62,7 +71,8 @@ public class AuthController {
                         true,
                         true,
                         identity,
-                        csrfToken.getToken()
+                        csrfToken.getToken(),
+                        oauthProviders
                 ));
             } catch (AuthenticationException | NotFoundException ex) {
                 authCookieService.clearAuthCookies(response);
@@ -70,7 +80,8 @@ public class AuthController {
                         false,
                         false,
                         null,
-                        csrfToken.getToken()
+                        csrfToken.getToken(),
+                        oauthProviders
                 ));
             }
         }
@@ -88,8 +99,17 @@ public class AuthController {
                 false,
                 canRefresh,
                 null,
-                csrfToken.getToken()
+                csrfToken.getToken(),
+                oauthProviders
         ));
+    }
+
+    private List<String> enabledOAuthProviders() {
+        ClientRegistrationRepository repo = clientRegistrationProvider.getIfAvailable();
+        if (repo != null && repo.findByRegistrationId("google") != null) {
+            return List.of("google");
+        }
+        return List.of();
     }
 
     @PostMapping("/register")

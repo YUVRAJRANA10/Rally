@@ -186,7 +186,7 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Should reject disabled user on login")
+    @DisplayName("Should reject disabled user or passwordless OAuth user on login")
     void loginDisabledUser() {
         User user = new User("alice@example.com", passwordEncoder.encode("StrongPass123"));
         user.setActive(false);
@@ -194,6 +194,12 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.loginSession(new LoginRequest("alice@example.com", "StrongPass123")))
                 .isInstanceOf(DisabledException.class);
+
+        User oauthOnly = User.createOAuthUser("oauth@example.com");
+        when(userRepository.findByEmail("oauth@example.com")).thenReturn(Optional.of(oauthOnly));
+
+        assertThatThrownBy(() -> authService.loginSession(new LoginRequest("oauth@example.com", "AnyPass123")))
+                .isInstanceOf(BadCredentialsException.class);
     }
 
     @Test

@@ -25,6 +25,9 @@ rally:
     cookie:
       secure: false
       same-site: Lax
+    # Optional Google OAuth 2.0 (see application.yml defaults):
+    # Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET env vars to enable "Continue with Google".
+    # Set OAUTH2_FRONTEND_BASE_URL (default http://localhost:5173) if frontend dev origin differs.
 
 logging:
   level:
