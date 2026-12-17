@@ -1,0 +1,47 @@
+:root {
+  /* Surfaces (sourced from public/brand/tokens.json) */
+  --bg-page: #FFF8F0;
+  --bg-card: #FFFFFF;
+  --bg-inset: #F9F0E1;
+  --bg-nav-active: #DCE5DD;
+
+  /* Ink */
+  --ink-primary: #1F1B12;
+  --ink-muted: #4B463C;
+  --ink-subtle: #635E52;
+
+  /* Brand */
+  --brand-evergreen: #00442D;
+  --brand-evergreen-hover: #003523;
+  --brand-evergreen-ink: #FFFFFF;
+  --brand-coral: #FE694C;
+  --brand-coral-ink: #1F1B12;
+  --brand-marigold: #FFB840;
+  --brand-marigold-ink: #1F1B12;
+
+  /* Borders & Focus */
+  --border-subtle: #EAE1D3;
+  --border-card: #CDC6B8;
+  --border-input: #7C766A;
+  --focus-ring: #1D5FA7;
+
+  /* Semantic */
+  --destructive: #B62419;
+  --destructive-bg: #FFEDEA;
+  --destructive-ink: #690001;
+  --success-bg: #C0FFD7;
+  --success-ink: #002111;
+  --success-border: #1B6B46;
+
+  /* Typography */
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-body: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'PT Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-card: 14px;
+  --radius-card-lg: 16px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+  --radius-pill: 999px;
+}

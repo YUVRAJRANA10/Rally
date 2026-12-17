@@ -1,0 +1,8 @@
+<svg width="128" height="34" viewBox="0 0 128 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(0, 1)">
+    <rect x="4" y="4" width="8" height="24" rx="4" fill="#1F1B12"/>
+    <path d="M14 4H19.5C23.6421 4 27 7.35786 27 11.5C27 15.6421 23.6421 19 19.5 19H14V4Z" fill="#1F1B12"/>
+    <path d="M14 20.5H21L27 28H19L14 21.5V20.5Z" fill="#1F1B12"/>
+  </g>
+  <text x="42" y="26" fill="#1F1B12" font-family="Alegreya, Georgia, serif" font-size="30" font-weight="800" letter-spacing="-0.6">Rally</text>
+</svg>
