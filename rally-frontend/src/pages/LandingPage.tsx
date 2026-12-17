@@ -8,44 +8,114 @@ function CollectiveRIllustration() {
     <div className="hero-visual" aria-label="Independent builder pieces forming the Rally mark">
       <svg
         width="100%"
-        height="260"
-        viewBox="0 0 360 260"
+        height="268"
+        viewBox="0 0 360 268"
         fill="none"
         role="img"
         aria-labelledby="hero-svg-title"
-        style={{ maxWidth: 360 }}
+        className="hero-orbit-svg"
+        style={{ maxWidth: 372 }}
       >
         <title id="hero-svg-title">
-          Independent builder nodes connecting into the three-part Rally R team emblem
+          Independent builder nodes orbiting and connecting into the three-part Rally R team emblem
         </title>
 
-        {/* Orbit guide rings */}
-        <circle
-          cx="180"
-          cy="130"
-          r="98"
-          stroke="#CDC6B8"
-          strokeWidth="1.5"
-          strokeDasharray="5 6"
-        />
-        <circle cx="180" cy="130" r="64" stroke="#EAE1D3" strokeWidth="1.5" />
+        {/* Outer spiraling rim + orbital role nodes */}
+        <g className="hero-orbit-outer">
+          <circle
+            cx="180"
+            cy="134"
+            r="108"
+            stroke="#BEB3A0"
+            strokeWidth="1.5"
+            strokeDasharray="6 7"
+          />
+          <path
+            d="M 180 26 A 108 108 0 0 1 284 106"
+            stroke="#00442D"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d="M 76 162 A 108 108 0 0 1 132 38"
+            stroke="#FE694C"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <circle cx="180" cy="26" r="5" fill="#00442D" />
+          <circle cx="274" cy="188" r="4.5" fill="#FFB840" />
+          <circle cx="84" cy="182" r="4.5" fill="#FE694C" />
+        </g>
 
-        {/* Connection lines */}
-        <line x1="68" y1="62" x2="146" y2="86" stroke="#7C766A" strokeWidth="1.5" strokeDasharray="3 4" />
-        <line x1="292" y1="68" x2="210" y2="96" stroke="#7C766A" strokeWidth="1.5" strokeDasharray="3 4" />
-        <line x1="284" y1="194" x2="206" y2="166" stroke="#7C766A" strokeWidth="1.5" strokeDasharray="3 4" />
+        {/* Counter-rotating mid dashed rim */}
+        <g className="hero-orbit-mid">
+          <circle
+            cx="180"
+            cy="134"
+            r="84"
+            stroke="#C9BFA9"
+            strokeWidth="1.5"
+            strokeDasharray="10 6 3 6"
+          />
+        </g>
+
+        {/* Inner subtle ring */}
+        <g className="hero-orbit-inner">
+          <circle
+            cx="180"
+            cy="134"
+            r="64"
+            stroke="#DED4C3"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+        </g>
+
+        {/* Animated dashed connection lines flowing inward */}
+        <line
+          x1="72"
+          y1="62"
+          x2="148"
+          y2="92"
+          stroke="#6D665B"
+          strokeWidth="1.75"
+          strokeDasharray="4 5"
+          className="hero-tether"
+        />
+        <line
+          x1="288"
+          y1="70"
+          x2="210"
+          y2="98"
+          stroke="#6D665B"
+          strokeWidth="1.75"
+          strokeDasharray="4 5"
+          className="hero-tether hero-tether-delay"
+        />
+        <line
+          x1="280"
+          y1="196"
+          x2="206"
+          y2="168"
+          stroke="#6D665B"
+          strokeWidth="1.75"
+          strokeDasharray="4 5"
+          className="hero-tether"
+        />
 
         {/* Central assembled Collective R mark */}
-        <g transform="translate(132, 66)">
+        <g transform="translate(132, 70)" className="hero-center-emblem">
           <rect
             x="-12"
             y="-12"
             width="120"
             height="152"
-            rx="20"
+            rx="22"
             fill="#FFFFFF"
-            stroke="#CDC6B8"
-            strokeWidth="1.5"
+            stroke="#BDB2A0"
+            strokeWidth="1.75"
           />
           {/* Spine (Evergreen) */}
           <rect x="16" y="16" width="24" height="96" rx="12" fill="#00442D" />
@@ -58,50 +128,56 @@ function CollectiveRIllustration() {
           <path d="M46 76H70L90 112H63L46 84V76Z" fill="#FFB840" />
         </g>
 
-        {/* Satellite builder chips */}
-        <g transform="translate(26, 36)">
-          <rect width="74" height="32" rx="16" fill="#00442D" />
-          <text
-            x="37"
-            y="20"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontFamily="'PT Sans', sans-serif"
-            fontSize="12"
-            fontWeight="700"
-          >
-            Backend
-          </text>
+        {/* Satellite builder chips with subtle staggered float */}
+        <g transform="translate(24, 38)">
+          <g className="hero-node hero-node-1">
+            <rect width="76" height="32" rx="16" fill="#00442D" />
+            <text
+              x="38"
+              y="20"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontFamily="'PT Sans', sans-serif"
+              fontSize="12"
+              fontWeight="700"
+            >
+              Backend
+            </text>
+          </g>
         </g>
 
-        <g transform="translate(256, 42)">
-          <rect width="78" height="32" rx="16" fill="#FE694C" />
-          <text
-            x="39"
-            y="20"
-            textAnchor="middle"
-            fill="#1F1B12"
-            fontFamily="'PT Sans', sans-serif"
-            fontSize="12"
-            fontWeight="700"
-          >
-            Design
-          </text>
+        <g transform="translate(254, 44)">
+          <g className="hero-node hero-node-2">
+            <rect width="78" height="32" rx="16" fill="#FE694C" />
+            <text
+              x="39"
+              y="20"
+              textAnchor="middle"
+              fill="#1F1B12"
+              fontFamily="'PT Sans', sans-serif"
+              fontSize="12"
+              fontWeight="700"
+            >
+              Design
+            </text>
+          </g>
         </g>
 
-        <g transform="translate(252, 182)">
-          <rect width="84" height="32" rx="16" fill="#FFB840" />
-          <text
-            x="42"
-            y="20"
-            textAnchor="middle"
-            fill="#1F1B12"
-            fontFamily="'PT Sans', sans-serif"
-            fontSize="12"
-            fontWeight="700"
-          >
-            Frontend
-          </text>
+        <g transform="translate(250, 184)">
+          <g className="hero-node hero-node-3">
+            <rect width="84" height="32" rx="16" fill="#FFB840" />
+            <text
+              x="42"
+              y="20"
+              textAnchor="middle"
+              fill="#1F1B12"
+              fontFamily="'PT Sans', sans-serif"
+              fontSize="12"
+              fontWeight="700"
+            >
+              Frontend
+            </text>
+          </g>
         </g>
       </svg>
 
