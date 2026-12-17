@@ -1,0 +1,174 @@
+export type RallyCategory = 'HACKATHON' | 'ACADEMIC' | 'STARTUP' | 'OPEN_SOURCE';
+
+export type RallyStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'ARCHIVED';
+
+export type RecruitmentStatus = 'OPEN' | 'CLOSED';
+
+export type RallyMemberRole = 'OWNER' | 'MEMBER';
+
+export type ApplicationStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
+
+export interface UserIdentityResponse {
+  id: string;
+  email: string;
+  displayName: string;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: UserIdentityResponse;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  displayName: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface FieldViolation {
+  field: string;
+  message: string;
+}
+
+export interface ErrorResponse {
+  status: number;
+  error: string;
+  message: string;
+  path: string;
+  timestamp: string;
+  violations?: FieldViolation[] | null;
+}
+
+export interface SkillResponse {
+  id: number;
+  name: string;
+}
+
+export interface OwnerSummary {
+  id: string;
+  displayName: string;
+}
+
+export interface OpenRoleResponse {
+  id: string;
+  title: string;
+  description: string | null;
+  slotsTotal: number;
+  slotsFilled: number;
+  slotsAvailable: number;
+  isFilled: boolean;
+  requiredSkills: SkillResponse[];
+}
+
+export interface MemberResponse {
+  userId: string;
+  displayName: string;
+  role: RallyMemberRole;
+  joinedAt: string;
+}
+
+export interface RallySummaryResponse {
+  id: string;
+  title: string;
+  owner: OwnerSummary;
+  category: RallyCategory;
+  status: RallyStatus;
+  recruitmentStatus: RecruitmentStatus;
+  maxMembers: number;
+  currentMemberCount: number;
+  recruitmentDeadline: string | null;
+  projectDeadline: string | null;
+  openRoles: OpenRoleResponse[];
+  createdAt: string;
+}
+
+export interface RallyResponse {
+  id: string;
+  title: string;
+  description: string;
+  owner: OwnerSummary;
+  category: RallyCategory;
+  status: RallyStatus;
+  recruitmentStatus: RecruitmentStatus;
+  maxMembers: number;
+  currentMemberCount: number;
+  recruitmentDeadline: string | null;
+  projectDeadline: string | null;
+  isPublic: boolean;
+  isMember: boolean;
+  currentUserRole: RallyMemberRole | null;
+  openRoles: OpenRoleResponse[];
+  members: MemberResponse[] | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PagedResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
+}
+
+export interface ApplicationResponse {
+  id: string;
+  rallyId: string;
+  rallyTitle: string;
+  applicantId: string;
+  applicantDisplayName: string;
+  openRoleId: string | null;
+  openRoleTitle: string | null;
+  message: string | null;
+  status: ApplicationStatus;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmitApplicationRequest {
+  openRoleId?: string | null;
+  message?: string | null;
+}
+
+export interface OpenRoleRequest {
+  title: string;
+  description: string | null;
+  slotsTotal: number;
+  requiredSkillIds: number[];
+}
+
+export interface CreateRallyRequest {
+  title: string;
+  description: string;
+  category: RallyCategory;
+  maxMembers: number;
+  recruitmentDeadline: string | null;
+  projectDeadline: string | null;
+  isPublic: boolean;
+  openRoles: OpenRoleRequest[];
+}
+
+export type UpdateRallyRequest = CreateRallyRequest;
+
+export interface RallySearchParams {
+  search?: string;
+  category?: RallyCategory | '';
+  status?: RallyStatus | '';
+  recruitmentStatus?: RecruitmentStatus | '';
+  skillIds?: number[];
+  page?: number;
+  size?: number;
+  sort?: 'newest' | 'deadline';
+}

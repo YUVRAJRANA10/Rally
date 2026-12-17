@@ -1,0 +1,137 @@
+import type {
+  ApplicationStatus,
+  RallyCategory,
+  RallyStatus,
+  RecruitmentStatus,
+} from '../api/types';
+
+export const CATEGORY_OPTIONS: Array<{ value: RallyCategory; label: string; blurb: string }> = [
+  {
+    value: 'HACKATHON',
+    label: 'Hackathon',
+    blurb: '48-hour builds and weekend sprints with fast, clear handoffs.',
+  },
+  {
+    value: 'ACADEMIC',
+    label: 'Academic',
+    blurb: 'Research prototypes, capstones, and course build groups.',
+  },
+  {
+    value: 'STARTUP',
+    label: 'Startup',
+    blurb: 'Early product teams validating an idea toward first users.',
+  },
+  {
+    value: 'OPEN_SOURCE',
+    label: 'Open Source',
+    blurb: 'Shared developer tools, libraries, and community software.',
+  },
+];
+
+const CATEGORY_LABELS: Record<RallyCategory, string> = {
+  HACKATHON: 'Hackathon',
+  ACADEMIC: 'Academic',
+  STARTUP: 'Startup',
+  OPEN_SOURCE: 'Open Source',
+};
+
+const RALLY_STATUS_LABELS: Record<RallyStatus, string> = {
+  ACTIVE: 'Active',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+  ARCHIVED: 'Archived',
+};
+
+const RECRUITMENT_LABELS: Record<RecruitmentStatus, string> = {
+  OPEN: 'Recruiting Open',
+  CLOSED: 'Recruiting Closed',
+};
+
+const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  PENDING: 'Pending Review',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Not Selected',
+  WITHDRAWN: 'Withdrawn',
+};
+
+export function formatCategory(category: RallyCategory): string {
+  return CATEGORY_LABELS[category] ?? category;
+}
+
+/**
+ * Normalizes friendly URL category params (for example `?category=Hackathon` or `open-source`)
+ * into valid backend enum values (`HACKATHON`, `OPEN_SOURCE`, etc.).
+ */
+export function normalizeCategoryParam(raw: string | null): RallyCategory | '' {
+  if (!raw) return '';
+  const normalized = raw.trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (
+    normalized === 'HACKATHON' ||
+    normalized === 'ACADEMIC' ||
+    normalized === 'STARTUP' ||
+    normalized === 'OPEN_SOURCE'
+  ) {
+    return normalized;
+  }
+  return '';
+}
+
+export function formatRallyStatus(status: RallyStatus): string {
+  return RALLY_STATUS_LABELS[status] ?? status;
+}
+
+export function formatRecruitmentStatus(status: RecruitmentStatus): string {
+  return RECRUITMENT_LABELS[status] ?? status;
+}
+
+export function formatApplicationStatus(status: ApplicationStatus): string {
+  return APPLICATION_STATUS_LABELS[status] ?? status;
+}
+
+export function formatDateShort(isoString: string | null | undefined): string {
+  if (!isoString) return 'None set';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'Unknown date';
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
+}
+
+export function getInitials(displayName: string | null | undefined): string {
+  if (!displayName) return '?';
+  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+/**
+ * Converts an ISO-8601 timestamp string from the API into a `YYYY-MM-DDTHH:mm`
+ * local string for `<input type="datetime-local">`.
+ */
+export function isoToLocalDateTimeInput(isoString: string | null | undefined): string {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+/**
+ * Converts a local `<input type="datetime-local">` value back into an ISO-8601 UTC string
+ * expected by Spring `java.time.Instant`, or `null` if blank.
+ */
+export function localDateTimeInputToIso(localValue: string): string | null {
+  const trimmed = localValue.trim();
+  if (!trimmed) return null;
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}
