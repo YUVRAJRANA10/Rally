@@ -46,3 +46,28 @@ export function clearPendingIntent(): void {
     // Ignore storage failures
   }
 }
+
+/**
+ * Ensures post-auth navigation targets stay inside this app and avoid
+ * bouncing back onto /signin or /signup.
+ */
+export function getSafeAuthRedirectTarget(from?: string): string {
+  if (!from || !from.startsWith('/') || from.startsWith('//')) {
+    return '/my-rallies';
+  }
+  const pathname = from.split(/[?#]/)[0];
+  if (pathname === '/signin' || pathname === '/signup') {
+    return '/my-rallies';
+  }
+  return from;
+}
+
+/**
+ * Returns true only for public Rally detail URLs (`/rallies/<id>`), excluding
+ * protected routes such as `/rallies/new`, `/edit`, `/applications`, or `/workspace`.
+ */
+export function isPublicRallyDetailPath(from?: string): boolean {
+  if (!from) return false;
+  const pathname = from.split(/[?#]/)[0];
+  return /^\/rallies\/(?!new$)[^/]+$/.test(pathname);
+}

@@ -1,15 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router';
-import type { AuthRedirectState } from '../auth/pendingIntent';
+import { isPublicRallyDetailPath, type AuthRedirectState } from '../auth/pendingIntent';
 import { BrandLogo } from '../components/BrandLogo';
 
 export function AuthLayout() {
   const location = useLocation();
   const state = location.state as AuthRedirectState | null;
-  const backTarget = state?.from?.startsWith('/rallies/') ? state.from : '/discover';
-  const backLabel = state?.from?.startsWith('/rallies/')
-    ? 'Back to Rally'
-    : 'Back to Discover';
+  const hasPublicRallyBack = isPublicRallyDetailPath(state?.from);
+  const backTarget = hasPublicRallyBack ? (state?.from as string) : '/discover';
+  const backLabel = hasPublicRallyBack ? 'Back to Rally' : 'Back to Discover';
 
   return (
     <div className="app-shell">

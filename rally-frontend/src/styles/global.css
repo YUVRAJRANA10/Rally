@@ -782,7 +782,7 @@ textarea:focus-visible {
   border-radius: var(--radius-card);
   padding: 18px;
   display: grid;
-  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 24px;
 }
@@ -1802,6 +1802,17 @@ textarea:focus-visible {
   flex-wrap: wrap;
 }
 
+@media (max-width: 1024px) {
+  .nav-links,
+  .desktop-only {
+    display: none;
+  }
+
+  .header-menu-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 960px) {
   .filter-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1836,12 +1847,11 @@ textarea:focus-visible {
     padding: 14px 18px;
   }
 
-  .nav-links,
-  .desktop-only {
+  .ws-tabs {
     display: none;
   }
 
-  .mobile-menu-btn {
+  .ws-menu-btn {
     display: inline-flex;
   }
 

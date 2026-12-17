@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import type { AuthRedirectState } from '../auth/pendingIntent';
+import { getSafeAuthRedirectTarget, type AuthRedirectState } from '../auth/pendingIntent';
 import { ErrorBanner } from '../components/Feedback';
 
 export function SignInPage() {
@@ -39,7 +39,7 @@ export function SignInPage() {
     setIsSubmitting(true);
     try {
       await signIn({ email: email.trim(), password });
-      navigate(redirectState?.from || '/my-rallies', { replace: true });
+      navigate(getSafeAuthRedirectTarget(redirectState?.from), { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         const mapped: Record<string, string> = {};

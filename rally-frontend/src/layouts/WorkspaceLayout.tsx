@@ -182,7 +182,7 @@ export function WorkspaceLayout() {
           )}
           <button
             type="button"
-            className="mobile-menu-btn"
+            className="mobile-menu-btn ws-menu-btn"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open workspace sections"
           >
@@ -191,7 +191,7 @@ export function WorkspaceLayout() {
         </div>
       </div>
 
-      <nav className="ws-tabs nav-links" aria-label="Workspace navigation">
+      <nav className="ws-tabs" aria-label="Workspace navigation">
         {workspaceTabs.map((tab) => (
           <NavLink
             key={tab.to}

@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import type { AuthRedirectState } from '../auth/pendingIntent';
+import { getSafeAuthRedirectTarget, type AuthRedirectState } from '../auth/pendingIntent';
 
 export function RequireAuth() {
   const { isAuthenticated, isInitializing } = useAuth();
@@ -47,7 +47,7 @@ export function RedirectIfAuthenticated() {
 
   if (isAuthenticated) {
     const state = location.state as AuthRedirectState | null;
-    const destination = state?.from || '/my-rallies';
+    const destination = getSafeAuthRedirectTarget(state?.from);
     return <Navigate to={destination} replace state={state} />;
   }
 

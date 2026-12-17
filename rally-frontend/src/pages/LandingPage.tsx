@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
 function CollectiveRIllustration() {
@@ -115,6 +116,8 @@ function CollectiveRIllustration() {
 }
 
 export function LandingPage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <>
       <section className="hero">
@@ -271,7 +274,7 @@ export function LandingPage() {
                 Explore Discover
               </Link>
               <Link
-                to="/signup"
+                to={isAuthenticated ? '/my-rallies' : '/signup'}
                 className="btn btn-lg"
                 style={{
                   background: 'transparent',
@@ -279,7 +282,7 @@ export function LandingPage() {
                   borderColor: 'rgba(255,255,255,0.55)',
                 }}
               >
-                Create Account
+                {isAuthenticated ? 'Open My Rallies' : 'Create Account'}
               </Link>
             </div>
           </div>

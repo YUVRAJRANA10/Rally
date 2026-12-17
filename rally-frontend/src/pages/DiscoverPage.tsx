@@ -222,6 +222,24 @@ export function DiscoverPage() {
         </div>
 
         <div className="field">
+          <label className="field-label" htmlFor="discover-status">
+            Rally Status
+          </label>
+          <select
+            id="discover-status"
+            className="control"
+            value={status}
+            onChange={(e) => updateFilters({ status: e.target.value || null })}
+          >
+            <option value="">All Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+
+        <div className="field">
           <label className="field-label" htmlFor="discover-sort">
             Sort by
           </label>
@@ -237,41 +255,20 @@ export function DiscoverPage() {
         </div>
       </form>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-          marginBottom: 18,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <label className="field-label" htmlFor="discover-status">
-            Rally Status:
-          </label>
-          <select
-            id="discover-status"
-            className="control"
-            style={{ width: 'auto', padding: '6px 10px', fontSize: 13.5 }}
-            value={status}
-            onChange={(e) => updateFilters({ status: e.target.value || null })}
-          >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
-        </div>
-
-        {hasFilters && (
+      {hasFilters && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginTop: -12,
+            marginBottom: 18,
+          }}
+        >
           <button type="button" className="btn-text" onClick={clearAllFilters}>
             Reset all filters
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {ralliesQuery.isPending && <CardSkeletonList count={4} />}
 
