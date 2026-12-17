@@ -7,6 +7,7 @@ import { fetchPublicProfile } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
+import { HandleBadge } from '../components/HandleBadge';
 import {
   formatAvailability,
   formatDateShort,
@@ -164,7 +165,8 @@ export function BuilderProfilePage() {
             <h1 className="page-title" style={{ fontSize: 32, overflowWrap: 'anywhere' }}>
               {profile.displayName}
             </h1>
-            <p style={{ fontSize: 14, color: 'var(--ink-muted)', marginTop: 4 }}>
+            {profile.username && <HandleBadge username={profile.username} />}
+            <p style={{ fontSize: 14, color: 'var(--ink-muted)', marginTop: 6 }}>
               Availability: <strong>{formatAvailability(profile.availability)}</strong>
             </p>
           </div>

@@ -31,6 +31,7 @@ export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
 export interface ProfileResponse {
   userId: string;
   displayName: string;
+  username: string;
   bio: string | null;
   avatarUrl: string | null;
   githubUrl: string | null;
@@ -48,11 +49,13 @@ export interface UpdateProfileRequest {
   portfolioUrl: string | null;
   availability: Availability | null;
   skillIds: number[];
+  username?: string | null;
 }
 
 export interface BuilderSummaryResponse {
   userId: string;
   displayName: string;
+  username: string;
   avatarUrl: string | null;
   availability: Availability | null;
   skills: SkillResponse[];
@@ -69,6 +72,7 @@ export interface UserIdentityResponse {
   id: string;
   email: string;
   displayName: string;
+  username: string;
   createdAt: string;
 }
 

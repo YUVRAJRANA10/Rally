@@ -139,7 +139,7 @@ export function AppHeader() {
                 <Link
                   to="/profile"
                   className="avatar-initials desktop-only"
-                  title={user.displayName}
+                  title={user.username ? `${user.displayName} (@${user.username})` : user.displayName}
                   aria-label={`Profile for ${user.displayName}`}
                 >
                   {getInitials(user.displayName)}
@@ -192,7 +192,8 @@ export function AppHeader() {
             <>
               {user && (
                 <div style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
-                  Signed in as <strong>{user.displayName}</strong>
+                  Signed in as <strong>{user.displayName}</strong>{' '}
+                  {user.username && <span className="mono-meta">@{user.username}</span>}
                 </div>
               )}
               <Link

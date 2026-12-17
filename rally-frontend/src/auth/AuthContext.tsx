@@ -37,7 +37,7 @@ interface AuthContextValue {
   signIn: (payload: LoginRequest) => Promise<AuthResponse>;
   signUp: (payload: RegisterRequest) => Promise<AuthResponse>;
   signOut: () => Promise<void>;
-  syncUserDisplayName: (displayName: string) => void;
+  syncUserProfile: (displayName: string, username?: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -147,10 +147,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const syncUserDisplayName = useCallback((displayName: string) => {
+  const syncUserProfile = useCallback((displayName: string, username?: string) => {
     setUser((prev) => {
       if (!prev) return prev;
-      const next = { ...prev, displayName };
+      const next = {
+        ...prev,
+        displayName,
+        username: username ?? prev.username,
+      };
       broadcastSessionUpdated(next);
       return next;
     });
@@ -164,9 +168,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
-      syncUserDisplayName,
+      syncUserProfile,
     }),
-    [user, isInitializing, signIn, signUp, signOut, syncUserDisplayName]
+    [user, isInitializing, signIn, signUp, signOut, syncUserProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

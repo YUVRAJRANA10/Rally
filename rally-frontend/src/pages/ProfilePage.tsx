@@ -12,6 +12,7 @@ import type {
 import { useAuth } from '../auth/AuthContext';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
+import { HandleBadge } from '../components/HandleBadge';
 import {
   AVAILABILITY_OPTIONS,
   formatAvailability,
@@ -23,12 +24,16 @@ import {
 
 const DISPLAY_NAME_MIN = 2;
 const DISPLAY_NAME_MAX = 80;
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 30;
+const USERNAME_REGEX = /^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$/;
 const BIO_MAX = 2000;
 const URL_MAX = 2048;
 const MAX_SKILLS = 20;
 
 interface ProfileFormState {
   displayName: string;
+  username: string;
   availability: Availability | '';
   bio: string;
   avatarUrl: string;
@@ -39,6 +44,7 @@ interface ProfileFormState {
 
 type ProfileFieldKey =
   | 'displayName'
+  | 'username'
   | 'availability'
   | 'bio'
   | 'avatarUrl'
@@ -52,9 +58,15 @@ function sortSkillsByName(skills: SkillResponse[]): SkillResponse[] {
   return [...skills].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function normalizeUsernameInput(value: string): string {
+  const trimmed = value.trim().toLowerCase();
+  return trimmed.startsWith('@') ? trimmed.slice(1) : trimmed;
+}
+
 function profileToFormState(profile: ProfileResponse): ProfileFormState {
   return {
     displayName: profile.displayName ?? '',
+    username: profile.username ?? '',
     availability: profile.availability ?? '',
     bio: profile.bio ?? '',
     avatarUrl: profile.avatarUrl ?? '',
@@ -72,6 +84,18 @@ function validateProfileForm(form: ProfileFormState): FieldErrors {
     errors.displayName = 'Display name is required.';
   } else if (trimmedName.length < DISPLAY_NAME_MIN || trimmedName.length > DISPLAY_NAME_MAX) {
     errors.displayName = `Display name must be between ${DISPLAY_NAME_MIN} and ${DISPLAY_NAME_MAX} characters.`;
+  }
+
+  const normalizedUsername = normalizeUsernameInput(form.username);
+  if (!normalizedUsername) {
+    errors.username = 'Username is required.';
+  } else if (
+    normalizedUsername.length < USERNAME_MIN ||
+    normalizedUsername.length > USERNAME_MAX ||
+    !USERNAME_REGEX.test(normalizedUsername)
+  ) {
+    errors.username =
+      'Username must be 3–30 lowercase letters, numbers, hyphens, or underscores, and start/end with a letter or number.';
   }
 
   const trimmedBio = form.bio.trim();
@@ -121,7 +145,7 @@ function formatLinkText(url: string): string {
 }
 
 export function ProfilePage() {
-  const { user, isAuthenticated, isInitializing, syncUserDisplayName } = useAuth();
+  const { user, isAuthenticated, isInitializing, syncUserProfile } = useAuth();
   const queryClient = useQueryClient();
   const profileQueryKey = ['my-profile', user?.id ?? 'anon'] as const;
 
@@ -135,6 +159,7 @@ export function ProfilePage() {
   const [debouncedSkillSearch, setDebouncedSkillSearch] = useState('');
 
   const displayNameRef = useRef<HTMLInputElement | null>(null);
+  const usernameRef = useRef<HTMLInputElement | null>(null);
   const bioRef = useRef<HTMLTextAreaElement | null>(null);
   const avatarUrlRef = useRef<HTMLInputElement | null>(null);
   const githubUrlRef = useRef<HTMLInputElement | null>(null);
@@ -195,7 +220,7 @@ export function ProfilePage() {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(profileQueryKey, updated);
-      syncUserDisplayName(updated.displayName);
+      syncUserProfile(updated.displayName, updated.username);
       setBaselineProfile(updated);
       setForm(profileToFormState(updated));
       setFieldErrors({});
@@ -211,6 +236,11 @@ export function ProfilePage() {
           }
         }
         setFieldErrors(mapped);
+      } else if (err instanceof ApiError && err.status === 409) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          username: err.message,
+        }));
       }
     },
   });
@@ -224,6 +254,7 @@ export function ProfilePage() {
     if (!form || !baselineForm) return false;
     return (
       form.displayName !== baselineForm.displayName ||
+      normalizeUsernameInput(form.username) !== baselineForm.username ||
       form.availability !== baselineForm.availability ||
       form.bio !== baselineForm.bio ||
       form.avatarUrl !== baselineForm.avatarUrl ||
@@ -285,6 +316,8 @@ export function ProfilePage() {
   const focusFirstError = (errors: FieldErrors) => {
     if (errors.displayName) {
       displayNameRef.current?.focus();
+    } else if (errors.username) {
+      usernameRef.current?.focus();
     } else if (errors.bio) {
       bioRef.current?.focus();
     } else if (errors.avatarUrl) {
@@ -313,6 +346,7 @@ export function ProfilePage() {
 
     const payload: UpdateProfileRequest = {
       displayName: form.displayName.trim(),
+      username: normalizeUsernameInput(form.username),
       bio: form.bio.trim() || null,
       avatarUrl: trimmedAvatar ? normalizeHttpUrl(trimmedAvatar) : null,
       githubUrl: trimmedGithub ? normalizeHttpUrl(trimmedGithub) : null,
@@ -400,6 +434,8 @@ export function ProfilePage() {
   }
 
   const previewName = form.displayName.trim() || baselineProfile.displayName || 'Builder';
+  const normalizedDraftHandle = normalizeUsernameInput(form.username);
+  const previewUsername = normalizedDraftHandle || baselineProfile.username || 'builder';
   const trimmedAvatarUrl = form.avatarUrl.trim();
   const normalizedPreviewAvatar = trimmedAvatarUrl ? normalizeHttpUrl(trimmedAvatarUrl) : '';
   const showAvatarImage = isValidHttpUrl(normalizedPreviewAvatar) && !avatarLoadError;
@@ -459,7 +495,8 @@ export function ProfilePage() {
               <h2 className="section-h2" style={{ overflowWrap: 'anywhere' }}>
                 {previewName}
               </h2>
-              <p style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+              {previewUsername && <HandleBadge username={previewUsername} />}
+              <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 6 }}>
                 Availability: {formatAvailability(form.availability || null)}
               </p>
             </div>
@@ -552,7 +589,7 @@ export function ProfilePage() {
             }}
           >
             <h2 className="section-h2">Edit Profile</h2>
-            <span className="mono-meta">Display name required · URLs HTTP(S)</span>
+            <span className="mono-meta">Display name & handle required · URLs HTTP(S)</span>
           </div>
 
           {savedNotice && (
@@ -618,27 +655,69 @@ export function ProfilePage() {
               </div>
 
               <div className="field">
-                <label htmlFor="profile-availability" className="field-label">
-                  Availability
-                </label>
-                <select
-                  id="profile-availability"
-                  className={`control${fieldErrors.availability ? ' is-error' : ''}`}
-                  value={form.availability}
-                  onChange={(e) => updateField('availability', e.target.value as Availability | '')}
-                  aria-invalid={Boolean(fieldErrors.availability)}
-                >
-                  <option value="">Not specified</option>
-                  {AVAILABILITY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                {fieldErrors.availability && (
-                  <span className="field-error">{fieldErrors.availability}</span>
+                <div className="label-row">
+                  <label htmlFor="profile-username" className="field-label">
+                    Username
+                  </label>
+                  <span className="mono-meta">
+                    {normalizedDraftHandle.length}/{USERNAME_MAX}
+                  </span>
+                </div>
+                <div className="control-prefix-wrap">
+                  <span className="control-prefix" aria-hidden="true">
+                    @
+                  </span>
+                  <input
+                    ref={usernameRef}
+                    id="profile-username"
+                    type="text"
+                    maxLength={USERNAME_MAX + 5}
+                    className={`control${fieldErrors.username ? ' is-error' : ''}`}
+                    value={form.username}
+                    onChange={(e) => updateField('username', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.username)}
+                    aria-describedby={
+                      fieldErrors.username ? 'profile-username-error' : 'profile-username-hint'
+                    }
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    required
+                  />
+                </div>
+                {fieldErrors.username ? (
+                  <span id="profile-username-error" className="field-error">
+                    {fieldErrors.username}
+                  </span>
+                ) : (
+                  <span id="profile-username-hint" className="field-hint">
+                    Unique 3–30 character handle (a–z, 0–9, -, _). Share @{previewUsername} so Rally owners can invite you.
+                  </span>
                 )}
               </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="profile-availability" className="field-label">
+                Availability
+              </label>
+              <select
+                id="profile-availability"
+                className={`control${fieldErrors.availability ? ' is-error' : ''}`}
+                value={form.availability}
+                onChange={(e) => updateField('availability', e.target.value as Availability | '')}
+                aria-invalid={Boolean(fieldErrors.availability)}
+              >
+                <option value="">Not specified</option>
+                {AVAILABILITY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.availability && (
+                <span className="field-error">{fieldErrors.availability}</span>
+              )}
             </div>
 
             <div className="field">

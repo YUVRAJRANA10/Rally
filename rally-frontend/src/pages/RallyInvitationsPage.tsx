@@ -492,7 +492,7 @@ export function RallyInvitationsPage() {
               <span>Invite a Builder</span>
             </h2>
             <p className="field-hint" style={{ marginTop: 4 }}>
-              Search active Rally accounts by display name or exact email address.
+              Search active Rally accounts by @username, display name, or exact email address.
             </p>
           </div>
 
@@ -529,7 +529,7 @@ export function RallyInvitationsPage() {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') e.preventDefault();
                     }}
-                    placeholder="Type display name or full email..."
+                    placeholder="Type @username, display name, or full email..."
                   />
                 </div>
 
@@ -573,7 +573,12 @@ export function RallyInvitationsPage() {
                                   rel="noopener noreferrer"
                                 >
                                   {builder.displayName}
-                                </Link>
+                                </Link>{' '}
+                                {builder.username && (
+                                  <span className="mono-meta" style={{ fontWeight: 600 }}>
+                                    @{builder.username}
+                                  </span>
+                                )}
                               </div>
                               <div className="field-hint" style={{ fontSize: 12 }}>
                                 {builder.availability
@@ -618,7 +623,10 @@ export function RallyInvitationsPage() {
                       {getInitials(selectedBuilder.displayName)}
                     </span>
                     <div>
-                      <strong>{selectedBuilder.displayName}</strong>
+                      <strong>{selectedBuilder.displayName}</strong>{' '}
+                      {selectedBuilder.username && (
+                        <span className="mono-meta">@{selectedBuilder.username}</span>
+                      )}
                       <div className="field-hint" style={{ fontSize: 12 }}>
                         {formatAvailability(selectedBuilder.availability)}
                       </div>
