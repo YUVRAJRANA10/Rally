@@ -1,9 +1,15 @@
 import { apiRequest, performLogoutRequest } from './client';
 import type {
   ApplicationResponse,
+  ApplicationStatus,
   AuthResponse,
   CreateRallyRequest,
+  InvitationResponse,
+  InvitationStatus,
   LoginRequest,
+  MarkAllReadResponse,
+  NotificationListParams,
+  NotificationResponse,
   PagedResponse,
   ProfileResponse,
   RallyResponse,
@@ -13,6 +19,7 @@ import type {
   SessionStatusResponse,
   SkillResponse,
   SubmitApplicationRequest,
+  UnreadCountResponse,
   UpdateProfileRequest,
   UpdateRallyRequest,
   UserIdentityResponse,
@@ -149,4 +156,115 @@ export function withdrawRallyApplication(rallyId: string, applicationId: string)
       auth: 'required',
     }
   );
+}
+
+export function fetchRallyApplications(
+  rallyId: string,
+  status?: ApplicationStatus,
+  signal?: AbortSignal
+): Promise<ApplicationResponse[]> {
+  return apiRequest<ApplicationResponse[]>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/applications`,
+    {
+      query: { status },
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function acceptRallyApplication(
+  rallyId: string,
+  applicationId: string
+): Promise<ApplicationResponse> {
+  return apiRequest<ApplicationResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/applications/${encodeURIComponent(applicationId)}/accept`,
+    {
+      method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function rejectRallyApplication(
+  rallyId: string,
+  applicationId: string
+): Promise<ApplicationResponse> {
+  return apiRequest<ApplicationResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/applications/${encodeURIComponent(applicationId)}/reject`,
+    {
+      method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchMyInvitations(
+  status?: InvitationStatus,
+  signal?: AbortSignal
+): Promise<InvitationResponse[]> {
+  return apiRequest<InvitationResponse[]>('/api/v1/users/me/invitations', {
+    query: { status },
+    auth: 'required',
+    signal,
+  });
+}
+
+export function acceptInvitation(invitationId: string): Promise<InvitationResponse> {
+  return apiRequest<InvitationResponse>(
+    `/api/v1/invitations/${encodeURIComponent(invitationId)}/accept`,
+    {
+      method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function declineInvitation(invitationId: string): Promise<InvitationResponse> {
+  return apiRequest<InvitationResponse>(
+    `/api/v1/invitations/${encodeURIComponent(invitationId)}/decline`,
+    {
+      method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchNotifications(
+  params: NotificationListParams = {},
+  signal?: AbortSignal
+): Promise<PagedResponse<NotificationResponse>> {
+  return apiRequest<PagedResponse<NotificationResponse>>('/api/v1/notifications', {
+    query: {
+      unread: params.unread ?? false,
+      page: params.page ?? 0,
+      size: params.size ?? 20,
+    },
+    auth: 'required',
+    signal,
+  });
+}
+
+export function fetchUnreadNotificationCount(signal?: AbortSignal): Promise<UnreadCountResponse> {
+  return apiRequest<UnreadCountResponse>('/api/v1/notifications/unread-count', {
+    auth: 'required',
+    signal,
+  });
+}
+
+export function markNotificationRead(notificationId: string): Promise<NotificationResponse> {
+  return apiRequest<NotificationResponse>(
+    `/api/v1/notifications/${encodeURIComponent(notificationId)}/read`,
+    {
+      method: 'PATCH',
+      auth: 'required',
+    }
+  );
+}
+
+export function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
+  return apiRequest<MarkAllReadResponse>('/api/v1/notifications/read-all', {
+    method: 'POST',
+    auth: 'required',
+  });
 }

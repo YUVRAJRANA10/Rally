@@ -1,5 +1,6 @@
 import type {
   ApplicationStatus,
+  InvitationStatus,
   RallyCategory,
   RallyStatus,
   RecruitmentStatus,
@@ -7,6 +8,7 @@ import type {
 import {
   formatApplicationStatus,
   formatCategory,
+  formatInvitationStatus,
   formatRallyStatus,
   formatRecruitmentStatus,
 } from '../utils/formatters';
@@ -40,6 +42,16 @@ export function ApplicationStatusChip({ status }: { status: ApplicationStatus })
           ? 'chip-destructive'
           : 'chip-neutral';
   return <span className={`chip ${tone}`}>{formatApplicationStatus(status)}</span>;
+}
+
+export function InvitationStatusChip({ status }: { status: InvitationStatus }) {
+  const tone =
+    status === 'ACCEPTED'
+      ? 'chip-success'
+      : status === 'PENDING'
+        ? 'chip-marigold'
+        : 'chip-neutral';
+  return <span className={`chip ${tone}`}>{formatInvitationStatus(status)}</span>;
 }
 
 export function SkillChip({ name }: { name: string }) {

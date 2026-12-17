@@ -1,6 +1,7 @@
 import type {
   ApplicationStatus,
   Availability,
+  InvitationStatus,
   RallyCategory,
   RallyStatus,
   RecruitmentStatus,
@@ -55,6 +56,14 @@ const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   WITHDRAWN: 'Withdrawn',
 };
 
+const INVITATION_STATUS_LABELS: Record<InvitationStatus, string> = {
+  PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  DECLINED: 'Declined',
+  EXPIRED: 'Expired',
+  CANCELLED: 'Cancelled',
+};
+
 export const AVAILABILITY_OPTIONS: Array<{ value: Availability; label: string }> = [
   { value: 'FULL_TIME', label: 'Full-time' },
   { value: 'PART_TIME', label: 'Part-time' },
@@ -103,6 +112,10 @@ export function formatApplicationStatus(status: ApplicationStatus): string {
   return APPLICATION_STATUS_LABELS[status] ?? status;
 }
 
+export function formatInvitationStatus(status: InvitationStatus): string {
+  return INVITATION_STATUS_LABELS[status] ?? status;
+}
+
 export function formatAvailability(availability: Availability | null | undefined): string {
   if (!availability) return 'Not specified';
   return AVAILABILITY_LABELS[availability] ?? availability;
@@ -138,6 +151,18 @@ export function formatDateShort(isoString: string | null | undefined): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+  }).format(date);
+}
+
+export function formatDateTimeShort(isoString: string | null | undefined): string {
+  if (!isoString) return 'Unknown time';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'Unknown time';
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   }).format(date);
 }
 

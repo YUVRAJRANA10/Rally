@@ -7,6 +7,7 @@ export interface NavItem {
   to: string;
   label: string;
   end?: boolean;
+  badge?: number;
 }
 
 interface MobileDrawerProps {
@@ -68,7 +69,12 @@ export function MobileDrawer({
               onClick={onClose}
               className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {typeof item.badge === 'number' && item.badge > 0 && (
+                <span className="nav-badge" aria-label={`${item.badge} unread`}>
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

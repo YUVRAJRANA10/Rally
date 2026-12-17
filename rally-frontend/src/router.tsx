@@ -7,18 +7,18 @@ import { WorkspaceLayout } from './layouts/WorkspaceLayout';
 import { CreateRallyPage } from './pages/CreateRallyPage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { EditRallyPage } from './pages/EditRallyPage';
+import { InvitationsPage } from './pages/InvitationsPage';
 import { LandingPage } from './pages/LandingPage';
 import { MyApplicationsPage } from './pages/MyApplicationsPage';
 import { MyRalliesPage } from './pages/MyRalliesPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RallyDetailPage } from './pages/RallyDetailPage';
+import { ReviewApplicationsPage } from './pages/ReviewApplicationsPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import {
-  InvitationsPage,
   NotFoundPage,
-  NotificationsPage,
-  ReviewApplicationsPage,
   WorkspaceChatPage,
   WorkspaceOverviewPage,
   WorkspaceResourcesPage,

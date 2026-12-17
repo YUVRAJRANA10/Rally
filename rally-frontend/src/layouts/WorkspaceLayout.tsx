@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { ArrowLeft, Menu } from 'lucide-react';
-import { Link, NavLink, Outlet, useParams } from 'react-router';
+import { ArrowLeft, CheckCircle2, Menu } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
+
+interface WorkspaceLocationState {
+  flashNotice?: string;
+}
 
 export function WorkspaceLayout() {
   const { rallyId } = useParams<{ rallyId: string }>();
+  const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [dismissedNotice, setDismissedNotice] = useState(false);
+
+  const locationState = location.state as WorkspaceLocationState | null;
+  const flashNotice = locationState?.flashNotice;
 
   const safeId = rallyId || '';
   const workspaceTabs: NavItem[] = [
@@ -75,6 +84,24 @@ export function WorkspaceLayout() {
           </Link>
         }
       />
+
+      {flashNotice && !dismissedNotice && (
+        <div className="alert alert-success" role="status" style={{ marginBottom: 20 }}>
+          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <CheckCircle2 size={16} aria-hidden="true" />
+            {flashNotice}
+          </strong>
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => setDismissedNotice(true)}
+            aria-label="Dismiss notice"
+            style={{ color: 'var(--success-ink)' }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <Outlet />
     </div>

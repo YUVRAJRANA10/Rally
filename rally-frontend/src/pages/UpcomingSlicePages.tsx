@@ -1,11 +1,10 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link } from 'react-router';
 
 interface ScaffoldCardProps {
   title: string;
   subtitle: string;
   description: string;
-  apiDependencyNote?: string;
   backTo?: { label: string; to: string };
 }
 
@@ -13,7 +12,6 @@ function SliceScaffoldPage({
   title,
   subtitle,
   description,
-  apiDependencyNote,
   backTo,
 }: ScaffoldCardProps) {
   return (
@@ -36,13 +34,6 @@ function SliceScaffoldPage({
         <h2 className="section-h2">Scheduled for the Next Frontend Slice</h2>
         <p style={{ color: 'var(--ink-muted)' }}>{description}</p>
 
-        {apiDependencyNote && (
-          <div className="callout-inset">
-            <strong>API &amp; Product Dependency</strong>
-            <p style={{ color: 'var(--ink-muted)' }}>{apiDependencyNote}</p>
-          </div>
-        )}
-
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
           <Link to="/discover" className="btn btn-primary btn-sm">
             Discover Rallies
@@ -53,39 +44,6 @@ function SliceScaffoldPage({
         </div>
       </div>
     </div>
-  );
-}
-
-export function InvitationsPage() {
-  return (
-    <SliceScaffoldPage
-      title="My Invitations"
-      subtitle="Review direct Rally invitations and accept or decline to join."
-      description="This view will show incoming team invitations with one-click accept and decline actions that take newly joined members directly into the Rally Workspace."
-      apiDependencyNote="Sending new invitations currently requires the recipient user identifier directly, because a teammate lookup or invite-by-email backend endpoint is not yet available."
-    />
-  );
-}
-
-export function NotificationsPage() {
-  return (
-    <SliceScaffoldPage
-      title="Notifications"
-      subtitle="Stay updated on your applications, invitations, and team activity."
-      description="This inbox will display unread updates, mark-as-read controls, and links grounded in each notification's real destination."
-    />
-  );
-}
-
-export function ReviewApplicationsPage() {
-  const { rallyId = '' } = useParams<{ rallyId: string }>();
-  return (
-    <SliceScaffoldPage
-      title="Review Applications"
-      subtitle="Accept or decline candidate builders for open slots."
-      description="Owners will be able to review incoming candidate notes, accept applicants safely into open role slots, or decline requests."
-      backTo={{ label: 'Back to Rally Detail', to: `/rallies/${rallyId}` }}
-    />
   );
 }
 

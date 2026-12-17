@@ -1,26 +1,41 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { LogOut, Menu } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { fetchUnreadNotificationCount } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { getInitials } from '../utils/formatters';
 import { BrandLogo } from '../components/BrandLogo';
 import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
 
-const APP_NAV_ITEMS: NavItem[] = [
-  { to: '/discover', label: 'Discover' },
-  { to: '/my-rallies', label: 'My Rallies' },
-  { to: '/applications', label: 'Applications' },
-  { to: '/invitations', label: 'Invitations' },
-  { to: '/notifications', label: 'Notifications' },
-  { to: '/profile', label: 'Profile' },
-];
-
 export function AppLayout() {
-  const { user, signOut } = useAuth();
+  const { user, isAuthenticated, isInitializing, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  const unreadQuery = useQuery({
+    queryKey: ['notifications-unread-count', user?.id ?? 'anon'],
+    queryFn: ({ signal }) => fetchUnreadNotificationCount(signal),
+    enabled: !isInitializing && isAuthenticated,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const unreadCount = unreadQuery.data?.unreadCount ?? 0;
+
+  const appNavItems: NavItem[] = useMemo(
+    () => [
+      { to: '/discover', label: 'Discover' },
+      { to: '/my-rallies', label: 'My Rallies' },
+      { to: '/applications', label: 'Applications' },
+      { to: '/invitations', label: 'Invitations' },
+      { to: '/notifications', label: 'Notifications', badge: unreadCount },
+      { to: '/profile', label: 'Profile' },
+    ],
+    [unreadCount]
+  );
 
   const handleSignOut = async () => {
     setDrawerOpen(false);
@@ -46,13 +61,18 @@ export function AppLayout() {
               <BrandLogo size="sm" />
             </Link>
             <nav className="nav-links" aria-label="Signed-in navigation">
-              {APP_NAV_ITEMS.map((item) => (
+              {appNavItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span className="nav-badge" aria-label={`${item.badge} unread`}>
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>
@@ -99,7 +119,7 @@ export function AppLayout() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         title="Signed-in navigation"
-        items={APP_NAV_ITEMS}
+        items={appNavItems}
         footerActions={
           <>
             {user && (

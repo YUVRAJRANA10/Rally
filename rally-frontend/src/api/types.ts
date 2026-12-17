@@ -8,6 +8,20 @@ export type RallyMemberRole = 'OWNER' | 'MEMBER';
 
 export type ApplicationStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
 
+export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED' | 'CANCELLED';
+
+export type NotificationType =
+  | 'APPLICATION_RECEIVED'
+  | 'APPLICATION_ACCEPTED'
+  | 'APPLICATION_REJECTED'
+  | 'INVITATION_RECEIVED'
+  | 'INVITATION_ACCEPTED'
+  | 'INVITATION_DECLINED'
+  | 'MEMBER_JOINED'
+  | 'MEMBER_LEFT'
+  | 'MEMBER_REMOVED'
+  | 'TASK_ASSIGNED';
+
 export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
 
 export interface ProfileResponse {
@@ -174,6 +188,49 @@ export interface ApplicationResponse {
 export interface SubmitApplicationRequest {
   openRoleId?: string | null;
   message?: string | null;
+}
+
+export interface InvitationResponse {
+  id: string;
+  rallyId: string;
+  rallyTitle: string;
+  inviteeId: string;
+  inviteeDisplayName: string;
+  invitedBy: string;
+  invitedByDisplayName: string;
+  openRoleId: string | null;
+  openRoleTitle: string | null;
+  message: string | null;
+  status: InvitationStatus;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationResponse {
+  id: string;
+  rallyId: string | null;
+  type: NotificationType;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+  readAt: string | null;
+  metadata: Record<string, unknown> | null;
+}
+
+export interface UnreadCountResponse {
+  unreadCount: number;
+}
+
+export interface MarkAllReadResponse {
+  markedRead: number;
+}
+
+export interface NotificationListParams {
+  unread?: boolean;
+  page?: number;
+  size?: number;
 }
 
 export interface OpenRoleRequest {
