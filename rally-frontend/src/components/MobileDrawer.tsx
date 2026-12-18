@@ -8,6 +8,7 @@ export interface NavItem {
   label: string;
   end?: boolean;
   badge?: number;
+  badgeLabel?: string;
 }
 
 interface MobileDrawerProps {
@@ -73,6 +74,11 @@ export function MobileDrawer({
               {typeof item.badge === 'number' && item.badge > 0 && (
                 <span className="nav-badge" aria-label={`${item.badge} unread`}>
                   {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              )}
+              {item.badgeLabel && (
+                <span className="chip chip-success" style={{ padding: '2px 8px', fontSize: 11 }}>
+                  {item.badgeLabel}
                 </span>
               )}
             </NavLink>

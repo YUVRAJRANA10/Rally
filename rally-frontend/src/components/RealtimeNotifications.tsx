@@ -103,6 +103,10 @@ export function RealtimeNotifications() {
               queryClient.invalidateQueries({ queryKey: ['workspace-tasks', incoming.rallyId] });
               queryClient.invalidateQueries({ queryKey: ['workspace-overview', incoming.rallyId] });
             }
+            if (incoming.type === 'MEETING_STARTED' && incoming.rallyId) {
+              queryClient.invalidateQueries({ queryKey: ['workspace-meetings', incoming.rallyId] });
+              queryClient.invalidateQueries({ queryKey: ['workspace-overview', incoming.rallyId] });
+            }
 
             setToasts((prev) => {
               const filtered = prev.filter((item) => item.id !== incoming.id);

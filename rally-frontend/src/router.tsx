@@ -66,6 +66,10 @@ const WorkspaceChatPage = lazyPage(
   () => import('./pages/WorkspaceChatPage'),
   'WorkspaceChatPage'
 );
+const WorkspaceMeetingsPage = lazyPage(
+  () => import('./pages/WorkspaceMeetingsPage'),
+  'WorkspaceMeetingsPage'
+);
 const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'), 'NotFoundPage');
 
 function RouteFallback() {
@@ -125,6 +129,7 @@ export function AppRoutes() {
               <Route path="tasks" element={<WorkspaceTasksPage />} />
               <Route path="resources" element={<WorkspaceResourcesPage />} />
               <Route path="chat" element={<WorkspaceChatPage />} />
+              <Route path="meetings" element={<WorkspaceMeetingsPage />} />
             </Route>
           </Route>
         </Route>

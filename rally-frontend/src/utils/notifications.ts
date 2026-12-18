@@ -34,6 +34,8 @@ export function resolveNotificationDestination(
       return { to: '/my-rallies', label: 'My Rallies' };
     case 'TASK_ASSIGNED':
       return rallyId ? { to: `/rallies/${rallyId}/workspace/tasks`, label: 'View Tasks' } : null;
+    case 'MEETING_STARTED':
+      return rallyId ? { to: `/rallies/${rallyId}/workspace/meetings`, label: 'Join Meeting' } : null;
     default:
       return rallyId ? { to: `/rallies/${rallyId}`, label: 'Open Rally' } : null;
   }

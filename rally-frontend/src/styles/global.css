@@ -2206,3 +2206,107 @@ section[id] {
     width: auto;
   }
 }
+
+/* Rally Meet (LiveKit WebRTC workspace room) */
+.meet-pref-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.meet-pref-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-page);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-body);
+  cursor: pointer;
+}
+
+.meet-pref-check input {
+  accent-color: var(--brand-evergreen);
+}
+
+.lk-rally-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lk-rally-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lk-video-stage {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-card);
+  background: #17201b;
+  min-height: 360px;
+  height: clamp(360px, 52vh, 560px);
+}
+
+.lk-video-stage .lk-grid-layout {
+  height: 100%;
+  padding: 10px;
+}
+
+.lk-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-page);
+}
+
+.lk-audio-tile {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-card);
+  border-radius: 12px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.lk-audio-tile.is-speaking {
+  border-color: var(--brand-evergreen);
+  box-shadow: 0 0 0 3px var(--brand-evergreen-tint);
+}
+
+.lk-rally-controls {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-card);
+  background: #17201b;
+}
+
+.lk-rally-controls .lk-control-bar {
+  border-top: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 8px;
+}
+
+.lk-roster-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}

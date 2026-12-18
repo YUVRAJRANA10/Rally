@@ -7,18 +7,22 @@ import type {
   BuilderSummaryResponse,
   ChatHistoryResponse,
   ChatMessageResponse,
+  CreateMeetingRequest,
   CreateRallyRequest,
   CreateResourceRequest,
   CreateTaskRequest,
   InvitationResponse,
   InvitationStatus,
+  JoinMeetingResponse,
   LoginRequest,
   MarkAllReadResponse,
+  MeetingResponse,
   MemberResponse,
   NotificationListParams,
   NotificationResponse,
   PagedResponse,
   ProfileResponse,
+  RallyMeetingsResponse,
   RallyResponse,
   RallySearchParams,
   RallyStatus,
@@ -589,6 +593,63 @@ export function deleteChatMessage(rallyId: string, messageId: string): Promise<v
     `/api/v1/rallies/${encodeURIComponent(rallyId)}/messages/${encodeURIComponent(messageId)}`,
     {
       method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchRallyMeetings(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<RallyMeetingsResponse> {
+  return apiRequest<RallyMeetingsResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/meetings`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function startRallyMeeting(
+  rallyId: string,
+  payload: CreateMeetingRequest = {}
+): Promise<JoinMeetingResponse> {
+  return apiRequest<JoinMeetingResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/meetings`,
+    {
+      method: 'POST',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function joinRallyMeeting(meetingId: string): Promise<JoinMeetingResponse> {
+  return apiRequest<JoinMeetingResponse>(
+    `/api/v1/meetings/${encodeURIComponent(meetingId)}/join`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function endRallyMeeting(meetingId: string): Promise<MeetingResponse> {
+  return apiRequest<MeetingResponse>(
+    `/api/v1/meetings/${encodeURIComponent(meetingId)}/end`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function removeMeetingParticipant(meetingId: string, userId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/meetings/${encodeURIComponent(meetingId)}/participants/${encodeURIComponent(userId)}/remove`,
+    {
+      method: 'POST',
       auth: 'required',
     }
   );

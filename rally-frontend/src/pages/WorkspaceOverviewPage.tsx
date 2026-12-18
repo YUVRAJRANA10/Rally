@@ -547,6 +547,10 @@ export function WorkspaceOverviewPage() {
                 <span>Team Chat</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
+              <Link to={`/rallies/${rally.id}/workspace/meetings`} className="quick-link-card">
+                <span>Team Meetings</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
             </div>
           </section>
         </div>

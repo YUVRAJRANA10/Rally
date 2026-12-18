@@ -20,7 +20,8 @@ export type NotificationType =
   | 'MEMBER_JOINED'
   | 'MEMBER_LEFT'
   | 'MEMBER_REMOVED'
-  | 'TASK_ASSIGNED';
+  | 'TASK_ASSIGNED'
+  | 'MEETING_STARTED';
 
 export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
 
@@ -392,4 +393,55 @@ export interface RallySearchParams {
   page?: number;
   size?: number;
   sort?: 'newest' | 'deadline';
+}
+
+export interface MeetingResponse {
+  id: string;
+  rallyId: string;
+  createdBy: string;
+  createdByDisplayName: string;
+  createdByUsername: string | null;
+  endedBy: string | null;
+  endedByDisplayName: string | null;
+  endedByUsername: string | null;
+  livekitRoom: string;
+  title: string | null;
+  startedAt: string;
+  endedAt: string | null;
+  isActive: boolean;
+  canManage: boolean;
+}
+
+export interface MeetingParticipantResponse {
+  identity: string;
+  name: string;
+  state: string;
+  audioMuted: boolean;
+  videoEnabled: boolean;
+  joinedAt: string | null;
+}
+
+export interface RallyMeetingsResponse {
+  livekitConfigured: boolean;
+  activeMeeting: MeetingResponse | null;
+  liveParticipants: MeetingParticipantResponse[];
+  history: MeetingResponse[];
+}
+
+export interface CreateMeetingRequest {
+  title?: string | null;
+}
+
+export interface JoinMeetingResponse {
+  meeting: MeetingResponse;
+  livekitUrl: string;
+  livekitToken: string;
+  expiresAt: string;
+  canManage: boolean;
+}
+
+export interface MeetingStatusEvent {
+  eventType: 'STARTED' | 'ENDED';
+  rallyId: string;
+  meeting: MeetingResponse;
 }

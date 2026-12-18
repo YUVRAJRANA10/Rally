@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, Lock, Menu } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router';
 import { ApiError } from '../api/client';
-import { fetchChatUnreadCount, fetchWorkspaceOverview } from '../api/endpoints';
+import { fetchChatUnreadCount, fetchRallyMeetings, fetchWorkspaceOverview } from '../api/endpoints';
 import type { WorkspaceOverviewResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { CategoryChip, RallyStatusChip, RecruitmentChip } from '../components/Chips';
@@ -56,7 +56,16 @@ export function WorkspaceLayout() {
     retry: false,
   });
 
+  const meetingsQuery = useQuery({
+    queryKey: ['workspace-meetings', rallyId],
+    queryFn: ({ signal }) => fetchRallyMeetings(rallyId, signal),
+    enabled: Boolean(rallyId) && overviewQuery.isSuccess,
+    staleTime: 20_000,
+    retry: false,
+  });
+
   const unreadChatCount = unreadChatQuery.data?.unreadCount ?? 0;
+  const hasLiveMeeting = Boolean(meetingsQuery.data?.activeMeeting);
 
   const workspaceTabs: NavItem[] = useMemo(
     () => [
@@ -64,8 +73,13 @@ export function WorkspaceLayout() {
       { to: `/rallies/${rallyId}/workspace/tasks`, label: 'Tasks' },
       { to: `/rallies/${rallyId}/workspace/resources`, label: 'Resources' },
       { to: `/rallies/${rallyId}/workspace/chat`, label: 'Chat', badge: unreadChatCount },
+      {
+        to: `/rallies/${rallyId}/workspace/meetings`,
+        label: 'Meetings',
+        badgeLabel: hasLiveMeeting ? 'Live' : undefined,
+      },
     ],
-    [rallyId, unreadChatCount]
+    [rallyId, unreadChatCount, hasLiveMeeting]
   );
 
   if (isInitializing || overviewQuery.isPending) {
@@ -204,6 +218,11 @@ export function WorkspaceLayout() {
               {typeof tab.badge === 'number' && tab.badge > 0 && (
                 <span className="nav-badge" aria-label={`${tab.badge} unread messages`}>
                   {tab.badge > 99 ? '99+' : tab.badge}
+                </span>
+              )}
+              {tab.badgeLabel && (
+                <span className="chip chip-success" style={{ padding: '2px 8px', fontSize: 11 }}>
+                  {tab.badgeLabel}
                 </span>
               )}
             </span>
