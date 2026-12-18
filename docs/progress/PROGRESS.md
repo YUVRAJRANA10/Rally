@@ -144,6 +144,15 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 - Upgraded `LandingPage.tsx` around Rally's unified value proposition for both existing squads and recruiting teams: added `"Why teams switch to Rally"`, an interactive 3-tab `"Inside a Rally workspace"` explorer (`Live Calls Across Tabs`, `Tasks, Links & GitHub`, `Full Team Continuity`) with 3 Build Club editorial scenes (`/images/story-live-meeting.jpg`, `/images/story-github-tasks.jpg`, `/images/story-showcase-launch.jpg`), and a 6-card `"Everything inside one Rally room"` module breakdown (`Overview`, `Tasks`, `Resources`, `GitHub`, `Chat`, `Meetings`)
 - Frontend Vitest (`npm test`): **10/10 files, 32/32 tests passed** (including `LandingAndUX.test.tsx`); `tsc -b && vite build` passed (0 errors)
 
+### Final Touches — Custom Skills, Flexible Presets & Meeting Stage Arrangement ✅
+**Completed:** 2026-12-18
+**Verified:**
+- **Custom Skill Catalog (`POST /api/v1/skills`):** Added idempotent normalized skill creation (`CreateSkillRequest`, `SkillRepository.findByNameIgnoreCase`, `ProfileService.createOrFindSkill`, `SkillController.createSkill`) protected by auth + CSRF, plus inline `+ Add custom skill` controls in `ProfilePage.tsx` and per-role skill pickers in `RallyForm.tsx`
+- **Presets & Flexible Inputs:** Added quick-pick role title chips alongside custom titles and `owner/repo` text input flexibility in `RallyForm.tsx`, quick meeting topic presets in `WorkspaceMeetingsPage.tsx`, keyword search + priority filters in `WorkspaceTasksPage.tsx`, and bare-domain `https://` normalization (`normalizeFlexibleHttpUrl`) in `WorkspaceResourcesPage.tsx`
+- **Upgraded Meeting Room Arrangement (`LiveKitMeetingRoom.tsx`, `WorkspaceMeetingsPage.tsx`, `global.css`):** Responsive 2-column desktop split (`stage + controls` alongside `In Call` roster and workspace tab shortcuts), one-click `Theater View` / `Split View` toggle, centered `.is-solo` webcam framing, live participant avatars in lobby cards, and pulsing `Live` badge on `MiniCallDock`
+- Backend H2 suite (`.\mvnw.cmd test`): **89/89 passed** (0 failures, 0 errors, 0 skipped), including `ProfileIntegrationTest` custom skill tests
+- Frontend Vitest (`npm test`): **11/11 files, 38/38 tests passed** (including `FinalTouchesUX.test.tsx`); `tsc -b && vite build` passed (0 errors)
+
 ---
 
 ## Known Issues & Test Constraints

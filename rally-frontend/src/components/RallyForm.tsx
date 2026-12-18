@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FolderGit2, Image as ImageIcon, Plus, Trash2, X } from 'lucide-react';
 import { ApiError } from '../api/client';
+import { createSkill } from '../api/endpoints';
 import type { CreateRallyRequest, RallyCategory, SkillResponse } from '../api/types';
 import { ErrorBanner } from './Feedback';
 import { ImageUploadButton } from './ImageUploadControl';
-import { CATEGORY_OPTIONS, isValidHttpUrl, localDateTimeInputToIso } from '../utils/formatters';
+import {
+  CATEGORY_OPTIONS,
+  ROLE_TITLE_PRESETS,
+  isValidHttpUrl,
+  isValidSkillKeyword,
+  localDateTimeInputToIso,
+  normalizeSkillKeyword,
+} from '../utils/formatters';
 
 export interface EditableOpenRole {
   clientId: string;
@@ -44,6 +52,7 @@ interface RallyFormProps {
   skills: SkillResponse[];
   skillsLoading: boolean;
   skillsError: string | null;
+  onSkillCreated?: (skill: SkillResponse) => void;
   isSubmitting: boolean;
   serverError: Error | null;
   onDirtyChange?: (dirty: boolean) => void;
@@ -73,6 +82,7 @@ export function RallyForm({
   skills,
   skillsLoading,
   skillsError,
+  onSkillCreated,
   isSubmitting,
   serverError,
   onDirtyChange,
@@ -93,6 +103,10 @@ export function RallyForm({
   const [openRoles, setOpenRoles] = useState<EditableOpenRole[]>(initialValues.openRoles);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [logoPreviewError, setLogoPreviewError] = useState(false);
+  const [localCreatedSkills, setLocalCreatedSkills] = useState<SkillResponse[]>([]);
+  const [roleCustomSkillDrafts, setRoleCustomSkillDrafts] = useState<Record<string, string>>({});
+  const [roleCustomSkillErrors, setRoleCustomSkillErrors] = useState<Record<string, string>>({});
+  const [creatingRoleClientId, setCreatingRoleClientId] = useState<string | null>(null);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -180,17 +194,28 @@ export function RallyForm({
     setFieldErrors(mapped);
   }, [serverError]);
 
-  const skillsById = useMemo(() => {
+  const allSkills = useMemo(() => {
     const map = new Map<number, SkillResponse>();
     for (const s of skills) {
       map.set(s.id, s);
     }
+    for (const s of localCreatedSkills) {
+      map.set(s.id, s);
+    }
+    return Array.from(map.values());
+  }, [skills, localCreatedSkills]);
+
+  const skillsById = useMemo(() => {
+    const map = new Map<number, SkillResponse>();
+    for (const s of allSkills) {
+      map.set(s.id, s);
+    }
     return map;
-  }, [skills]);
+  }, [allSkills]);
 
   const sortedSkills = useMemo(() => {
-    return [...skills].sort((a, b) => a.name.localeCompare(b.name));
-  }, [skills]);
+    return [...allSkills].sort((a, b) => a.name.localeCompare(b.name));
+  }, [allSkills]);
 
   const minCapacity = Math.max(2, currentMemberCount);
 
@@ -393,6 +418,62 @@ export function RallyForm({
         };
       })
     );
+  };
+
+  const handleAddCustomSkillToRole = async (clientId: string) => {
+    if (isArchived || creatingRoleClientId) return;
+    const raw = roleCustomSkillDrafts[clientId] ?? '';
+    const normalized = normalizeSkillKeyword(raw);
+    if (!normalized) {
+      setRoleCustomSkillErrors((prev) => ({
+        ...prev,
+        [clientId]: 'Enter a skill name (e.g., webrtc, rust, figma).',
+      }));
+      return;
+    }
+    if (!isValidSkillKeyword(normalized)) {
+      setRoleCustomSkillErrors((prev) => ({
+        ...prev,
+        [clientId]:
+          'Use letters, numbers, -, ., /, +, or # starting with a letter or number.',
+      }));
+      return;
+    }
+
+    const existing = allSkills.find((s) => s.name.toLowerCase() === normalized);
+    if (existing) {
+      addSkillToRole(clientId, String(existing.id));
+      setRoleCustomSkillDrafts((prev) => ({ ...prev, [clientId]: '' }));
+      setRoleCustomSkillErrors((prev) => {
+        const next = { ...prev };
+        delete next[clientId];
+        return next;
+      });
+      return;
+    }
+
+    setCreatingRoleClientId(clientId);
+    setRoleCustomSkillErrors((prev) => {
+      const next = { ...prev };
+      delete next[clientId];
+      return next;
+    });
+    try {
+      const created = await createSkill(normalized);
+      setLocalCreatedSkills((prev) =>
+        prev.some((s) => s.id === created.id) ? prev : [...prev, created]
+      );
+      onSkillCreated?.(created);
+      addSkillToRole(clientId, String(created.id));
+      setRoleCustomSkillDrafts((prev) => ({ ...prev, [clientId]: '' }));
+    } catch (err) {
+      setRoleCustomSkillErrors((prev) => ({
+        ...prev,
+        [clientId]: err instanceof Error ? err.message : 'Could not add custom skill.',
+      }));
+    } finally {
+      setCreatingRoleClientId(null);
+    }
   };
 
   return (
@@ -695,11 +776,11 @@ export function RallyForm({
             </label>
             <input
               id="rally-github-url"
-              type="url"
+              type="text"
               maxLength={255}
               disabled={isArchived}
               className={`control${fieldErrors.githubRepoUrl ? ' is-error' : ''}`}
-              placeholder="https://github.com/owner/repo"
+              placeholder="https://github.com/owner/repo or owner/repo"
               value={githubRepoUrl}
               onChange={(e) => setGithubRepoUrl(e.target.value)}
             />
@@ -936,6 +1017,20 @@ export function RallyForm({
                         onChange={(e) => updateRole(role.clientId, { title: e.target.value })}
                         required
                       />
+                      {!isArchived && (
+                        <div className="preset-chips-row" aria-label="Suggested role names">
+                          {ROLE_TITLE_PRESETS.map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              className={`preset-chip-btn${role.title.trim() === preset ? ' is-selected' : ''}`}
+                              onClick={() => updateRole(role.clientId, { title: preset })}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {titleErr && <span className="field-error">{titleErr}</span>}
                     </div>
 
@@ -1007,27 +1102,73 @@ export function RallyForm({
                     </div>
 
                     {!isArchived && (
-                      <select
-                        id={`role-skill-select-${role.clientId}`}
-                        className="control"
-                        style={{ maxWidth: 320 }}
-                        value=""
-                        disabled={skillsLoading || availableSkills.length === 0}
-                        onChange={(e) => addSkillToRole(role.clientId, e.target.value)}
-                      >
-                        <option value="">
-                          {skillsLoading
-                            ? 'Loading skills...'
-                            : availableSkills.length === 0
-                              ? 'All available skills selected'
-                              : '+ Add required skill...'}
-                        </option>
-                        {availableSkills.map((skill) => (
-                          <option key={skill.id} value={skill.id}>
-                            {skill.name}
+                      <div className="skill-custom-add-row">
+                        <select
+                          id={`role-skill-select-${role.clientId}`}
+                          className="control"
+                          style={{ maxWidth: 280 }}
+                          value=""
+                          disabled={skillsLoading || availableSkills.length === 0}
+                          onChange={(e) => addSkillToRole(role.clientId, e.target.value)}
+                        >
+                          <option value="">
+                            {skillsLoading
+                              ? 'Loading skills...'
+                              : availableSkills.length === 0
+                                ? 'All catalog skills selected'
+                                : '+ Pick from skill catalog...'}
                           </option>
-                        ))}
-                      </select>
+                          {availableSkills.map((skill) => (
+                            <option key={skill.id} value={skill.id}>
+                              {skill.name}
+                            </option>
+                          ))}
+                        </select>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 210 }}>
+                          <input
+                            type="text"
+                            maxLength={60}
+                            className="control"
+                            aria-label={`Add custom skill for Role #${index + 1}`}
+                            placeholder="Not listed? Type custom skill (e.g. webrtc)"
+                            value={roleCustomSkillDrafts[role.clientId] ?? ''}
+                            onChange={(e) => {
+                              setRoleCustomSkillDrafts((prev) => ({
+                                ...prev,
+                                [role.clientId]: e.target.value,
+                              }));
+                              if (roleCustomSkillErrors[role.clientId]) {
+                                setRoleCustomSkillErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next[role.clientId];
+                                  return next;
+                                });
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handleAddCustomSkillToRole(role.clientId);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={creatingRoleClientId === role.clientId}
+                            onClick={() => void handleAddCustomSkillToRole(role.clientId)}
+                          >
+                            <Plus size={14} aria-hidden="true" />
+                            <span>
+                              {creatingRoleClientId === role.clientId ? 'Adding...' : 'Add Skill'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {roleCustomSkillErrors[role.clientId] && (
+                      <span className="field-error">{roleCustomSkillErrors[role.clientId]}</span>
                     )}
                   </div>
                 </article>

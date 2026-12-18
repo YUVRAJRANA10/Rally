@@ -193,6 +193,14 @@ export function fetchSkills(search?: string, signal?: AbortSignal): Promise<Skil
   });
 }
 
+export function createSkill(name: string): Promise<SkillResponse> {
+  return apiRequest<SkillResponse>('/api/v1/skills', {
+    method: 'POST',
+    body: { name },
+    auth: 'required',
+  });
+}
+
 export function discoverRallies(
   params: RallySearchParams,
   signal?: AbortSignal

@@ -16,7 +16,7 @@ import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
   isValidHttpUrl,
-  normalizeHttpUrl,
+  normalizeFlexibleHttpUrl,
 } from '../utils/formatters';
 import { inferResourceServiceBadge } from '../utils/resourceLinks';
 
@@ -61,7 +61,7 @@ export function WorkspaceResourcesPage() {
     mutationFn: () =>
       addWorkspaceResource(rally.id, {
         title: title.trim(),
-        url: normalizeHttpUrl(url),
+        url: normalizeFlexibleHttpUrl(url),
         description: description.trim() || null,
       }),
     onMutate: () => {
@@ -118,11 +118,11 @@ export function WorkspaceResourcesPage() {
     if (!trimmedUrl) {
       errors.url = 'Resource URL is required.';
     } else {
-      const normalized = normalizeHttpUrl(trimmedUrl);
+      const normalized = normalizeFlexibleHttpUrl(trimmedUrl);
       if (normalized.length > URL_MAX) {
         errors.url = `URL must be at most ${URL_MAX} characters.`;
       } else if (!isValidHttpUrl(normalized)) {
-        errors.url = 'Enter a valid URL starting with http:// or https://.';
+        errors.url = 'Enter a valid web link (e.g. https://figma.com/file/... or github.com/org/repo).';
       }
     }
 
@@ -384,7 +384,7 @@ export function WorkspaceResourcesPage() {
               </div>
               <input
                 id="res-url"
-                type="url"
+                type="text"
                 disabled={isReadOnly}
                 className={`control${formErrors.url ? ' is-error' : ''}`}
                 value={url}
@@ -392,7 +392,7 @@ export function WorkspaceResourcesPage() {
                   setUrl(e.target.value);
                   setFormErrors((prev) => ({ ...prev, url: undefined }));
                 }}
-                placeholder="https://..."
+                placeholder="https://figma.com/... or figma.com/..."
                 aria-invalid={Boolean(formErrors.url)}
                 required
               />

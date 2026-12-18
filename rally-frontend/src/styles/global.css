@@ -2292,7 +2292,7 @@ section[id] {
 .lk-rally-shell {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .lk-rally-topbar {
@@ -2305,18 +2305,56 @@ section[id] {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.lk-room-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.lk-room-body.is-theater {
+  grid-template-columns: 1fr;
+}
+
+.lk-room-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lk-room-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
 .lk-video-stage {
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid var(--border-card);
-  background: #17201b;
-  min-height: 260px;
-  height: clamp(260px, 42vh, 460px);
+  background: #141d18;
+  min-height: 250px;
+  height: clamp(250px, 44vh, 410px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.lk-room-body.is-theater .lk-video-stage {
+  height: clamp(320px, 56vh, 520px);
 }
 
 .lk-video-stage .lk-grid-layout {
+  width: 100%;
   height: 100%;
   padding: 10px;
+}
+
+.lk-video-stage.is-solo .lk-grid-layout {
+  max-width: 580px;
+  margin: 0 auto;
 }
 
 .lk-audio-grid {
@@ -2343,14 +2381,16 @@ section[id] {
 
 .lk-audio-tile.is-speaking {
   border-color: var(--brand-evergreen);
-  box-shadow: 0 0 0 3px var(--brand-evergreen-tint);
+  box-shadow: 0 0 0 3px rgba(0, 68, 45, 0.14);
 }
 
 .lk-rally-controls {
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid var(--border-card);
-  background: #17201b;
+  background: #141d18;
+  --lk-bg: #141d18;
+  --lk-control-bg: #202d26;
 }
 
 .lk-rally-controls .lk-control-bar {
@@ -2363,18 +2403,67 @@ section[id] {
 .lk-roster-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
+  gap: 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.lk-member-row {
+  background: var(--bg-card);
+}
+
+.lk-member-row.is-speaking {
+  border-color: var(--brand-evergreen);
+  box-shadow: 0 0 0 2px rgba(0, 68, 45, 0.14);
+}
+
+.lk-ws-jump {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lk-ws-jump-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lk-ws-jump-head strong {
+  font-size: 13.5px;
+  color: var(--ink-primary);
+}
+
+.lk-ws-jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 1024px) {
+  .lk-room-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lk-theater-toggle {
+    display: none;
+  }
 }
 
 .mini-call-dock {
   position: fixed;
   left: 24px;
   bottom: 24px;
-  width: min(370px, calc(100vw - 48px));
+  width: min(358px, calc(100vw - 48px));
   background: var(--bg-card);
   border: 1.5px solid var(--brand-evergreen);
+  border-top: 3px solid var(--brand-evergreen);
   border-radius: var(--radius-card);
   padding: 12px 14px;
   display: flex;
@@ -3279,4 +3368,60 @@ section[id] {
   .back-to-top-btn:hover {
     transform: none !important;
   }
+}
+
+/* Custom Keyword Inputs, Role/Topic Presets & Task Toolbar Polish */
+.preset-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.preset-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-card);
+  background: var(--bg-page);
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.preset-chip-btn:hover {
+  border-color: var(--brand-evergreen);
+  color: var(--brand-evergreen);
+  background: var(--bg-card);
+}
+
+.preset-chip-btn.is-selected {
+  background: var(--brand-evergreen);
+  border-color: var(--brand-evergreen);
+  color: #FFFFFF;
+}
+
+.skill-custom-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.custom-skill-catalog-btn {
+  border-style: dashed !important;
+  border-color: var(--brand-evergreen) !important;
+  color: var(--brand-evergreen) !important;
+  background: var(--bg-nav-active) !important;
+}
+
+.tasks-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }

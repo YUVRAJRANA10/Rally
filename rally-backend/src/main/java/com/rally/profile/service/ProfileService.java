@@ -7,12 +7,17 @@ import com.rally.profile.dto.SkillResponse;
 import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
+import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
@@ -34,12 +39,29 @@ public class ProfileService {
     private static final String DEFAULT_USERNAME_PREFIX = "builder";
     private static final String SUFFIX_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
 
+    private static final int MAX_SKILL_LENGTH = 60;
+    private static final String SKILL_NAME_PATTERN = "^[a-z0-9][a-z0-9+#./-]{0,59}$";
+
     private final ProfileRepository profileRepository;
     private final SkillRepository skillRepository;
+    private final TransactionTemplate skillInsertTxTemplate;
+
+    @Autowired
+    public ProfileService(
+            ProfileRepository profileRepository,
+            SkillRepository skillRepository,
+            PlatformTransactionManager transactionManager) {
+        this.profileRepository = profileRepository;
+        this.skillRepository = skillRepository;
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.skillInsertTxTemplate = template;
+    }
 
     public ProfileService(ProfileRepository profileRepository, SkillRepository skillRepository) {
         this.profileRepository = profileRepository;
         this.skillRepository = skillRepository;
+        this.skillInsertTxTemplate = null;
     }
 
     /**
@@ -143,6 +165,59 @@ public class ProfileService {
         return skills.stream()
                 .map(skill -> new SkillResponse(skill.getId(), skill.getName()))
                 .toList();
+    }
+
+    /**
+     * Normalizes a user-entered skill keyword and returns an existing catalog entry
+     * or inserts a new one safely across concurrent requests.
+     */
+    public SkillUpsertResult createOrFindSkill(String rawName) {
+        String normalized = normalizeSkillName(rawName);
+
+        Skill existing = skillRepository.findByNameIgnoreCase(normalized).orElse(null);
+        if (existing != null) {
+            return new SkillUpsertResult(new SkillResponse(existing.getId(), existing.getName()), false);
+        }
+
+        try {
+            Skill saved = skillInsertTxTemplate != null
+                    ? skillInsertTxTemplate.execute(status -> skillRepository.saveAndFlush(new Skill(normalized)))
+                    : skillRepository.saveAndFlush(new Skill(normalized));
+            if (saved != null) {
+                return new SkillUpsertResult(new SkillResponse(saved.getId(), saved.getName()), true);
+            }
+        } catch (DataIntegrityViolationException ex) {
+            Skill raced = skillRepository.findByNameIgnoreCase(normalized).orElse(null);
+            if (raced != null) {
+                return new SkillUpsertResult(new SkillResponse(raced.getId(), raced.getName()), false);
+            }
+            throw ex;
+        }
+
+        Skill fallback = skillRepository.findByNameIgnoreCase(normalized)
+                .orElseThrow(() -> new IllegalStateException("Unable to persist skill: " + normalized));
+        return new SkillUpsertResult(new SkillResponse(fallback.getId(), fallback.getName()), false);
+    }
+
+    private String normalizeSkillName(String rawName) {
+        if (!StringUtils.hasText(rawName)) {
+            throw new BadRequestException("Skill name is required");
+        }
+        String normalized = rawName.trim()
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("\\s+", "-");
+        if (normalized.length() > MAX_SKILL_LENGTH) {
+            throw new BadRequestException("Skill name must not exceed " + MAX_SKILL_LENGTH + " characters");
+        }
+        if (!normalized.matches(SKILL_NAME_PATTERN)) {
+            throw new BadRequestException(
+                    "Skill name must start with a letter or number and may contain letters, numbers, -, ., /, +, or #"
+            );
+        }
+        return normalized;
+    }
+
+    public record SkillUpsertResult(SkillResponse skill, boolean created) {
     }
 
     @Transactional(readOnly = true)

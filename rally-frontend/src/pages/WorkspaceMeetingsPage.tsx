@@ -12,10 +12,11 @@ import {
 } from '../api/endpoints';
 import type { JoinMeetingResponse, MeetingStatusEvent } from '../api/types';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
-import { formatDateTimeShort } from '../utils/formatters';
+import { MEETING_TOPIC_PRESETS, formatDateTimeShort } from '../utils/formatters';
 import { buildStompWebSocketUrl } from '../utils/websocket';
 
 function formatDuration(startedAt: string, endedAt: string | null): string {
@@ -376,11 +377,19 @@ export function WorkspaceMeetingsPage() {
 
           {liveParticipants.length > 0 && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {liveParticipants.map((p) => (
-                <span key={p.identity} className="chip chip-neutral">
-                  {p.name}
-                </span>
-              ))}
+              {liveParticipants.map((p) => {
+                const memberAvatar = overview.members.find((m) => m.userId === p.identity)?.avatarUrl;
+                return (
+                  <span
+                    key={p.identity}
+                    className="chip chip-neutral"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 5px' }}
+                  >
+                    <BuilderAvatar displayName={p.name} avatarUrl={memberAvatar} size="sm" />
+                    <span>{p.name}</span>
+                  </span>
+                );
+              })}
             </div>
           )}
 
@@ -488,12 +497,24 @@ export function WorkspaceMeetingsPage() {
                 <label className="field-label" htmlFor="meeting-title">
                   Meeting topic (optional)
                 </label>
+                <div className="preset-chips-row" aria-label="Quick topic suggestions">
+                  {MEETING_TOPIC_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`preset-chip-btn${meetingTitle.trim() === preset ? ' is-selected' : ''}`}
+                      onClick={() => setMeetingTitle(preset)}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
                 <input
                   id="meeting-title"
                   type="text"
                   className="control"
                   maxLength={120}
-                  placeholder="e.g., Sprint Sync or API Walkthrough (defaults to Team Sync)"
+                  placeholder="Pick a quick topic above or enter any custom meeting topic"
                   value={meetingTitle}
                   onChange={(e) => setMeetingTitle(e.target.value)}
                 />

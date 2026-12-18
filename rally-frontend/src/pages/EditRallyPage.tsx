@@ -219,6 +219,7 @@ export function EditRallyPage() {
         skills={skillsQuery.data ?? []}
         skillsLoading={skillsQuery.isPending}
         skillsError={skillsQuery.isError ? skillsQuery.error.message : null}
+        onSkillCreated={() => queryClient.invalidateQueries({ queryKey: ['skills'] })}
         isSubmitting={updateMutation.isPending}
         serverError={updateMutation.error}
         onDirtyChange={setIsDirty}

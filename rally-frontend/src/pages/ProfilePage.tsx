@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../api/client';
 import {
   changeAccountPassword,
+  createSkill,
   fetchMyProfile,
   fetchSkills,
   resendVerificationEmail,
@@ -27,7 +28,9 @@ import {
   formatDateShort,
   getInitials,
   isValidHttpUrl,
+  isValidSkillKeyword,
   normalizeHttpUrl,
+  normalizeSkillKeyword,
 } from '../utils/formatters';
 
 const DISPLAY_NAME_MIN = 2;
@@ -172,6 +175,7 @@ export function ProfilePage() {
 
   const [skillSearch, setSkillSearch] = useState('');
   const [debouncedSkillSearch, setDebouncedSkillSearch] = useState('');
+  const [skillActionError, setSkillActionError] = useState<string | null>(null);
   const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -235,6 +239,33 @@ export function ProfilePage() {
     enabled: !isInitializing && isAuthenticated,
     staleTime: 60_000,
     placeholderData: keepPreviousData,
+  });
+
+  const createSkillMutation = useMutation({
+    mutationFn: (rawName: string) => createSkill(rawName),
+    onMutate: () => {
+      setSkillActionError(null);
+    },
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['skills'] });
+      if (form && !selectedSkillIds.has(created.id)) {
+        if (form.selectedSkills.length >= MAX_SKILLS) {
+          setFieldErrors((prev) => ({
+            ...prev,
+            skillIds: `You can select at most ${MAX_SKILLS} skills.`,
+          }));
+        } else {
+          updateField('selectedSkills', sortSkillsByName([...form.selectedSkills, created]));
+        }
+      }
+      setSkillSearch('');
+      setDebouncedSkillSearch('');
+    },
+    onError: (err) => {
+      setSkillActionError(
+        err instanceof Error ? err.message : 'Unable to add this custom skill right now.'
+      );
+    },
   });
 
   // Clear preview load-error flag whenever the avatar URL input changes.
@@ -547,6 +578,31 @@ export function ProfilePage() {
   const catalogSkills = skillsQuery.data ?? [];
   const remainingChars = BIO_MAX - trimmedBio.length;
   const atSkillLimit = form.selectedSkills.length >= MAX_SKILLS;
+  const typedSkillNormalized = normalizeSkillKeyword(skillSearch);
+  const hasExactCatalogOrSelectedMatch =
+    Boolean(typedSkillNormalized) &&
+    (catalogSkills.some((s) => s.name.toLowerCase() === typedSkillNormalized) ||
+      form.selectedSkills.some((s) => s.name.toLowerCase() === typedSkillNormalized));
+  const canCreateCustomSkill =
+    Boolean(typedSkillNormalized) &&
+    !hasExactCatalogOrSelectedMatch &&
+    !atSkillLimit &&
+    isValidSkillKeyword(typedSkillNormalized);
+
+  const handleAddCustomSkill = () => {
+    if (!typedSkillNormalized) return;
+    if (atSkillLimit) {
+      setSkillActionError(`Remove one skill below before adding "${typedSkillNormalized}".`);
+      return;
+    }
+    if (!isValidSkillKeyword(typedSkillNormalized)) {
+      setSkillActionError(
+        'Skill must start with a letter or number and use letters, numbers, -, ., /, +, or #.'
+      );
+      return;
+    }
+    createSkillMutation.mutate(typedSkillNormalized);
+  };
 
   return (
     <div className="container">
@@ -981,13 +1037,19 @@ export function ProfilePage() {
                     className="control"
                     style={{ paddingLeft: 34 }}
                     value={skillSearch}
-                    onChange={(e) => setSkillSearch(e.target.value)}
+                    onChange={(e) => {
+                      setSkillSearch(e.target.value);
+                      if (skillActionError) setSkillActionError(null);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
+                        if (canCreateCustomSkill && !createSkillMutation.isPending) {
+                          handleAddCustomSkill();
+                        }
                       }
                     }}
-                    placeholder="Search skills (e.g. React, Python, PostgreSQL)"
+                    placeholder="Search or type custom skill (e.g. React, Rust, WebRTC)"
                     aria-describedby="profile-skill-search-status"
                   />
                 </div>
@@ -1006,6 +1068,7 @@ export function ProfilePage() {
               </div>
 
               {fieldErrors.skillIds && <span className="field-error">{fieldErrors.skillIds}</span>}
+              {skillActionError && <span className="field-error">{skillActionError}</span>}
 
               {skillsQuery.isError ? (
                 <ErrorBanner
@@ -1026,34 +1089,52 @@ export function ProfilePage() {
                       <div className="skeleton" style={{ width: 72, height: 28, borderRadius: 999 }} />
                       <div className="skeleton" style={{ width: 96, height: 28, borderRadius: 999 }} />
                     </>
-                  ) : catalogSkills.length === 0 ? (
-                    <span className="field-hint">
-                      {trimmedSkillSearch
-                        ? `No catalog skills matched "${trimmedSkillSearch}".`
-                        : 'No catalog skills available right now.'}
-                    </span>
                   ) : (
-                    catalogSkills.map((skill) => {
-                      const isSelected = selectedSkillIds.has(skill.id);
-                      const isDisabled = !isSelected && atSkillLimit;
-                      return (
+                    <>
+                      {catalogSkills.length === 0 && !canCreateCustomSkill && (
+                        <span className="field-hint">
+                          {trimmedSkillSearch
+                            ? `No catalog skills matched "${trimmedSkillSearch}".`
+                            : 'No catalog skills available right now.'}
+                        </span>
+                      )}
+                      {catalogSkills.map((skill) => {
+                        const isSelected = selectedSkillIds.has(skill.id);
+                        const isDisabled = !isSelected && atSkillLimit;
+                        return (
+                          <button
+                            key={skill.id}
+                            type="button"
+                            className={`skill-option-btn${isSelected ? ' selected' : ''}`}
+                            aria-pressed={isSelected}
+                            disabled={isDisabled}
+                            onClick={() => toggleSkill(skill)}
+                          >
+                            {isSelected ? (
+                              <Check size={13} aria-hidden="true" />
+                            ) : (
+                              <Plus size={13} aria-hidden="true" />
+                            )}
+                            {skill.name}
+                          </button>
+                        );
+                      })}
+                      {canCreateCustomSkill && (
                         <button
-                          key={skill.id}
                           type="button"
-                          className={`skill-option-btn${isSelected ? ' selected' : ''}`}
-                          aria-pressed={isSelected}
-                          disabled={isDisabled}
-                          onClick={() => toggleSkill(skill)}
+                          className="skill-option-btn custom-skill-catalog-btn"
+                          disabled={createSkillMutation.isPending}
+                          onClick={handleAddCustomSkill}
                         >
-                          {isSelected ? (
-                            <Check size={13} aria-hidden="true" />
-                          ) : (
-                            <Plus size={13} aria-hidden="true" />
-                          )}
-                          {skill.name}
+                          <Plus size={13} aria-hidden="true" />
+                          <span>
+                            {createSkillMutation.isPending
+                              ? `Adding "${typedSkillNormalized}"...`
+                              : `Add "${typedSkillNormalized}" as custom skill`}
+                          </span>
                         </button>
-                      );
-                    })
+                      )}
+                    </>
                   )}
                 </div>
               )}

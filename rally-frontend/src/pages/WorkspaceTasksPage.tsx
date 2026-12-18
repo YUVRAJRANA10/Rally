@@ -42,6 +42,8 @@ export function WorkspaceTasksPage() {
   const isReadOnly = rally.status === 'ARCHIVED' || rally.status === 'CANCELLED';
 
   const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | ''>('');
+  const [taskSearch, setTaskSearch] = useState('');
   const [editingTask, setEditingTask] = useState<TaskResponse | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -194,7 +196,22 @@ export function WorkspaceTasksPage() {
     saveTaskMutation.mutate();
   };
 
-  const tasks = tasksQuery.data ?? [];
+  const rawTasks = tasksQuery.data ?? [];
+  const normalizedSearch = taskSearch.trim().toLowerCase();
+  const tasks = rawTasks.filter((t) => {
+    if (priorityFilter && t.priority !== priorityFilter) {
+      return false;
+    }
+    if (
+      normalizedSearch &&
+      !t.title.toLowerCase().includes(normalizedSearch) &&
+      !(t.description ?? '').toLowerCase().includes(normalizedSearch)
+    ) {
+      return false;
+    }
+    return true;
+  });
+  const hasAnyTaskFilter = Boolean(assigneeFilter || priorityFilter || normalizedSearch);
   const mutationError = saveTaskMutation.error || statusMutation.error || deleteMutation.error;
 
   const grouped: Record<TaskStatus, TaskResponse[]> = {
@@ -206,12 +223,19 @@ export function WorkspaceTasksPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 48 }}>
       <div className="tasks-toolbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <label htmlFor="tasks-assignee-filter" className="field-label">
-            Filter by assignee
-          </label>
+        <div className="tasks-filter-group">
+          <input
+            type="search"
+            className="control"
+            style={{ width: 200 }}
+            aria-label="Search tasks"
+            placeholder="Search tasks..."
+            value={taskSearch}
+            onChange={(e) => setTaskSearch(e.target.value)}
+          />
           <select
             id="tasks-assignee-filter"
+            aria-label="Filter by assignee"
             className="status-select"
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
@@ -223,13 +247,31 @@ export function WorkspaceTasksPage() {
               </option>
             ))}
           </select>
-          {assigneeFilter && (
+          <select
+            id="tasks-priority-filter"
+            aria-label="Filter by priority"
+            className="status-select"
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value as TaskPriority | '')}
+          >
+            <option value="">All priorities</option>
+            {TASK_PRIORITY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          {hasAnyTaskFilter && (
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => setAssigneeFilter('')}
+              onClick={() => {
+                setAssigneeFilter('');
+                setPriorityFilter('');
+                setTaskSearch('');
+              }}
             >
-              Clear
+              Clear filters
             </button>
           )}
         </div>
@@ -285,18 +327,22 @@ export function WorkspaceTasksPage() {
 
       {tasksQuery.data && tasks.length === 0 && (
         <EmptyState
-          title={assigneeFilter ? 'No tasks for this assignee' : 'No workspace tasks yet'}
+          title={hasAnyTaskFilter ? 'No tasks match these filters' : 'No workspace tasks yet'}
           description={
-            assigneeFilter
-              ? 'Clear the assignee filter to see every task in this Rally workspace.'
+            hasAnyTaskFilter
+              ? 'Clear or adjust your search, assignee, or priority filters to view all tasks.'
               : 'Create your first task below to break down the work with your teammates.'
           }
           action={
-            assigneeFilter ? (
+            hasAnyTaskFilter ? (
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setAssigneeFilter('')}
+                onClick={() => {
+                  setAssigneeFilter('');
+                  setPriorityFilter('');
+                  setTaskSearch('');
+                }}
               >
                 Show All Tasks
               </button>

@@ -90,6 +90,24 @@ const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   HIGH: 'High',
 };
 
+export const ROLE_TITLE_PRESETS: string[] = [
+  'Backend Engineer',
+  'Frontend Engineer',
+  'Full-Stack Engineer',
+  'UI/UX Designer',
+  'ML / AI Engineer',
+  'Mobile Developer',
+  'Product & Ops',
+];
+
+export const MEETING_TOPIC_PRESETS: string[] = [
+  'Team Sync',
+  'Sprint Planning',
+  'Design Review',
+  'Debug Session',
+  'Demo Prep',
+];
+
 export const AVAILABILITY_OPTIONS: Array<{ value: Availability; label: string }> = [
   { value: 'FULL_TIME', label: 'Full-time' },
   { value: 'PART_TIME', label: 'Part-time' },
@@ -175,6 +193,40 @@ export function isValidHttpUrl(raw: string): boolean {
  */
 export function normalizeHttpUrl(raw: string): string {
   return raw.trim().replace(/^https?:\/\//i, (prefix) => prefix.toLowerCase());
+}
+
+/**
+ * Normalizes flexible link inputs, assuming `https://` when a teammate enters
+ * a bare hostname/path like `figma.com/file/abc` without a scheme.
+ */
+export function normalizeFlexibleHttpUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) {
+    return normalizeHttpUrl(trimmed);
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/:?#]|$)/.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
+const SKILL_NAME_RE = /^[a-z0-9][a-z0-9+#./-]{0,59}$/;
+
+/**
+ * Matches backend `ProfileService.normalizeSkillName`: trims whitespace,
+ * lowercases, and joins multiple words with hyphens.
+ */
+export function normalizeSkillKeyword(raw: string): string {
+  return raw.trim().toLowerCase().replace(/\s+/g, '-');
+}
+
+export function isValidSkillKeyword(raw: string): boolean {
+  const normalized = normalizeSkillKeyword(raw);
+  return normalized.length >= 1 && normalized.length <= 60 && SKILL_NAME_RE.test(normalized);
 }
 
 export function formatDateShort(isoString: string | null | undefined): string {

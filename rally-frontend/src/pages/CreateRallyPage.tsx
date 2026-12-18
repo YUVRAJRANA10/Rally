@@ -70,6 +70,7 @@ export function CreateRallyPage() {
         skills={skillsQuery.data ?? []}
         skillsLoading={skillsQuery.isPending}
         skillsError={skillsQuery.isError ? skillsQuery.error.message : null}
+        onSkillCreated={() => queryClient.invalidateQueries({ queryKey: ['skills'] })}
         isSubmitting={createMutation.isPending}
         serverError={createMutation.error}
         onSubmit={(payload) => createMutation.mutate(payload)}

@@ -7,6 +7,7 @@ import com.rally.auth.repository.RefreshTokenRepository;
 import com.rally.auth.repository.UserRepository;
 import com.rally.profile.domain.Availability;
 import com.rally.profile.domain.Skill;
+import com.rally.profile.dto.CreateSkillRequest;
 import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.profile.repository.SkillRepository;
@@ -310,6 +311,81 @@ class ProfileIntegrationTest {
                                 "Alice Two", null, null, null, null, null, Set.of(), "alice-builder"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error", is("CONFLICT")));
+    }
+
+    @Test
+    @DisplayName("Should create normalized custom skills when authenticated, deduplicate repeats, and reject invalid inputs")
+    void createCustomSkillNormalizesDeduplicatesAndRequiresAuth() throws Exception {
+        // Anonymous callers cannot create custom skills
+        mockMvc.perform(post("/api/v1/skills")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSkillRequest("Tailwind CSS"))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error", is("UNAUTHORIZED")));
+
+        MvcResult regRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest("skills-dev@example.com", "StrongPass123", "Skills Dev"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Cookie cookie = regRes.getResponse().getCookie("rally_access_token");
+
+        // Creating a fresh skill normalizes whitespace and casing
+        MvcResult firstCreate = mockMvc.perform(post("/api/v1/skills")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSkillRequest("  Tailwind   CSS "))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("tailwind-css")))
+                .andReturn();
+
+        int skillId = objectMapper.readTree(firstCreate.getResponse().getContentAsString()).get("id").asInt();
+
+        // Submitting an equivalent form returns existing skill with 200 OK instead of failing
+        mockMvc.perform(post("/api/v1/skills")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSkillRequest("tailwind-css"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(skillId)))
+                .andExpect(jsonPath("$.name", is("tailwind-css")));
+
+        // Special characters like c++ or next.js succeed
+        mockMvc.perform(post("/api/v1/skills")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSkillRequest("Next.js"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name", is("next.js")));
+
+        // Malformed symbols are rejected cleanly with 400
+        mockMvc.perform(post("/api/v1/skills")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSkillRequest("---invalid!"))))
+                .andExpect(status().isBadRequest());
+
+        // Custom skill appears in GET /api/v1/skills?search=tailwind and attaches cleanly to profile
+        mockMvc.perform(get("/api/v1/skills").param("search", "tailwind"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id", is(skillId)))
+                .andExpect(jsonPath("$[0].name", is("tailwind-css")));
+
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateProfileRequest(
+                                "Skills Dev", null, null, null, null, null, Set.of(skillId), null))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skills[0].name", is("tailwind-css")));
     }
 
     @Test
