@@ -18,11 +18,11 @@ import {
   RecruitmentChip,
 } from '../components/Chips';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import {
   formatDateShort,
   formatRecruitmentStatus,
-  getInitials,
 } from '../utils/formatters';
 
 const STATUS_FILTERS: Array<{ value: ApplicationStatus | ''; label: string }> = [
@@ -342,9 +342,10 @@ export function ReviewApplicationsPage() {
               <article key={app.id} className="review-card">
                 <div className="review-top">
                   <div className="applicant-id">
-                    <span className="avatar-initials" aria-hidden="true">
-                      {getInitials(app.applicantDisplayName)}
-                    </span>
+                    <BuilderAvatar
+                      displayName={app.applicantDisplayName}
+                      avatarUrl={app.applicantAvatarUrl}
+                    />
                     <div style={{ minWidth: 0 }}>
                       <h2 className="review-card-title">
                         <BuilderIdentityLink

@@ -16,9 +16,11 @@ public record TaskResponse(
         UUID assigneeId,
         String assigneeDisplayName,
         String assigneeUsername,
+        String assigneeAvatarUrl,
         UUID createdBy,
         String createdByDisplayName,
         String createdByUsername,
+        String createdByAvatarUrl,
         Instant dueDate,
         Instant createdAt,
         Instant updatedAt

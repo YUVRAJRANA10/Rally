@@ -232,9 +232,11 @@ public class TaskService {
                             t.getAssigneeId(),
                             t.getAssigneeId() != null ? (assignee != null ? assignee.displayName() : "Unknown") : null,
                             t.getAssigneeId() != null && assignee != null ? assignee.username() : null,
+                            t.getAssigneeId() != null && assignee != null ? assignee.avatarUrl() : null,
                             t.getCreatedBy(),
                             creator != null ? creator.displayName() : "Unknown",
                             creator != null ? creator.username() : null,
+                            creator != null ? creator.avatarUrl() : null,
                             t.getDueDate(),
                             t.getCreatedAt(),
                             t.getUpdatedAt()

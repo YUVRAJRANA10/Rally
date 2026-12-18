@@ -9,6 +9,7 @@ public record ChatMessageResponse(
         UUID senderId,
         String senderDisplayName,
         String senderUsername,
+        String senderAvatarUrl,
         String content,
         boolean isDeleted,
         Instant createdAt,

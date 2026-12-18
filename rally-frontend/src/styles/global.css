@@ -351,10 +351,25 @@ section[id] {
 }
 
 /* Avatars & Chips */
-.avatar-initials {
+.header-avatar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.avatar-initials,
+.avatar-photo {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-pill);
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.avatar-initials {
   background: var(--brand-evergreen);
   color: #FFFFFF;
   font-size: 12.5px;
@@ -362,14 +377,31 @@ section[id] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  text-decoration: none;
+}
+
+.avatar-subtle {
+  background: var(--bg-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-card);
+}
+
+.avatar-photo {
+  object-fit: cover;
+  border: 1px solid var(--border-card);
+  background: var(--bg-soft);
+  display: block;
 }
 
 .avatar-sm {
   width: 26px;
   height: 26px;
   font-size: 10.5px;
+}
+
+.avatar-lg {
+  width: 68px;
+  height: 68px;
+  font-size: 22px;
 }
 
 .chip {

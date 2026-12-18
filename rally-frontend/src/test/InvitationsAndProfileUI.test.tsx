@@ -135,7 +135,7 @@ describe('ProfilePage handle validation and save flow', () => {
         expect.objectContaining({ username: 'yuvraj_08' })
       );
     });
-    expect(syncUserProfile).toHaveBeenCalledWith('Yuvraj Singh', 'yuvraj_08');
+    expect(syncUserProfile).toHaveBeenCalledWith('Yuvraj Singh', 'yuvraj_08', null);
 
     // Duplicate handle from server attaches inline field error
     fireEvent.change(usernameInput, { target: { value: 'taken-handle' } });

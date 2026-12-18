@@ -234,6 +234,7 @@ public class ApplicationService {
                             app.getApplicantId(),
                             applicant != null ? applicant.displayName() : "Unknown",
                             applicant != null ? applicant.username() : null,
+                            applicant != null ? applicant.avatarUrl() : null,
                             app.getOpenRoleId(),
                             app.getOpenRoleId() != null ? roleTitles.get(app.getOpenRoleId()) : null,
                             app.getMessage(),

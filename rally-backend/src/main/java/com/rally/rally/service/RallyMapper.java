@@ -57,7 +57,8 @@ class RallyMapper {
                             new OwnerSummary(
                                     rally.getOwnerId(),
                                     owner != null ? owner.displayName() : "Unknown",
-                                    owner != null ? owner.username() : null
+                                    owner != null ? owner.username() : null,
+                                    owner != null ? owner.avatarUrl() : null
                             ),
                             rally.getCategory(),
                             rally.getStatus(),
@@ -102,7 +103,8 @@ class RallyMapper {
                 new OwnerSummary(
                         rally.getOwnerId(),
                         owner != null ? owner.displayName() : "Unknown",
-                        owner != null ? owner.username() : null
+                        owner != null ? owner.username() : null,
+                        owner != null ? owner.avatarUrl() : null
                 ),
                 rally.getCategory(),
                 rally.getStatus(),

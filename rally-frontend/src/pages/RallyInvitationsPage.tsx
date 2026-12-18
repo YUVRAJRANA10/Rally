@@ -20,12 +20,12 @@ import {
   SkillChip,
 } from '../components/Chips';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import {
   formatAvailability,
   formatDateShort,
   formatRecruitmentStatus,
-  getInitials,
   localDateTimeInputToIso,
 } from '../utils/formatters';
 
@@ -413,9 +413,10 @@ export function RallyInvitationsPage() {
                   <article key={inv.id} className="review-card">
                     <div className="review-top">
                       <div className="applicant-id">
-                        <span className="avatar-initials" aria-hidden="true">
-                          {getInitials(inv.inviteeDisplayName)}
-                        </span>
+                        <BuilderAvatar
+                          displayName={inv.inviteeDisplayName}
+                          avatarUrl={inv.inviteeAvatarUrl}
+                        />
                         <div style={{ minWidth: 0 }}>
                           <h3 className="review-card-title" style={{ fontSize: 20 }}>
                             <BuilderIdentityLink
@@ -583,9 +584,11 @@ export function RallyInvitationsPage() {
                       return (
                         <div key={builder.userId} className="builder-result-row">
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                            <span className="avatar-initials avatar-sm" aria-hidden="true">
-                              {getInitials(builder.displayName)}
-                            </span>
+                            <BuilderAvatar
+                              displayName={builder.displayName}
+                              avatarUrl={builder.avatarUrl}
+                              size="sm"
+                            />
                             <div style={{ minWidth: 0 }}>
                               <div style={{ fontWeight: 700, fontSize: 14, overflowWrap: 'anywhere' }}>
                                 <Link
@@ -640,9 +643,11 @@ export function RallyInvitationsPage() {
               <div className="callout-inset">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span className="avatar-initials avatar-sm" aria-hidden="true">
-                      {getInitials(selectedBuilder.displayName)}
-                    </span>
+                    <BuilderAvatar
+                      displayName={selectedBuilder.displayName}
+                      avatarUrl={selectedBuilder.avatarUrl}
+                      size="sm"
+                    />
                     <div>
                       <strong>{selectedBuilder.displayName}</strong>{' '}
                       {selectedBuilder.username && (

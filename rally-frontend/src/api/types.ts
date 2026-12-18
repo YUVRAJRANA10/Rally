@@ -75,6 +75,7 @@ export interface UserIdentityResponse {
   email: string;
   displayName: string;
   username: string;
+  avatarUrl?: string | null;
   emailVerified?: boolean;
   hasPassword?: boolean;
   createdAt: string;
@@ -179,6 +180,7 @@ export interface OwnerSummary {
   id: string;
   displayName: string;
   username: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface OpenRoleResponse {
@@ -196,6 +198,7 @@ export interface MemberResponse {
   userId: string;
   displayName: string;
   username: string | null;
+  avatarUrl?: string | null;
   role: RallyMemberRole;
   joinedAt: string;
 }
@@ -269,6 +272,7 @@ export interface ApplicationResponse {
   applicantId: string;
   applicantDisplayName: string;
   applicantUsername: string | null;
+  applicantAvatarUrl?: string | null;
   openRoleId: string | null;
   openRoleTitle: string | null;
   message: string | null;
@@ -291,9 +295,11 @@ export interface InvitationResponse {
   inviteeId: string;
   inviteeDisplayName: string;
   inviteeUsername: string | null;
+  inviteeAvatarUrl?: string | null;
   invitedBy: string;
   invitedByDisplayName: string;
   invitedByUsername: string | null;
+  invitedByAvatarUrl?: string | null;
   openRoleId: string | null;
   openRoleTitle: string | null;
   message: string | null;
@@ -345,9 +351,11 @@ export interface TaskResponse {
   assigneeId: string | null;
   assigneeDisplayName: string | null;
   assigneeUsername: string | null;
+  assigneeAvatarUrl?: string | null;
   createdBy: string;
   createdByDisplayName: string;
   createdByUsername: string | null;
+  createdByAvatarUrl?: string | null;
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
@@ -369,6 +377,7 @@ export interface ResourceResponse {
   addedBy: string;
   addedByDisplayName: string;
   addedByUsername: string | null;
+  addedByAvatarUrl?: string | null;
   title: string;
   url: string;
   description: string | null;
@@ -406,6 +415,7 @@ export interface ChatMessageResponse {
   senderId: string | null;
   senderDisplayName: string;
   senderUsername: string | null;
+  senderAvatarUrl?: string | null;
   content: string;
   isDeleted: boolean;
   createdAt: string;
@@ -532,9 +542,11 @@ export interface MeetingResponse {
   createdBy: string;
   createdByDisplayName: string;
   createdByUsername: string | null;
+  createdByAvatarUrl?: string | null;
   endedBy: string | null;
   endedByDisplayName: string | null;
   endedByUsername: string | null;
+  endedByAvatarUrl?: string | null;
   livekitRoom: string;
   title: string | null;
   startedAt: string;

@@ -13,6 +13,7 @@ import {
 import type { ActivityEventResponse, RallyStatus, RecruitmentStatus } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { RallyShowcaseGallery } from '../components/RallyShowcaseGallery';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
@@ -20,7 +21,6 @@ import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import {
   formatDateShort,
   formatDateTimeShort,
-  getInitials,
   isValidHttpUrl,
 } from '../utils/formatters';
 
@@ -357,9 +357,11 @@ export function WorkspaceOverviewPage() {
                   <div key={member.userId} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div className="member-row">
                       <div className="member-left">
-                        <span className="avatar-initials avatar-sm" aria-hidden="true">
-                          {getInitials(member.displayName)}
-                        </span>
+                        <BuilderAvatar
+                          displayName={member.displayName}
+                          avatarUrl={member.avatarUrl}
+                          size="sm"
+                        />
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
                             <BuilderIdentityLink

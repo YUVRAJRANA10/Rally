@@ -76,7 +76,10 @@ public class ProfileService {
     @Transactional(readOnly = true)
     public IdentityProfileSummary getIdentitySummary(UUID userId) {
         return profileRepository.findById(userId)
-                .map(profile -> new IdentityProfileSummary(profile.getDisplayName(), profile.getUsername()))
+                .map(profile -> new IdentityProfileSummary(
+                        profile.getDisplayName(),
+                        profile.getUsername(),
+                        profile.getAvatarUrl()))
                 .orElseThrow(() -> new NotFoundException("Profile not found for user: " + userId));
     }
 
@@ -178,7 +181,10 @@ public class ProfileService {
         return profileRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(
                         UserProfile::getUserId,
-                        profile -> new IdentityProfileSummary(profile.getDisplayName(), profile.getUsername())
+                        profile -> new IdentityProfileSummary(
+                                profile.getDisplayName(),
+                                profile.getUsername(),
+                                profile.getAvatarUrl())
                 ));
     }
 
@@ -272,6 +278,9 @@ public class ProfileService {
         return StringUtils.hasText(value) ? value.trim() : null;
     }
 
-    public record IdentityProfileSummary(String displayName, String username) {
+    public record IdentityProfileSummary(String displayName, String username, String avatarUrl) {
+        public IdentityProfileSummary(String displayName, String username) {
+            this(displayName, username, null);
+        }
     }
 }

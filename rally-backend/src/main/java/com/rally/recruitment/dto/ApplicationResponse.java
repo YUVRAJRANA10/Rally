@@ -12,6 +12,7 @@ public record ApplicationResponse(
         UUID applicantId,
         String applicantDisplayName,
         String applicantUsername,
+        String applicantAvatarUrl,
         UUID openRoleId,
         String openRoleTitle,
         String message,

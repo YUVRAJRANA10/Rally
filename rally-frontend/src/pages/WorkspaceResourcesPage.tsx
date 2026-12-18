@@ -9,12 +9,12 @@ import {
 } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { ImageUploadButton } from '../components/ImageUploadControl';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
-  getInitials,
   isValidHttpUrl,
   normalizeHttpUrl,
 } from '../utils/formatters';
@@ -282,9 +282,11 @@ export function WorkspaceResourcesPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--ink-muted)' }}>
-                      <span className="avatar-initials avatar-sm" aria-hidden="true">
-                        {getInitials(res.addedByDisplayName)}
-                      </span>
+                      <BuilderAvatar
+                        displayName={res.addedByDisplayName}
+                        avatarUrl={res.addedByAvatarUrl}
+                        size="sm"
+                      />
                       <span>
                         Added by{' '}
                         <BuilderIdentityLink

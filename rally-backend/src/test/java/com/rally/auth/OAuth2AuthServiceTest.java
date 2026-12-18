@@ -75,6 +75,7 @@ class OAuth2AuthServiceTest {
         });
 
         UserProfile createdProfile = new UserProfile(userId, "Yuvraj Singh", "yuvraj-singh");
+        createdProfile.setAvatarUrl("https://lh3.googleusercontent.com/avatar.png");
         when(profileService.createInitialProfile(
                 userId, "Yuvraj Singh", "https://lh3.googleusercontent.com/avatar.png"))
                 .thenReturn(createdProfile);
@@ -85,7 +86,8 @@ class OAuth2AuthServiceTest {
                 new AuthResponse(900L, new UserIdentityResponse(
                         userId, "yuvraj@example.com", "Yuvraj Singh", "yuvraj-singh", Instant.now()))
         );
-        when(authService.issueSessionForUser(any(User.class), eq("Yuvraj Singh"), eq("yuvraj-singh")))
+        when(authService.issueSessionForUser(
+                any(User.class), eq("Yuvraj Singh"), eq("yuvraj-singh"), eq("https://lh3.googleusercontent.com/avatar.png")))
                 .thenReturn(expectedSession);
 
         AuthService.IssuedAuthSession session = oauth2AuthService.authenticateGoogleUser(
@@ -123,7 +125,7 @@ class OAuth2AuthServiceTest {
                 new AuthResponse(900L, new UserIdentityResponse(
                         userId, "alice@example.com", "Alice Builder", "alice-builder", Instant.now()))
         );
-        when(authService.issueSessionForUser(existing, "Alice Builder", "alice-builder"))
+        when(authService.issueSessionForUser(existing, "Alice Builder", "alice-builder", null))
                 .thenReturn(expectedSession);
 
         AuthService.IssuedAuthSession session = oauth2AuthService.authenticateGoogleUser(
@@ -156,7 +158,7 @@ class OAuth2AuthServiceTest {
                 new AuthResponse(900L, new UserIdentityResponse(
                         userId, "target@example.com", "Real Owner", "real-owner", Instant.now()))
         );
-        when(authService.issueSessionForUser(unverifiedStub, "Real Owner", "real-owner"))
+        when(authService.issueSessionForUser(unverifiedStub, "Real Owner", "real-owner", null))
                 .thenReturn(expectedSession);
 
         AuthService.IssuedAuthSession session = oauth2AuthService.authenticateGoogleUser(

@@ -242,7 +242,20 @@ export function ProfilePage() {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(profileQueryKey, updated);
-      syncUserProfile(updated.displayName, updated.username);
+      syncUserProfile(updated.displayName, updated.username, updated.avatarUrl);
+      queryClient.invalidateQueries({ queryKey: ['rallies'] });
+      queryClient.invalidateQueries({ queryKey: ['rally'] });
+      queryClient.invalidateQueries({ queryKey: ['my-rallies'] });
+      queryClient.invalidateQueries({ queryKey: ['workspace-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['workspace-tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['workspace-resources'] });
+      queryClient.invalidateQueries({ queryKey: ['workspace-meetings'] });
+      queryClient.invalidateQueries({ queryKey: ['rally-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['my-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['rally-invitations'] });
+      queryClient.invalidateQueries({ queryKey: ['my-invitations'] });
+      queryClient.invalidateQueries({ queryKey: ['builder-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['builder-search'] });
       setBaselineProfile(updated);
       setForm(profileToFormState(updated));
       setFieldErrors({});

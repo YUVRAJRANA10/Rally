@@ -4,8 +4,8 @@ import { LogOut, Menu } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { fetchUnreadNotificationCount } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
-import { getInitials } from '../utils/formatters';
 import { BrandLogo } from './BrandLogo';
+import { BuilderAvatar } from './BuilderAvatar';
 import { ErrorBanner } from './Feedback';
 import { MobileDrawer, type NavItem } from './MobileDrawer';
 
@@ -138,11 +138,15 @@ export function AppHeader() {
                 </Link>
                 <Link
                   to="/profile"
-                  className="avatar-initials desktop-only"
+                  className="header-avatar-link desktop-only"
                   title={user.username ? `${user.displayName} (@${user.username})` : user.displayName}
                   aria-label={`Profile for ${user.displayName}`}
                 >
-                  {getInitials(user.displayName)}
+                  <BuilderAvatar
+                    displayName={user.displayName}
+                    avatarUrl={user.avatarUrl}
+                    size="md"
+                  />
                 </Link>
                 <button
                   type="button"
@@ -191,9 +195,16 @@ export function AppHeader() {
           isAuthenticated ? (
             <>
               {user && (
-                <div style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
-                  Signed in as <strong>{user.displayName}</strong>{' '}
-                  {user.username && <span className="mono-meta">@{user.username}</span>}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, color: 'var(--ink-muted)' }}>
+                  <BuilderAvatar
+                    displayName={user.displayName}
+                    avatarUrl={user.avatarUrl}
+                    size="sm"
+                  />
+                  <div>
+                    Signed in as <strong>{user.displayName}</strong>{' '}
+                    {user.username && <span className="mono-meta">@{user.username}</span>}
+                  </div>
                 </div>
               )}
               <Link

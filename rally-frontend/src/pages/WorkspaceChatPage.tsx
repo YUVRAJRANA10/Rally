@@ -13,9 +13,10 @@ import {
 import type { ChatMessageResponse, TypingIndicatorEvent } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
-import { formatDateTimeShort, getInitials } from '../utils/formatters';
+import { formatDateTimeShort } from '../utils/formatters';
 import { buildStompWebSocketUrl } from '../utils/websocket';
 
 const MESSAGE_MAX = 4000;
@@ -504,6 +505,12 @@ export function WorkspaceChatPage() {
             const canDelete = !isReadOnly && (isOwner || (user?.id !== undefined && msg.senderId === user.id));
             const isConfirming = confirmDeleteId === msg.id;
             const isSenderOwner = msg.senderId === rally.owner.id;
+            const isSelfSender = user?.id !== undefined && msg.senderId === user.id;
+            const senderDisplayName = isSelfSender ? user.displayName : msg.senderDisplayName;
+            const senderUsername = isSelfSender ? user.username : msg.senderUsername;
+            const senderAvatarUrl = isSelfSender
+              ? (user.avatarUrl ?? msg.senderAvatarUrl)
+              : msg.senderAvatarUrl;
 
             return (
               <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -516,21 +523,11 @@ export function WorkspaceChatPage() {
                 )}
 
                 <article className="msg-row">
-                  <span
-                    className="avatar-initials"
-                    style={
-                      msg.senderId === user?.id
-                        ? undefined
-                        : {
-                            background: 'var(--bg-inset)',
-                            color: 'var(--ink-primary)',
-                            border: '1px solid var(--border-card)',
-                          }
-                    }
-                    aria-hidden="true"
-                  >
-                    {getInitials(msg.senderDisplayName)}
-                  </span>
+                  <BuilderAvatar
+                    displayName={senderDisplayName}
+                    avatarUrl={senderAvatarUrl}
+                    subtle={msg.senderId !== user?.id}
+                  />
 
                   <div className="msg-body">
                     <div className="msg-meta">
@@ -538,12 +535,12 @@ export function WorkspaceChatPage() {
                         {msg.senderId ? (
                           <BuilderIdentityLink
                             userId={msg.senderId}
-                            displayName={msg.senderDisplayName}
-                            username={msg.senderUsername}
+                            displayName={senderDisplayName}
+                            username={senderUsername}
                             className="msg-sender builder-link"
                           />
                         ) : (
-                          <span className="msg-sender">{msg.senderDisplayName}</span>
+                          <span className="msg-sender">{senderDisplayName}</span>
                         )}
                         {isSenderOwner && (
                           <span className="chip chip-neutral" style={{ padding: '1px 8px' }}>

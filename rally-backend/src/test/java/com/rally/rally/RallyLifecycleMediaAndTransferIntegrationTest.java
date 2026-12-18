@@ -10,6 +10,8 @@ import com.rally.chat.dto.SendMessageRequest;
 import com.rally.chat.repository.MessageRepository;
 import com.rally.membership.repository.MembershipRepository;
 import com.rally.notification.repository.NotificationRepository;
+import com.rally.profile.domain.Availability;
+import com.rally.profile.dto.UpdateProfileRequest;
 import com.rally.profile.repository.ProfileRepository;
 import com.rally.rally.domain.RallyCategory;
 import com.rally.rally.domain.RallyStatus;
@@ -47,6 +49,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +60,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -343,6 +347,140 @@ class RallyLifecycleMediaAndTransferIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new UpdateRecruitmentStatusRequest(RecruitmentStatus.OPEN))))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Should propagate display name, username, and avatar URL updates immediately across auth, rallies, workspace, and recruitment endpoints")
+    void profileUpdatesPropagateEverywhereAcrossProduct() throws Exception {
+        AuthPair owner = registerUser("prop-owner@example.com", "Original Name");
+        AuthPair applicant = registerUser("prop-applicant@example.com", "Applicant One");
+
+        String rallyId = objectMapper.readTree(mockMvc.perform(post("/api/v1/rallies")
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateRallyRequest(
+                                "Propagation Check",
+                                "Verifying live profile changes across every endpoint.",
+                                RallyCategory.OPEN_SOURCE,
+                                5,
+                                null,
+                                null,
+                                true,
+                                List.of()
+                        ))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("id").asText();
+
+        mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/tasks")
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CreateTaskRequest("Check task creator", null, TaskPriority.MEDIUM, owner.userId(), null))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CreateResourceRequest("Spec link", "https://example.com/spec", null))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/messages")
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SendMessageRequest("Hello team"))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/applications")
+                        .with(csrf())
+                        .cookie(applicant.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SubmitApplicationRequest(null, "Joining in!"))))
+                .andExpect(status().isCreated());
+
+        String ownerAvatar = "https://res.cloudinary.com/demo/image/upload/owner-v2.png";
+        String applicantAvatar = "https://res.cloudinary.com/demo/image/upload/applicant-v2.png";
+
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(owner.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateProfileRequest(
+                                "Updated Owner",
+                                "Updated bio",
+                                ownerAvatar,
+                                null,
+                                null,
+                                Availability.FULL_TIME,
+                                Set.of(),
+                                "updated-owner"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(applicant.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateProfileRequest(
+                                "Updated Applicant",
+                                null,
+                                applicantAvatar,
+                                null,
+                                null,
+                                Availability.PART_TIME,
+                                Set.of(),
+                                "updated-applicant"
+                        ))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/auth/me").cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.displayName", is("Updated Owner")))
+                .andExpect(jsonPath("$.username", is("updated-owner")))
+                .andExpect(jsonPath("$.avatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].owner.displayName", is("Updated Owner")))
+                .andExpect(jsonPath("$.content[0].owner.username", is("updated-owner")))
+                .andExpect(jsonPath("$.content[0].owner.avatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId).cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.owner.avatarUrl", is(ownerAvatar)))
+                .andExpect(jsonPath("$.members[0].displayName", is("Updated Owner")))
+                .andExpect(jsonPath("$.members[0].username", is("updated-owner")))
+                .andExpect(jsonPath("$.members[0].avatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/tasks").cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].createdByDisplayName", is("Updated Owner")))
+                .andExpect(jsonPath("$[0].createdByUsername", is("updated-owner")))
+                .andExpect(jsonPath("$[0].createdByAvatarUrl", is(ownerAvatar)))
+                .andExpect(jsonPath("$[0].assigneeAvatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/resources").cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].addedByDisplayName", is("Updated Owner")))
+                .andExpect(jsonPath("$[0].addedByUsername", is("updated-owner")))
+                .andExpect(jsonPath("$[0].addedByAvatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/messages").cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.messages[0].senderDisplayName", is("Updated Owner")))
+                .andExpect(jsonPath("$.messages[0].senderUsername", is("updated-owner")))
+                .andExpect(jsonPath("$.messages[0].senderAvatarUrl", is(ownerAvatar)));
+
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/applications").cookie(owner.accessCookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].applicantDisplayName", is("Updated Applicant")))
+                .andExpect(jsonPath("$[0].applicantUsername", is("updated-applicant")))
+                .andExpect(jsonPath("$[0].applicantAvatarUrl", is(applicantAvatar)));
     }
 
     private AuthPair registerUser(String email, String displayName) throws Exception {

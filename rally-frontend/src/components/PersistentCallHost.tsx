@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { DisconnectReason } from 'livekit-client';
 import { createPortal } from 'react-dom';
 import { removeMeetingParticipant, syncMeetingPresence } from '../api/endpoints';
+import type { WorkspaceOverviewResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import {
@@ -93,6 +94,17 @@ export function PersistentCallHost() {
   }
 
   const combinedError = endCallError ?? roomError;
+  const overview = queryClient.getQueryData<WorkspaceOverviewResponse>([
+    'workspace-overview',
+    activeCall.rallyId,
+  ]);
+  const participantAvatars: Record<string, string | null | undefined> = {};
+  for (const m of overview?.members ?? []) {
+    participantAvatars[m.userId] = m.avatarUrl;
+  }
+  if (user.avatarUrl) {
+    participantAvatars[user.id] = user.avatarUrl;
+  }
 
   return (
     <MeetingRoomErrorBoundary onExit={() => leaveCall()}>
@@ -118,6 +130,7 @@ export function PersistentCallHost() {
                 audioOnlyMode={activeCall.audioOnly}
                 onToggleAudioOnly={toggleAudioOnly}
                 currentUserId={user.id}
+                participantAvatars={participantAvatars}
                 isEnding={isEndingCall}
                 onEndMeeting={endActiveCall}
                 onRemoveParticipant={async (targetUserId) => {

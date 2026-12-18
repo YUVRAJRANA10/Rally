@@ -84,7 +84,8 @@ public class OAuth2AuthService {
             }
 
             ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(existingUser.getId());
-            return authService.issueSessionForUser(existingUser, summary.displayName(), summary.username());
+            return authService.issueSessionForUser(
+                    existingUser, summary.displayName(), summary.username(), summary.avatarUrl());
         }
 
         if (!emailVerified || !StringUtils.hasText(rawEmail)) {
@@ -115,7 +116,8 @@ public class OAuth2AuthService {
             }
             saveOAuthLink(existingUser.getId(), subject, normalizedEmail);
             ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(existingUser.getId());
-            return authService.issueSessionForUser(existingUser, summary.displayName(), summary.username());
+            return authService.issueSessionForUser(
+                    existingUser, summary.displayName(), summary.username(), summary.avatarUrl());
         }
 
         String displayName = resolveDisplayName(rawName, normalizedEmail);
@@ -123,7 +125,8 @@ public class OAuth2AuthService {
         UserProfile profile = profileService.createInitialProfile(createdUser.getId(), displayName, rawAvatarUrl);
         saveOAuthLink(createdUser.getId(), subject, normalizedEmail);
 
-        return authService.issueSessionForUser(createdUser, profile.getDisplayName(), profile.getUsername());
+        return authService.issueSessionForUser(
+                createdUser, profile.getDisplayName(), profile.getUsername(), profile.getAvatarUrl());
     }
 
     private void saveOAuthLink(java.util.UUID userId, String subject, String email) {

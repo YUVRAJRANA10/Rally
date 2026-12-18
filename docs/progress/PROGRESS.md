@@ -131,9 +131,10 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 - Lifecycle & deadline enforcement: read-only `ARCHIVED`/`CANCELLED` workspaces (`RallyQueryService.assertWorkspaceWritable` enforced across Tasks, Resources, Chat REST/WebSocket, and Workspace UI), blocked late applications/reopening past `recruitmentDeadline`, and `RallyDeadlineScheduler`
 - Explicit Ownership Transfer (`D7`): `POST /api/v1/rallies/{rallyId}/transfer-ownership`, `OWNERSHIP_TRANSFERRED` activity & notification routing, and "Make Owner" confirmation in `WorkspaceOverviewPage.tsx`
 - Tier-1 GitHub workspace linkage (`com.rally.github`): `GET/PATCH /api/v1/rallies/{rallyId}/github` (cached 3-min overview with commits, open PRs, and open issues, optional `GITHUB_API_TOKEN`) + `WorkspaceGitHubPage.tsx` / `WorkspaceGitHubPanel.tsx` with 1-click **"Create Task"** from open GitHub issues
-- Automated H2 suite (`.\mvnw.cmd test`): **87/87 passed** (0 failures, 0 errors, 0 skipped), including `GitHubWorkspaceIntegrationTest` and `RallyLifecycleMediaAndTransferIntegrationTest`
+- End-to-end Profile & Avatar Propagation: `ProfileService.IdentityProfileSummary` and auth/summary/workspace DTOs (`UserIdentityResponse`, `OwnerSummary`, `MemberResponse`, `ApplicationResponse`, `InvitationResponse`, `TaskResponse`, `ResourceResponse`, `ChatMessageResponse`, `MeetingResponse`) carry live `avatarUrl` alongside `displayName` and `@username`; shared `BuilderAvatar.tsx` + `ProfilePage` query invalidation & `syncUserProfile` immediately refresh top navbar, Discover, My Rallies, Rally Detail, Applications, Invitations, Chat, Resources, and Meeting rosters on save
+- Automated H2 suite (`.\mvnw.cmd test`): **88/88 passed** (0 failures, 0 errors, 0 skipped), including `GitHubWorkspaceIntegrationTest` and `RallyLifecycleMediaAndTransferIntegrationTest`
 - PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **10/10 passed** (`1` in `MeetingPostgresConcurrencyIT` + `6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
-- Frontend Vitest (`npm test`): **9/9 files, 27/27 tests passed** (including `SliceBFeaturesUI.test.tsx`); `tsc -b --noEmit` and `vite build` passed
+- Frontend Vitest (`npm test`): **9/9 files, 28/28 tests passed** (including `SliceBFeaturesUI.test.tsx` and `HandleBadge.test.tsx`); `tsc -b --noEmit` and `vite build` passed
 
 ---
 

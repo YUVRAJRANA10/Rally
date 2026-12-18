@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { JoinMeetingResponse } from '../api/types';
+import { BuilderAvatar } from './BuilderAvatar';
 
 export function disconnectReasonMessage(reason?: DisconnectReason): string | undefined {
   if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
@@ -57,6 +58,7 @@ export interface LiveKitStageProps {
   audioOnlyMode: boolean;
   onToggleAudioOnly: () => void;
   currentUserId: string;
+  participantAvatars?: Record<string, string | null | undefined>;
   isEnding: boolean;
   onEndMeeting: () => Promise<void>;
   onRemoveParticipant: (userId: string) => Promise<void>;
@@ -74,6 +76,7 @@ export function LiveKitStageContent({
   audioOnlyMode,
   onToggleAudioOnly,
   currentUserId,
+  participantAvatars,
   isEnding,
   onEndMeeting,
   onRemoveParticipant,
@@ -230,9 +233,11 @@ export function LiveKitStageContent({
                   key={p.identity}
                   className={`lk-audio-tile${p.isSpeaking ? ' is-speaking' : ''}`}
                 >
-                  <div className="avatar-initials" aria-hidden="true">
-                    {(p.name || p.identity).slice(0, 2).toUpperCase()}
-                  </div>
+                  <BuilderAvatar
+                    displayName={p.name || p.identity}
+                    avatarUrl={participantAvatars?.[p.identity]}
+                    size="md"
+                  />
                   <strong style={{ overflowWrap: 'anywhere', textAlign: 'center' }}>
                     {p.name || p.identity}
                     {p.identity === currentUserId ? ' (You)' : ''}
@@ -305,9 +310,11 @@ export function LiveKitStageContent({
               return (
                 <div key={p.identity} className="member-row" style={{ background: 'var(--bg-page)' }}>
                   <div className="member-left">
-                    <span className="avatar-initials avatar-sm" aria-hidden="true">
-                      {(p.name || p.identity).slice(0, 2).toUpperCase()}
-                    </span>
+                    <BuilderAvatar
+                      displayName={p.name || p.identity}
+                      avatarUrl={participantAvatars?.[p.identity]}
+                      size="sm"
+                    />
                     <div>
                       <strong>
                         {p.name || p.identity}

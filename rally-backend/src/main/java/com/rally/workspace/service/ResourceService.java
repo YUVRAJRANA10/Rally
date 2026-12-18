@@ -59,7 +59,8 @@ public class ResourceService {
                     return toResponse(
                             r,
                             author != null ? author.displayName() : "Unknown",
-                            author != null ? author.username() : null
+                            author != null ? author.username() : null,
+                            author != null ? author.avatarUrl() : null
                     );
                 })
                 .toList();
@@ -84,7 +85,7 @@ public class ResourceService {
                 Map.of("resourceId", saved.getId().toString(), "title", saved.getTitle())
         );
 
-        return toResponse(saved, actor.displayName(), actor.username());
+        return toResponse(saved, actor.displayName(), actor.username(), actor.avatarUrl());
     }
 
     @Transactional
@@ -115,13 +116,18 @@ public class ResourceService {
         }
     }
 
-    private ResourceResponse toResponse(Resource r, String displayName, String username) {
+    private ResourceResponse toResponse(
+            Resource r,
+            String displayName,
+            String username,
+            String avatarUrl) {
         return new ResourceResponse(
                 r.getId(),
                 r.getRallyId(),
                 r.getAddedBy(),
                 displayName,
                 username,
+                avatarUrl,
                 r.getTitle(),
                 r.getUrl(),
                 r.getDescription(),

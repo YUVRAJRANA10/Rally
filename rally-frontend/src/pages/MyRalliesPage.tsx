@@ -10,9 +10,10 @@ import {
   RecruitmentChip,
 } from '../components/Chips';
 import { CardSkeletonList, EmptyState, ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { RallyLogo } from '../components/RallyLogo';
-import { formatDateShort, getInitials } from '../utils/formatters';
+import { formatDateShort } from '../utils/formatters';
 
 function RallySummaryCard({
   rally,
@@ -68,9 +69,11 @@ function RallySummaryCard({
               color: 'var(--ink-muted)',
             }}
           >
-            <span className="avatar-initials avatar-sm" aria-hidden="true">
-              {getInitials(rally.owner.displayName)}
-            </span>
+            <BuilderAvatar
+              displayName={rally.owner.displayName}
+              avatarUrl={rally.owner.avatarUrl}
+              size="sm"
+            />
             <span>
               Organized by{' '}
               <BuilderIdentityLink

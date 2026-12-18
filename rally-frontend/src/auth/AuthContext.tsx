@@ -45,7 +45,11 @@ interface AuthContextValue {
   verifyEmail?: (payload: VerifyEmailRequest) => Promise<AuthResponse>;
   applyAuthSession?: (auth: AuthResponse) => void;
   signOut: () => Promise<void>;
-  syncUserProfile: (displayName: string, username?: string) => void;
+  syncUserProfile: (
+    displayName: string,
+    username?: string,
+    avatarUrl?: string | null
+  ) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -175,18 +179,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const syncUserProfile = useCallback((displayName: string, username?: string) => {
-    setUser((prev) => {
-      if (!prev) return prev;
-      const next = {
-        ...prev,
-        displayName,
-        username: username ?? prev.username,
-      };
-      broadcastSessionUpdated(next);
-      return next;
-    });
-  }, []);
+  const syncUserProfile = useCallback(
+    (displayName: string, username?: string, avatarUrl?: string | null) => {
+      setUser((prev) => {
+        if (!prev) return prev;
+        const next = {
+          ...prev,
+          displayName,
+          username: username ?? prev.username,
+          avatarUrl: avatarUrl !== undefined ? avatarUrl : prev.avatarUrl,
+        };
+        broadcastSessionUpdated(next);
+        return next;
+      });
+    },
+    []
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({

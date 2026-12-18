@@ -99,7 +99,7 @@ public class AuthService {
         }
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
-        return issueSessionForUser(user, summary.displayName(), summary.username());
+        return issueSessionForUser(user, summary.displayName(), summary.username(), summary.avatarUrl());
     }
 
     @Transactional(noRollbackFor = BadCredentialsException.class)
@@ -127,7 +127,7 @@ public class AuthService {
         }
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
-        return issueSessionForUser(user, summary.displayName(), summary.username());
+        return issueSessionForUser(user, summary.displayName(), summary.username(), summary.avatarUrl());
     }
 
     @Transactional
@@ -217,7 +217,7 @@ public class AuthService {
         refreshTokenService.revokeAllForUser(saved.getId());
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(saved.getId());
-        return issueSessionForUser(saved, summary.displayName(), summary.username());
+        return issueSessionForUser(saved, summary.displayName(), summary.username(), summary.avatarUrl());
     }
 
     @Transactional(noRollbackFor = {RefreshTokenReuseException.class, DisabledException.class})
@@ -237,7 +237,8 @@ public class AuthService {
         }
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
-        return buildIssuedSession(user, summary.displayName(), summary.username(), rotated.refreshToken());
+        return buildIssuedSession(
+                user, summary.displayName(), summary.username(), summary.avatarUrl(), rotated.refreshToken());
     }
 
     @Transactional
@@ -260,7 +261,7 @@ public class AuthService {
         }
 
         ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(user.getId());
-        return toIdentityResponse(user, summary.displayName(), summary.username());
+        return toIdentityResponse(user, summary.displayName(), summary.username(), summary.avatarUrl());
     }
 
     private IssuedAuthSession doRegister(RegisterRequest request) {
@@ -293,32 +294,51 @@ public class AuthService {
 
         if (isVerificationRequired()) {
             UserIdentityResponse identity = toIdentityResponse(
-                    savedUser, profile.getDisplayName(), profile.getUsername());
+                    savedUser, profile.getDisplayName(), profile.getUsername(), profile.getAvatarUrl());
             return new IssuedAuthSession(null, null, new AuthResponse(0L, identity, true));
         }
 
         String refreshToken = refreshTokenService.issueRefreshToken(savedUser.getId());
-        return buildIssuedSession(savedUser, profile.getDisplayName(), profile.getUsername(), refreshToken);
+        return buildIssuedSession(
+                savedUser, profile.getDisplayName(), profile.getUsername(), profile.getAvatarUrl(), refreshToken);
     }
 
     public IssuedAuthSession issueSessionForUser(User user, String displayName, String username) {
-        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
-        return buildIssuedSession(user, displayName, username, refreshToken);
+        return issueSessionForUser(user, displayName, username, null);
     }
 
-    private IssuedAuthSession buildIssuedSession(User user, String displayName, String username, String refreshToken) {
+    public IssuedAuthSession issueSessionForUser(
+            User user,
+            String displayName,
+            String username,
+            String avatarUrl) {
+        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
+        return buildIssuedSession(user, displayName, username, avatarUrl, refreshToken);
+    }
+
+    private IssuedAuthSession buildIssuedSession(
+            User user,
+            String displayName,
+            String username,
+            String avatarUrl,
+            String refreshToken) {
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail());
         long expiresInSeconds = jwtService.getAccessTokenExpirationMs() / 1000;
-        UserIdentityResponse identity = toIdentityResponse(user, displayName, username);
+        UserIdentityResponse identity = toIdentityResponse(user, displayName, username, avatarUrl);
         return new IssuedAuthSession(accessToken, refreshToken, new AuthResponse(expiresInSeconds, identity, false));
     }
 
-    private UserIdentityResponse toIdentityResponse(User user, String displayName, String username) {
+    private UserIdentityResponse toIdentityResponse(
+            User user,
+            String displayName,
+            String username,
+            String avatarUrl) {
         return new UserIdentityResponse(
                 user.getId(),
                 user.getEmail(),
                 displayName,
                 username,
+                avatarUrl,
                 user.isEmailVerified(),
                 user.hasPassword(),
                 user.getCreatedAt()

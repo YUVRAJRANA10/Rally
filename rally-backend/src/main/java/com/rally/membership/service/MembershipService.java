@@ -97,6 +97,7 @@ public class MembershipService {
                             m.getUserId(),
                             profile != null ? profile.displayName() : "Unknown",
                             profile != null ? profile.username() : null,
+                            profile != null ? profile.avatarUrl() : null,
                             m.getRole(),
                             m.getJoinedAt()
                     );

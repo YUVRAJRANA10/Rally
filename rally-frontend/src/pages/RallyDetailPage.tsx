@@ -18,10 +18,11 @@ import {
   SkillChip,
 } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
+import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { RallyLogo } from '../components/RallyLogo';
 import { RallyShowcaseGallery } from '../components/RallyShowcaseGallery';
-import { formatDateShort, getInitials, isValidHttpUrl } from '../utils/formatters';
+import { formatDateShort, isValidHttpUrl } from '../utils/formatters';
 
 export function RallyDetailPage() {
   const { rallyId = '' } = useParams<{ rallyId: string }>();
@@ -390,9 +391,11 @@ export function RallyDetailPage() {
                   color: 'var(--ink-muted)',
                 }}
               >
-                <span className="avatar-initials avatar-sm" aria-hidden="true">
-                  {getInitials(rally.owner.displayName)}
-                </span>
+                <BuilderAvatar
+                  displayName={rally.owner.displayName}
+                  avatarUrl={rally.owner.avatarUrl}
+                  size="sm"
+                />
                 <span>
                   Organized by{' '}
                   <BuilderIdentityLink
@@ -579,9 +582,11 @@ export function RallyDetailPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <span className="avatar-initials avatar-sm" aria-hidden="true">
-                        {getInitials(member.displayName)}
-                      </span>
+                      <BuilderAvatar
+                        displayName={member.displayName}
+                        avatarUrl={member.avatarUrl}
+                        size="sm"
+                      />
                       <BuilderIdentityLink
                         userId={member.userId}
                         displayName={member.displayName}

@@ -69,7 +69,7 @@ public class MessageService {
 
         Message saved = messageRepository.saveAndFlush(new Message(rallyId, senderId, trimmed));
         var sender = profileService.getIdentitySummary(senderId);
-        return toResponse(saved, sender.displayName(), sender.username());
+        return toResponse(saved, sender.displayName(), sender.username(), sender.avatarUrl());
     }
 
     @Transactional(readOnly = true)
@@ -143,19 +143,25 @@ public class MessageService {
                     return toResponse(
                             m,
                             sender != null ? sender.displayName() : "Unknown",
-                            sender != null ? sender.username() : null
+                            sender != null ? sender.username() : null,
+                            sender != null ? sender.avatarUrl() : null
                     );
                 })
                 .toList();
     }
 
-    private ChatMessageResponse toResponse(Message m, String senderDisplayName, String senderUsername) {
+    private ChatMessageResponse toResponse(
+            Message m,
+            String senderDisplayName,
+            String senderUsername,
+            String senderAvatarUrl) {
         return new ChatMessageResponse(
                 m.getId(),
                 m.getRallyId(),
                 m.getSenderId(),
                 senderDisplayName,
                 senderUsername,
+                senderAvatarUrl,
                 m.getContent(),
                 m.isDeleted(),
                 m.getCreatedAt(),

@@ -9,6 +9,7 @@ public record ResourceResponse(
         UUID addedBy,
         String addedByDisplayName,
         String addedByUsername,
+        String addedByAvatarUrl,
         String title,
         String url,
         String description,
