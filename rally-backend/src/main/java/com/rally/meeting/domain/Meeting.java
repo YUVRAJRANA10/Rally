@@ -44,6 +44,9 @@ public class Meeting {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "empty_since")
+    private Instant emptySince;
+
     protected Meeting() {
     }
 
@@ -60,12 +63,26 @@ public class Meeting {
         if (this.startedAt == null) {
             this.startedAt = Instant.now();
         }
+        if (this.active && this.emptySince == null) {
+            this.emptySince = this.startedAt;
+        }
     }
 
     public void end(UUID endedByUserId, Instant endedAt) {
         this.active = false;
         this.endedBy = endedByUserId;
         this.endedAt = endedAt != null ? endedAt : Instant.now();
+        this.emptySince = null;
+    }
+
+    public void markEmptyIfUnset(Instant timestamp) {
+        if (this.active && this.emptySince == null) {
+            this.emptySince = timestamp != null ? timestamp : Instant.now();
+        }
+    }
+
+    public void clearEmptySince() {
+        this.emptySince = null;
     }
 
     public UUID getId() {
@@ -102,5 +119,9 @@ public class Meeting {
 
     public boolean isActive() {
         return active;
+    }
+
+    public Instant getEmptySince() {
+        return emptySince;
     }
 }

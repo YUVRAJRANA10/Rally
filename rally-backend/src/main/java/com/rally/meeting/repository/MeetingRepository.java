@@ -24,4 +24,6 @@ public interface MeetingRepository extends JpaRepository<Meeting, UUID> {
     Optional<Meeting> findFirstByRallyIdAndActiveTrueOrderByStartedAtDesc(UUID rallyId);
 
     List<Meeting> findAllByRallyIdOrderByStartedAtDesc(UUID rallyId);
+
+    List<Meeting> findAllByActiveTrue();
 }

@@ -174,6 +174,14 @@ class MeetingPostgresConcurrencyIT {
         JoinMeetingResponse second = meetingService.startMeeting(
                 rallyId, ownerId, new CreateMeetingRequest("Follow-up Call"));
         assertThat(second.meeting().isActive()).isTrue();
+        assertThat(second.meeting().emptySince()).isNotNull();
+        assertThat(second.meeting().autoCloseAt()).isNotNull();
         assertThat(meetingRepository.findAllByRallyIdOrderByStartedAtDesc(rallyId)).hasSize(2);
+
+        // V17 empty-room reconciliation: missing LiveKit room closes active row cleanly on PostgreSQL
+        org.mockito.Mockito.when(liveKitRoomClient.inspectRoom(second.meeting().livekitRoom()))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(false, 0));
+        assertThat(meetingService.reconcileMeetingPresence(second.meeting().id())).isTrue();
+        assertThat(meetingRepository.findFirstByRallyIdAndActiveTrueOrderByStartedAtDesc(rallyId)).isEmpty();
     }
 }

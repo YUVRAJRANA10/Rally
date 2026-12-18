@@ -3,7 +3,7 @@ import { LayoutContextProvider, LiveKitRoom, RoomAudioRenderer } from '@livekit/
 import { useQueryClient } from '@tanstack/react-query';
 import { DisconnectReason } from 'livekit-client';
 import { createPortal } from 'react-dom';
-import { removeMeetingParticipant } from '../api/endpoints';
+import { removeMeetingParticipant, syncMeetingPresence } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import {
@@ -35,10 +35,39 @@ export function PersistentCallHost() {
 
   const leaveCallRef = useRef(leaveCall);
   leaveCallRef.current = leaveCall;
+  const connectSyncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setRoomError(null);
   }, [activeCall?.joinData.meeting.id]);
+
+  useEffect(() => {
+    return () => {
+      if (connectSyncTimerRef.current !== null) {
+        window.clearTimeout(connectSyncTimerRef.current);
+        connectSyncTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleConnected = useCallback(() => {
+    const meetingId = activeCall?.joinData.meeting.id;
+    const rallyId = activeCall?.rallyId;
+    if (!meetingId || !rallyId) return;
+    if (connectSyncTimerRef.current !== null) {
+      window.clearTimeout(connectSyncTimerRef.current);
+    }
+    connectSyncTimerRef.current = window.setTimeout(() => {
+      connectSyncTimerRef.current = null;
+      void Promise.resolve(syncMeetingPresence(meetingId))
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rallyId] });
+        })
+        .catch(() => {
+          // Scheduler reconciles periodically if sync fails
+        });
+    }, 1000);
+  }, [activeCall?.joinData.meeting.id, activeCall?.rallyId, queryClient]);
 
   const handleDisconnected = useCallback((reason?: DisconnectReason) => {
     leaveCallRef.current(disconnectReasonMessage(reason));
@@ -74,6 +103,7 @@ export function PersistentCallHost() {
         connect={true}
         audio={activeCall.initialMicOn}
         video={activeCall.audioOnly ? false : activeCall.initialCameraOn}
+        onConnected={handleConnected}
         onDisconnected={handleDisconnected}
         onError={handleRoomError}
         onMediaDeviceFailure={handleMediaDeviceFailure}

@@ -47,12 +47,38 @@ public class HttpLiveKitRoomClient implements LiveKitRoomClient {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("name", roomName);
         payload.put("empty_timeout", emptyTimeoutSeconds);
+        payload.put("departure_timeout", emptyTimeoutSeconds);
         postTwirp("CreateRoom", roomName, payload, false);
     }
 
     @Override
     public void deleteRoom(String roomName) {
         postTwirp("DeleteRoom", roomName, Map.of("room", roomName), true);
+    }
+
+    @Override
+    public LiveKitRoomSnapshot inspectRoom(String roomName) {
+        try {
+            String body = postTwirp("ListRooms", roomName, Map.of("names", List.of(roomName)), true);
+            if (body == null || body.isBlank()) {
+                return null;
+            }
+            JsonNode root = objectMapper.readTree(body);
+            JsonNode roomsNode = root.path("rooms");
+            if (!roomsNode.isArray()) {
+                return new LiveKitRoomSnapshot(false, 0);
+            }
+            for (JsonNode room : roomsNode) {
+                if (roomName.equals(room.path("name").asText())) {
+                    int numParticipants = room.path("num_participants").asInt(0);
+                    return new LiveKitRoomSnapshot(true, Math.max(0, numParticipants));
+                }
+            }
+            return new LiveKitRoomSnapshot(false, 0);
+        } catch (Exception ex) {
+            log.debug("Could not inspect LiveKit room {}: {}", roomName, ex.getMessage());
+            return null;
+        }
     }
 
     @Override

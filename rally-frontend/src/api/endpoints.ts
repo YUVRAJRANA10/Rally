@@ -645,6 +645,16 @@ export function endRallyMeeting(meetingId: string): Promise<MeetingResponse> {
   );
 }
 
+export function syncMeetingPresence(meetingId: string): Promise<MeetingResponse> {
+  return apiRequest<MeetingResponse>(
+    `/api/v1/meetings/${encodeURIComponent(meetingId)}/presence-sync`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
 export function removeMeetingParticipant(meetingId: string, userId: string): Promise<void> {
   return apiRequest<void>(
     `/api/v1/meetings/${encodeURIComponent(meetingId)}/participants/${encodeURIComponent(userId)}/remove`,

@@ -410,6 +410,8 @@ export interface MeetingResponse {
   endedAt: string | null;
   isActive: boolean;
   canManage: boolean;
+  emptySince?: string | null;
+  autoCloseAt?: string | null;
 }
 
 export interface MeetingParticipantResponse {
@@ -441,7 +443,7 @@ export interface JoinMeetingResponse {
 }
 
 export interface MeetingStatusEvent {
-  eventType: 'STARTED' | 'ENDED';
+  eventType: 'STARTED' | 'UPDATED' | 'ENDED';
   rallyId: string;
   meeting: MeetingResponse;
 }

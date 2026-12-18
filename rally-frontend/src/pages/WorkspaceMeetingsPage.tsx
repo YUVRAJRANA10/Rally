@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Client } from '@stomp/stompjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, Headphones, Mic, PhoneOff, Video } from 'lucide-react';
@@ -74,7 +74,7 @@ export function WorkspaceMeetingsPage() {
     queryKey: ['workspace-meetings', rally.id],
     queryFn: ({ signal }) => fetchRallyMeetings(rally.id, signal),
     refetchInterval: (query) =>
-      query.state.data?.activeMeeting && !isInThisRallyCall ? 15_000 : false,
+      query.state.data?.activeMeeting && !isInThisRallyCall ? 10_000 : false,
   });
 
   useEffect(() => {
@@ -100,7 +100,11 @@ export function WorkspaceMeetingsPage() {
             queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rally.id] });
             queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
             if (event.eventType === 'ENDED' && !isInThisRallyCall) {
-              setLocalNotice('The active meeting was ended.');
+              setLocalNotice(
+                event.meeting.endedBy == null
+                  ? 'The meeting closed automatically because no one was in the call.'
+                  : 'The active meeting was ended.'
+              );
             }
           } catch {
             // Ignore malformed frame
@@ -205,6 +209,41 @@ export function WorkspaceMeetingsPage() {
   const isReadOnlyRally = rally.status === 'CANCELLED' || rally.status === 'ARCHIVED';
   const mutationError = startMutation.error || joinMutation.error || endMutation.error;
   const visibleNotice = localNotice ?? callNotice;
+
+  const autoCloseMs =
+    !isInThisRallyCall && activeMeeting?.autoCloseAt && liveParticipants.length === 0
+      ? Date.parse(activeMeeting.autoCloseAt)
+      : NaN;
+  const [countdownNowMs, setCountdownNowMs] = useState(() => Date.now());
+  const countdownRefetchedForRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (Number.isNaN(autoCloseMs)) {
+      countdownRefetchedForRef.current = null;
+      return;
+    }
+    setCountdownNowMs(Date.now());
+    const timer = window.setInterval(() => {
+      setCountdownNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [autoCloseMs, activeMeeting?.id]);
+
+  const emptySecondsRemaining = !Number.isNaN(autoCloseMs)
+    ? Math.max(0, Math.ceil((autoCloseMs - countdownNowMs) / 1000))
+    : null;
+
+  useEffect(() => {
+    if (
+      activeMeeting &&
+      emptySecondsRemaining === 0 &&
+      countdownRefetchedForRef.current !== activeMeeting.id
+    ) {
+      countdownRefetchedForRef.current = activeMeeting.id;
+      void meetingsQuery.refetch();
+      queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
+    }
+  }, [activeMeeting, emptySecondsRemaining, meetingsQuery, queryClient, rally.id]);
 
   if (meetingsQuery.isPending) {
     return (
@@ -324,6 +363,16 @@ export function WorkspaceMeetingsPage() {
             {liveParticipants.length > 0 &&
               ` · ${liveParticipants.length} builder${liveParticipants.length === 1 ? '' : 's'} currently connected`}
           </p>
+
+          {emptySecondsRemaining !== null && (
+            <div className="alert alert-info" role="status">
+              <span>
+                {emptySecondsRemaining > 0
+                  ? `No one is in the call right now · Closing automatically in ${emptySecondsRemaining}s unless someone joins.`
+                  : 'No one in the call · Closing empty meeting now...'}
+              </span>
+            </div>
+          )}
 
           {liveParticipants.length > 0 && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -533,7 +582,8 @@ export function WorkspaceMeetingsPage() {
                       username={item.createdByUsername}
                     />{' '}
                     · {formatDateTimeShort(item.startedAt)}
-                    {item.endedAt && ` · Ended ${formatDateTimeShort(item.endedAt)}`}
+                    {item.endedAt &&
+                      ` · Ended ${formatDateTimeShort(item.endedAt)}${!item.endedBy ? ' (auto-closed)' : ''}`}
                   </div>
                 </div>
 

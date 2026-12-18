@@ -9,9 +9,14 @@ public interface LiveKitRoomClient {
 
     void deleteRoom(String roomName);
 
+    LiveKitRoomSnapshot inspectRoom(String roomName);
+
     List<LiveKitParticipantInfo> listParticipants(String roomName);
 
     void removeParticipant(String roomName, String identity);
+
+    record LiveKitRoomSnapshot(boolean exists, int numParticipants) {
+    }
 
     record LiveKitParticipantInfo(
             String identity,

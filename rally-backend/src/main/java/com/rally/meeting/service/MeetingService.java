@@ -35,6 +35,7 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,6 +44,9 @@ public class MeetingService {
 
     private static final Logger log = LoggerFactory.getLogger(MeetingService.class);
     private static final String DEFAULT_MEETING_TITLE = "Team Sync";
+    private static final String EVENT_STARTED = "STARTED";
+    private static final String EVENT_UPDATED = "UPDATED";
+    private static final String EVENT_ENDED = "ENDED";
 
     private final MeetingRepository meetingRepository;
     private final RallyService rallyService;
@@ -81,9 +85,31 @@ public class MeetingService {
         this.realtimePublisher = realtimePublisher;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public RallyMeetingsResponse listMeetings(UUID rallyId, UUID currentUserId) {
         boolean isOwner = rallyAuthorizationService.isOwner(rallyId, currentUserId);
+
+        List<MeetingParticipantResponse> liveParticipants = List.of();
+        if (liveKitConfig.isConfigured()) {
+            Optional<Meeting> activeLocked = meetingRepository.findActiveByRallyIdForUpdate(rallyId);
+            if (activeLocked.isPresent()) {
+                LivePresenceResult presence = queryLivePresence(activeLocked.get().getLivekitRoom(), true);
+                boolean stillActive = reconcileLockedMeetingWithPresence(activeLocked.get(), presence, Instant.now());
+                if (stillActive) {
+                    liveParticipants = presence.participants().stream()
+                            .map(p -> new MeetingParticipantResponse(
+                                    p.identity(),
+                                    p.name(),
+                                    p.state(),
+                                    p.audioMuted(),
+                                    p.videoEnabled(),
+                                    p.joinedAt()
+                            ))
+                            .toList();
+                }
+            }
+        }
+
         List<Meeting> meetings = meetingRepository.findAllByRallyIdOrderByStartedAtDesc(rallyId);
 
         Set<UUID> userIds = new HashSet<>();
@@ -105,25 +131,6 @@ public class MeetingService {
                 .filter(MeetingResponse::isActive)
                 .findFirst()
                 .orElse(null);
-
-        List<MeetingParticipantResponse> liveParticipants = List.of();
-        if (activeMeeting != null && liveKitConfig.isConfigured()) {
-            try {
-                liveParticipants = liveKitRoomClient.listParticipants(activeMeeting.livekitRoom()).stream()
-                        .map(p -> new MeetingParticipantResponse(
-                                p.identity(),
-                                p.name(),
-                                p.state(),
-                                p.audioMuted(),
-                                p.videoEnabled(),
-                                p.joinedAt()
-                        ))
-                        .toList();
-            } catch (Exception ex) {
-                log.debug("Could not query live LiveKit participants for room {}: {}",
-                        activeMeeting.livekitRoom(), ex.getMessage());
-            }
-        }
 
         return new RallyMeetingsResponse(
                 liveKitConfig.isConfigured(),
@@ -190,7 +197,7 @@ public class MeetingService {
         }
 
         MeetingResponse response = toSingleResponse(saved, creatorId, isOwner);
-        publishAfterCommit(rallyId, new MeetingStatusEvent("STARTED", rallyId, response));
+        publishAfterCommit(rallyId, new MeetingStatusEvent(EVENT_STARTED, rallyId, response));
 
         LiveKitTokenService.IssuedParticipantToken issued = liveKitTokenService.createParticipantToken(
                 saved.getLivekitRoom(),
@@ -209,11 +216,11 @@ public class MeetingService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public JoinMeetingResponse joinMeeting(UUID meetingId, UUID currentUserId) {
         requireLiveKitConfigured();
 
-        Meeting meeting = meetingRepository.findById(meetingId)
+        Meeting meeting = meetingRepository.findByIdForUpdate(meetingId)
                 .orElseThrow(() -> new NotFoundException("Meeting not found: " + meetingId));
 
         if (!membershipService.isActiveMember(meeting.getRallyId(), currentUserId)) {
@@ -221,6 +228,14 @@ public class MeetingService {
         }
         if (!meeting.isActive()) {
             throw new ConflictException("This meeting has already ended");
+        }
+
+        if (meeting.getEmptySince() != null) {
+            meeting.clearEmptySince();
+            meeting = meetingRepository.saveAndFlush(meeting);
+            MeetingResponse updated = toSingleResponse(meeting, currentUserId,
+                    rallyAuthorizationService.isOwner(meeting.getRallyId(), currentUserId));
+            publishAfterCommit(meeting.getRallyId(), new MeetingStatusEvent(EVENT_UPDATED, meeting.getRallyId(), updated));
         }
 
         boolean isOwner = rallyAuthorizationService.isOwner(meeting.getRallyId(), currentUserId);
@@ -285,8 +300,50 @@ public class MeetingService {
         );
 
         MeetingResponse response = toSingleResponse(saved, currentUserId, isOwner);
-        publishAfterCommit(saved.getRallyId(), new MeetingStatusEvent("ENDED", saved.getRallyId(), response));
+        publishAfterCommit(saved.getRallyId(), new MeetingStatusEvent(EVENT_ENDED, saved.getRallyId(), response));
         return response;
+    }
+
+    @Transactional
+    public MeetingResponse syncMeetingPresence(UUID meetingId, UUID currentUserId) {
+        Meeting meeting = meetingRepository.findByIdForUpdate(meetingId)
+                .orElseThrow(() -> new NotFoundException("Meeting not found: " + meetingId));
+
+        if (!membershipService.isActiveMember(meeting.getRallyId(), currentUserId)) {
+            throw new ForbiddenException("Only active rally members can sync this meeting");
+        }
+
+        boolean isOwner = rallyAuthorizationService.isOwner(meeting.getRallyId(), currentUserId);
+        if (meeting.isActive() && liveKitConfig.isConfigured()) {
+            LivePresenceResult presence = queryLivePresence(meeting.getLivekitRoom(), false);
+            reconcileLockedMeetingWithPresence(meeting, presence, Instant.now());
+        }
+
+        return toSingleResponse(meeting, currentUserId, isOwner);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> findActiveMeetingIds() {
+        return meetingRepository.findAllByActiveTrue().stream()
+                .map(Meeting::getId)
+                .toList();
+    }
+
+    @Transactional
+    public boolean reconcileMeetingPresence(UUID meetingId) {
+        if (!liveKitConfig.isConfigured()) {
+            return false;
+        }
+        Optional<Meeting> meetingOpt = meetingRepository.findByIdForUpdate(meetingId);
+        if (meetingOpt.isEmpty()) {
+            return false;
+        }
+        Meeting meeting = meetingOpt.get();
+        if (!meeting.isActive()) {
+            return false;
+        }
+        LivePresenceResult presence = queryLivePresence(meeting.getLivekitRoom(), false);
+        return !reconcileLockedMeetingWithPresence(meeting, presence, Instant.now());
     }
 
     @Transactional(readOnly = true)
@@ -355,7 +412,11 @@ public class MeetingService {
             boolean isOwner) {
         var starter = identities.get(meeting.getCreatedBy());
         var ender = meeting.getEndedBy() != null ? identities.get(meeting.getEndedBy()) : null;
-        boolean canManage = isOwner || meeting.getCreatedBy().equals(currentUserId);
+        boolean canManage = currentUserId != null && (isOwner || meeting.getCreatedBy().equals(currentUserId));
+        Instant emptySince = meeting.isActive() ? meeting.getEmptySince() : null;
+        Instant autoCloseAt = emptySince != null
+                ? emptySince.plusSeconds(liveKitConfig.getEmptyTimeoutSeconds())
+                : null;
 
         return new MeetingResponse(
                 meeting.getId(),
@@ -371,7 +432,126 @@ public class MeetingService {
                 meeting.getStartedAt(),
                 meeting.getEndedAt(),
                 meeting.isActive(),
-                canManage
+                canManage,
+                emptySince,
+                autoCloseAt
         );
+    }
+
+    private LivePresenceResult queryLivePresence(String roomName, boolean fetchParticipantsList) {
+        LiveKitRoomClient.LiveKitRoomSnapshot snapshot = liveKitRoomClient.inspectRoom(roomName);
+        List<LiveKitRoomClient.LiveKitParticipantInfo> participants = List.of();
+        boolean participantsKnown = false;
+
+        if (fetchParticipantsList || snapshot == null) {
+            try {
+                participants = liveKitRoomClient.listParticipants(roomName);
+                participantsKnown = true;
+            } catch (Exception ex) {
+                log.debug("Could not query live LiveKit participants for room {}: {}", roomName, ex.getMessage());
+            }
+        }
+
+        if (snapshot != null && !snapshot.exists()) {
+            return new LivePresenceResult(false, true, 0, List.of());
+        }
+
+        if (snapshot != null && snapshot.exists()) {
+            int count = participantsKnown
+                    ? Math.max(snapshot.numParticipants(), participants.size())
+                    : snapshot.numParticipants();
+            return new LivePresenceResult(true, false, count, participants);
+        }
+
+        if (participantsKnown) {
+            return new LivePresenceResult(true, false, participants.size(), participants);
+        }
+
+        return new LivePresenceResult(false, false, 0, List.of());
+    }
+
+    /**
+     * @return {@code true} if the meeting remains active after reconciliation, {@code false} if it was closed.
+     */
+    private boolean reconcileLockedMeetingWithPresence(
+            Meeting meeting,
+            LivePresenceResult presence,
+            Instant now) {
+        if (!meeting.isActive()) {
+            return false;
+        }
+        if (presence.roomMissing()) {
+            autoCloseEmptyMeeting(meeting, now);
+            return false;
+        }
+        if (!presence.verified()) {
+            return true;
+        }
+        if (presence.participantCount() > 0) {
+            if (meeting.getEmptySince() != null) {
+                meeting.clearEmptySince();
+                Meeting saved = meetingRepository.saveAndFlush(meeting);
+                publishAfterCommit(
+                        saved.getRallyId(),
+                        new MeetingStatusEvent(EVENT_UPDATED, saved.getRallyId(), toSystemResponse(saved))
+                );
+            }
+            return true;
+        }
+
+        if (meeting.getEmptySince() == null) {
+            meeting.markEmptyIfUnset(now);
+            Meeting saved = meetingRepository.saveAndFlush(meeting);
+            publishAfterCommit(
+                    saved.getRallyId(),
+                    new MeetingStatusEvent(EVENT_UPDATED, saved.getRallyId(), toSystemResponse(saved))
+            );
+            return true;
+        }
+
+        Instant deadline = meeting.getEmptySince().plusSeconds(liveKitConfig.getEmptyTimeoutSeconds());
+        if (!now.isBefore(deadline)) {
+            autoCloseEmptyMeeting(meeting, now);
+            return false;
+        }
+        return true;
+    }
+
+    private void autoCloseEmptyMeeting(Meeting meeting, Instant now) {
+        meeting.end(null, now);
+        Meeting saved = meetingRepository.saveAndFlush(meeting);
+
+        if (liveKitConfig.isConfigured()) {
+            try {
+                liveKitRoomClient.deleteRoom(saved.getLivekitRoom());
+            } catch (Exception ex) {
+                log.debug("Best-effort LiveKit room deletion during auto-close failed for {}: {}",
+                        saved.getLivekitRoom(), ex.getMessage());
+            }
+        }
+
+        String label = StringUtils.hasText(saved.getTitle()) ? saved.getTitle() : DEFAULT_MEETING_TITLE;
+        activityService.recordEvent(
+                saved.getRallyId(),
+                null,
+                "MEETING_ENDED",
+                "Meeting \"" + label + "\" ended automatically because no one was in the call",
+                Map.of("meetingId", saved.getId().toString(), "title", label, "autoClosed", true)
+        );
+
+        MeetingResponse response = toSystemResponse(saved);
+        publishAfterCommit(saved.getRallyId(), new MeetingStatusEvent(EVENT_ENDED, saved.getRallyId(), response));
+    }
+
+    private MeetingResponse toSystemResponse(Meeting meeting) {
+        return toSingleResponse(meeting, null, false);
+    }
+
+    private record LivePresenceResult(
+            boolean verified,
+            boolean roomMissing,
+            int participantCount,
+            List<LiveKitRoomClient.LiveKitParticipantInfo> participants
+    ) {
     }
 }

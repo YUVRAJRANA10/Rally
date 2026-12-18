@@ -142,6 +142,7 @@ function renderMeetingsApp(initialEntries: string[] = ['/rallies/rally-meet-1/wo
 describe('Rally Meet UI and persistent call lifecycle', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.sessionStorage.clear();
     vi.spyOn(AuthModule, 'useAuth').mockReturnValue({
       user: {
         id: 'user-owner-1',
@@ -254,6 +255,56 @@ describe('Rally Meet UI and persistent call lifecycle', () => {
     expect(dock).toHaveTextContent('CrossSense');
     expect(dock).toHaveTextContent('Sprint Sync');
 
+    // Mock dock rect so viewport clamping calculations have non-zero geometry in jsdom
+    vi.spyOn(dock, 'getBoundingClientRect').mockReturnValue({
+      left: 24,
+      top: 400,
+      width: 370,
+      height: 110,
+      right: 394,
+      bottom: 510,
+      x: 24,
+      y: 400,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    const dragHandle = screen.getByRole('button', {
+      name: /Move call controls bar/i,
+    });
+
+    // Pointer drag repositions the dock with viewport clamping and persists to sessionStorage
+    fireEvent.pointerDown(dragHandle, { button: 0, clientX: 100, clientY: 430, pointerId: 1 });
+    expect(dock).toHaveClass('is-dragging');
+    fireEvent.pointerMove(window, { clientX: 220, clientY: 230, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 220, clientY: 230, pointerId: 1 });
+
+    expect(dock).not.toHaveClass('is-dragging');
+    expect(dock).toHaveClass('is-positioned');
+    expect(dock.style.left).toBe('144px');
+    expect(dock.style.top).toBe('200px');
+    expect(window.sessionStorage.getItem('rally.miniCallDockPos')).toBe(
+      JSON.stringify({ left: 144, top: 200 }),
+    );
+
+    // Keyboard arrow nudge moves by 28px and Home resets to default anchored position
+    fireEvent.keyDown(dragHandle, { key: 'ArrowRight' });
+    fireEvent.keyDown(dragHandle, { key: 'ArrowDown' });
+    expect(dock.style.left).toBe('172px');
+    expect(dock.style.top).toBe('228px');
+
+    fireEvent.keyDown(dragHandle, { key: 'Home' });
+    expect(dock).not.toHaveClass('is-positioned');
+    expect(window.sessionStorage.getItem('rally.miniCallDockPos')).toBeNull();
+
+    // Drag again and verify double-click also resets position
+    fireEvent.pointerDown(dragHandle, { button: 0, clientX: 100, clientY: 430, pointerId: 2 });
+    fireEvent.pointerMove(window, { clientX: 160, clientY: 380, pointerId: 2 });
+    fireEvent.pointerUp(window, { clientX: 160, clientY: 380, pointerId: 2 });
+    expect(dock).toHaveClass('is-positioned');
+    fireEvent.doubleClick(dragHandle);
+    expect(dock).not.toHaveClass('is-positioned');
+    expect(window.sessionStorage.getItem('rally.miniCallDockPos')).toBeNull();
+
     // Clicking Return jumps back to Meetings tab without reconnecting
     fireEvent.click(screen.getByRole('link', { name: /Return/i }));
     await waitFor(() => expect(screen.getByLabelText('Live meeting room')).toBeInTheDocument());
@@ -285,5 +336,58 @@ describe('Rally Meet UI and persistent call lifecycle', () => {
       to: '/rallies/rally-meet-1/workspace/meetings',
       label: 'Join Meeting',
     });
+  });
+
+  it('displays live empty-room auto-close countdown and auto-closed history label', async () => {
+    const futureCloseIso = new Date(Date.now() + 45_000).toISOString();
+    vi.spyOn(Endpoints, 'fetchRallyMeetings').mockResolvedValue({
+      livekitConfigured: true,
+      activeMeeting: {
+        id: 'meet-auto-1',
+        rallyId: 'rally-meet-1',
+        createdBy: 'user-owner-1',
+        createdByDisplayName: 'Yuvraj Singh',
+        createdByUsername: 'yuvraj-singh',
+        endedBy: null,
+        endedByDisplayName: null,
+        endedByUsername: null,
+        livekitRoom: 'rally-rally-meet-1-auto',
+        title: 'Standup',
+        startedAt: '2026-12-18T10:00:00Z',
+        endedAt: null,
+        isActive: true,
+        canManage: true,
+        emptySince: '2026-12-18T10:01:00Z',
+        autoCloseAt: futureCloseIso,
+      },
+      liveParticipants: [],
+      history: [
+        {
+          id: 'meet-old-1',
+          rallyId: 'rally-meet-1',
+          createdBy: 'user-owner-1',
+          createdByDisplayName: 'Yuvraj Singh',
+          createdByUsername: 'yuvraj-singh',
+          endedBy: null,
+          endedByDisplayName: null,
+          endedByUsername: null,
+          livekitRoom: 'rally-rally-meet-1-prev',
+          title: 'Earlier Huddle',
+          startedAt: '2026-12-18T08:00:00Z',
+          endedAt: '2026-12-18T08:10:00Z',
+          isActive: false,
+          canManage: true,
+        },
+      ],
+    });
+
+    renderMeetingsApp();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/No one is in the call right now · Closing automatically in \d+s unless someone joins\./i)
+      ).toBeInTheDocument()
+    );
+    expect(screen.getByText(/\(auto-closed\)/i)).toBeInTheDocument();
   });
 });

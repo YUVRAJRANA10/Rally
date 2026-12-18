@@ -27,3 +27,6 @@ jwt:
 rally:
   rate-limit:
     enabled: false
+  livekit:
+    auto-close:
+      enabled: false

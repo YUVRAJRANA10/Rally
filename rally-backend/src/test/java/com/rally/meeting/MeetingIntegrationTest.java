@@ -241,6 +241,66 @@ class MeetingIntegrationTest {
                 .andExpect(jsonPath("$.history", hasSize(1)));
     }
 
+    @Test
+    @DisplayName("Should sync empty presence and auto-close meeting when LiveKit room closes empty")
+    void presenceSyncAutoClosesEmptyMeeting() throws Exception {
+        UserSession owner = register("sync-owner@example.com", "Sync Owner");
+        UserSession outsider = register("sync-outsider@example.com", "Sync Outsider");
+        String rallyId = createRally(owner.cookie(), "Auto Close Workspace");
+
+        MvcResult startRes = mockMvc.perform(post("/api/v1/rallies/{rallyId}/meetings", rallyId)
+                        .cookie(owner.cookie())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Quick Huddle\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meeting.autoCloseAt").isNotEmpty())
+                .andReturn();
+
+        JsonNode startJson = objectMapper.readTree(startRes.getResponse().getContentAsString());
+        String meetingId = startJson.get("meeting").get("id").asText();
+        String roomName = startJson.get("meeting").get("livekitRoom").asText();
+
+        // Outsider blocked from presence-sync
+        mockMvc.perform(post("/api/v1/meetings/{meetingId}/presence-sync", meetingId)
+                        .cookie(outsider.cookie())
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // While LiveKit shows 1 active participant, presence-sync keeps meeting active and clears autoCloseAt
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(true, 1));
+        mockMvc.perform(post("/api/v1/meetings/{meetingId}/presence-sync", meetingId)
+                        .cookie(owner.cookie())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isActive", is(true)))
+                .andExpect(jsonPath("$.autoCloseAt").isEmpty());
+
+        // When LiveKit room has expired / 0 participants removed from LiveKit, sync auto-closes cleanly
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(false, 0));
+        mockMvc.perform(post("/api/v1/meetings/{meetingId}/presence-sync", meetingId)
+                        .cookie(owner.cookie())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isActive", is(false)))
+                .andExpect(jsonPath("$.endedBy").isEmpty())
+                .andExpect(jsonPath("$.endedAt").isNotEmpty());
+
+        // Subsequent GET reflects closed meeting and records system MEETING_ENDED activity
+        mockMvc.perform(get("/api/v1/rallies/{rallyId}/meetings", rallyId)
+                        .cookie(owner.cookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeMeeting").isEmpty())
+                .andExpect(jsonPath("$.history", hasSize(1)));
+
+        mockMvc.perform(get("/api/v1/rallies/{rallyId}/activity", rallyId)
+                        .cookie(owner.cookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].eventType", hasItem("MEETING_ENDED")));
+    }
+
     private UserSession register(String email, String displayName) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
                         .with(csrf())

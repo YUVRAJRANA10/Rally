@@ -204,4 +204,85 @@ class MeetingServiceTest {
         assertThatThrownBy(() -> meetingService.removeParticipant(meetingId, starterId, starterId))
                 .isInstanceOf(BadRequestException.class);
     }
+
+    @Test
+    @DisplayName("Should mark empty meeting countdown, cancel when a participant joins, and auto-close once expired")
+    void autoClosesEmptyMeetingAfterGracePeriod() {
+        UUID rallyId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        UUID meetingId = UUID.randomUUID();
+        String roomName = "rally-" + rallyId + "-auto";
+
+        Meeting meeting = new Meeting(rallyId, ownerId, roomName, "Sprint Sync");
+        ReflectionTestUtils.setField(meeting, "id", meetingId);
+        ReflectionTestUtils.setField(meeting, "startedAt", Instant.now().minusSeconds(120));
+
+        when(meetingRepository.findByIdForUpdate(meetingId)).thenReturn(Optional.of(meeting));
+        when(meetingRepository.saveAndFlush(any(Meeting.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(profileService.getIdentitySummariesByUserIds(any()))
+                .thenReturn(Map.of(ownerId, new ProfileService.IdentityProfileSummary("Yuvraj", "yuvraj")));
+
+        // 1. LiveKit unavailable -> skip closing to avoid false positives
+        when(liveKitRoomClient.inspectRoom(roomName)).thenReturn(null);
+        when(liveKitRoomClient.listParticipants(roomName))
+                .thenThrow(new ServiceUnavailableException("Timeout", "LIVEKIT_UNAVAILABLE"));
+        assertThat(meetingService.reconcileMeetingPresence(meetingId)).isFalse();
+        assertThat(meeting.isActive()).isTrue();
+        assertThat(meeting.getEmptySince()).isNull();
+
+        // 2. LiveKit confirms room exists with 0 participants -> stamps emptySince and emits UPDATED
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(true, 0));
+        assertThat(meetingService.reconcileMeetingPresence(meetingId)).isFalse();
+        assertThat(meeting.isActive()).isTrue();
+        assertThat(meeting.getEmptySince()).isNotNull();
+
+        // 3. A participant joins -> clears emptySince countdown cleanly
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(true, 1));
+        assertThat(meetingService.reconcileMeetingPresence(meetingId)).isFalse();
+        assertThat(meeting.isActive()).isTrue();
+        assertThat(meeting.getEmptySince()).isNull();
+
+        // 4. Empty past configured emptyTimeoutSeconds (300s) -> closes automatically with endedBy = null
+        ReflectionTestUtils.setField(meeting, "emptySince", Instant.now().minusSeconds(305));
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(true, 0));
+        assertThat(meetingService.reconcileMeetingPresence(meetingId)).isTrue();
+        assertThat(meeting.isActive()).isFalse();
+        assertThat(meeting.getEndedBy()).isNull();
+        assertThat(meeting.getEndedAt()).isNotNull();
+        assertThat(meeting.getEmptySince()).isNull();
+
+        verify(liveKitRoomClient).deleteRoom(roomName);
+        verify(activityService).recordEvent(
+                eq(rallyId), eq(null), eq("MEETING_ENDED"),
+                org.mockito.ArgumentMatchers.contains("ended automatically"), any());
+        verify(realtimePublisher).publishMeetingStatus(eq(rallyId),
+                org.mockito.ArgumentMatchers.argThat(evt -> "ENDED".equals(evt.eventType())));
+    }
+
+    @Test
+    @DisplayName("Should auto-close immediately if LiveKit reports room already removed")
+    void autoClosesImmediatelyWhenLiveKitRoomMissing() {
+        UUID rallyId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        UUID meetingId = UUID.randomUUID();
+        String roomName = "rally-" + rallyId + "-gone";
+
+        Meeting meeting = new Meeting(rallyId, ownerId, roomName, "Design Review");
+        ReflectionTestUtils.setField(meeting, "id", meetingId);
+        ReflectionTestUtils.setField(meeting, "startedAt", Instant.now().minusSeconds(40));
+
+        when(meetingRepository.findByIdForUpdate(meetingId)).thenReturn(Optional.of(meeting));
+        when(meetingRepository.saveAndFlush(any(Meeting.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(profileService.getIdentitySummariesByUserIds(any()))
+                .thenReturn(Map.of(ownerId, new ProfileService.IdentityProfileSummary("Yuvraj", "yuvraj")));
+        when(liveKitRoomClient.inspectRoom(roomName))
+                .thenReturn(new LiveKitRoomClient.LiveKitRoomSnapshot(false, 0));
+
+        assertThat(meetingService.reconcileMeetingPresence(meetingId)).isTrue();
+        assertThat(meeting.isActive()).isFalse();
+        assertThat(meeting.getEndedBy()).isNull();
+    }
 }

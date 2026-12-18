@@ -12,7 +12,7 @@ public class LiveKitConfigProperties {
 
     private static final int MIN_TTL_SECONDS = 60;
     private static final int MAX_TTL_SECONDS = 3600;
-    private static final int MIN_EMPTY_TIMEOUT_SECONDS = 60;
+    private static final int MIN_EMPTY_TIMEOUT_SECONDS = 15;
 
     private final String clientWsUrl;
     private final String serverHttpUrl;
@@ -26,7 +26,7 @@ public class LiveKitConfigProperties {
             @Value("${rally.livekit.api-key:}") String apiKey,
             @Value("${rally.livekit.api-secret:}") String apiSecret,
             @Value("${rally.livekit.token-ttl-seconds:3600}") int tokenTtlSeconds,
-            @Value("${rally.livekit.empty-timeout-seconds:300}") int emptyTimeoutSeconds) {
+            @Value("${rally.livekit.empty-timeout-seconds:60}") int emptyTimeoutSeconds) {
         String normalizedBase = normalizeBaseUrl(rawUrl);
         this.clientWsUrl = toWsUrl(normalizedBase);
         this.serverHttpUrl = toHttpUrl(normalizedBase);

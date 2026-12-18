@@ -17,6 +17,8 @@ public record MeetingResponse(
         Instant startedAt,
         Instant endedAt,
         boolean isActive,
-        boolean canManage
+        boolean canManage,
+        Instant emptySince,
+        Instant autoCloseAt
 ) {
 }

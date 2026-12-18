@@ -11,7 +11,7 @@ import {
 import { Client } from '@stomp/stompjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { API_BASE_URL, refreshSessionCookies } from '../api/client';
-import { endRallyMeeting } from '../api/endpoints';
+import { endRallyMeeting, syncMeetingPresence } from '../api/endpoints';
 import type { JoinMeetingResponse, MeetingStatusEvent } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { buildStompWebSocketUrl } from '../utils/websocket';
@@ -54,6 +54,14 @@ export function MeetingSessionProvider({ children }: { children: ReactNode }) {
 
   const activeCallRef = useRef<ActiveMeetingSession | null>(null);
   activeCallRef.current = activeCall;
+  const syncTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      syncTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      syncTimersRef.current = [];
+    };
+  }, []);
 
   // Enforce boundary: signing out or losing auth immediately tears down any active call.
   useEffect(() => {
@@ -96,7 +104,11 @@ export function MeetingSessionProvider({ children }: { children: ReactNode }) {
             queryClient.invalidateQueries({ queryKey: ['workspace-overview', activeRallyId] });
             if (event.eventType === 'ENDED' && event.meeting.id === activeMeetingId) {
               setActiveCall(null);
-              setCallNotice('The active meeting was ended.');
+              setCallNotice(
+                event.meeting.endedBy == null
+                  ? 'The meeting closed automatically because no one was in the call.'
+                  : 'The active meeting was ended.'
+              );
             }
           } catch {
             // Ignore malformed frame
@@ -131,8 +143,23 @@ export function MeetingSessionProvider({ children }: { children: ReactNode }) {
         setCallNotice(reasonMessage);
       }
       if (current) {
-        queryClient.invalidateQueries({ queryKey: ['workspace-meetings', current.rallyId] });
-        queryClient.invalidateQueries({ queryKey: ['workspace-overview', current.rallyId] });
+        const meetingId = current.joinData.meeting.id;
+        const rallyId = current.rallyId;
+        queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rallyId] });
+        queryClient.invalidateQueries({ queryKey: ['workspace-overview', rallyId] });
+
+        const timerId = window.setTimeout(() => {
+          syncTimersRef.current = syncTimersRef.current.filter((id) => id !== timerId);
+          void Promise.resolve(syncMeetingPresence(meetingId))
+            .then(() => {
+              queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rallyId] });
+              queryClient.invalidateQueries({ queryKey: ['workspace-overview', rallyId] });
+            })
+            .catch(() => {
+              // Best-effort presence sync; backend scheduler sweeps empty rooms every 10s.
+            });
+        }, 900);
+        syncTimersRef.current.push(timerId);
       }
     },
     [queryClient]

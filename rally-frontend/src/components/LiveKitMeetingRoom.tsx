@@ -1,4 +1,13 @@
-import { Component, useEffect, useState, type ReactNode } from 'react';
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import {
   ControlBar,
   GridLayout,
@@ -16,6 +25,7 @@ import '@livekit/components-styles';
 import { ConnectionState, DisconnectReason, Track } from 'livekit-client';
 import {
   ArrowUpRight,
+  GripHorizontal,
   Headphones,
   Mic,
   MicOff,
@@ -363,6 +373,50 @@ export function LiveKitStageContent({
   );
 }
 
+const DOCK_POS_STORAGE_KEY = 'rally.miniCallDockPos';
+const DOCK_MARGIN = 8;
+const KEYBOARD_NUDGE_PX = 28;
+
+interface DockPosition {
+  left: number;
+  top: number;
+}
+
+function loadStoredDockPosition(): DockPosition | null {
+  try {
+    const raw = sessionStorage.getItem(DOCK_POS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DockPosition>;
+    if (typeof parsed.left === 'number' && typeof parsed.top === 'number') {
+      return { left: parsed.left, top: parsed.top };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredDockPosition(pos: DockPosition | null): void {
+  try {
+    if (pos) {
+      sessionStorage.setItem(DOCK_POS_STORAGE_KEY, JSON.stringify(pos));
+    } else {
+      sessionStorage.removeItem(DOCK_POS_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota/access restrictions
+  }
+}
+
+function clampDockPosition(left: number, top: number, width: number, height: number): DockPosition {
+  const maxLeft = Math.max(DOCK_MARGIN, window.innerWidth - width - DOCK_MARGIN);
+  const maxTop = Math.max(DOCK_MARGIN, window.innerHeight - height - DOCK_MARGIN);
+  return {
+    left: Math.round(Math.min(Math.max(DOCK_MARGIN, left), maxLeft)),
+    top: Math.round(Math.min(Math.max(DOCK_MARGIN, top), maxTop)),
+  };
+}
+
 interface MiniCallDockProps {
   rallyId: string;
   rallyTitle: string;
@@ -373,7 +427,7 @@ interface MiniCallDockProps {
 }
 
 /**
- * Compact docked bar shown while the user stays connected in a Rally call and works on Tasks, Chat, Resources, etc.
+ * Compact, movable docked bar shown while the user stays connected in a Rally call and works on Tasks, Chat, Resources, etc.
  */
 export function MiniCallDock({
   rallyId,
@@ -388,6 +442,105 @@ export function MiniCallDock({
   const participants = useParticipants();
   const { isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant();
   const [toggleBusy, setToggleBusy] = useState(false);
+
+  const dockRef = useRef<HTMLElement | null>(null);
+  const [dockPos, setDockPos] = useState<DockPosition | null>(() => loadStoredDockPosition());
+  const [isDragging, setIsDragging] = useState(false);
+  const dragOriginRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startLeft: number;
+    startTop: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const updateDockPosition = useCallback((next: DockPosition | null) => {
+    setDockPos(next);
+    saveStoredDockPosition(next);
+  }, []);
+
+  useEffect(() => {
+    if (!isDragging) return undefined;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const origin = dragOriginRef.current;
+      if (!origin) return;
+      const next = clampDockPosition(
+        origin.startLeft + (e.clientX - origin.startClientX),
+        origin.startTop + (e.clientY - origin.startClientY),
+        origin.width,
+        origin.height
+      );
+      updateDockPosition(next);
+    };
+
+    const handlePointerEnd = () => {
+      dragOriginRef.current = null;
+      setIsDragging(false);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+    };
+  }, [isDragging, updateDockPosition]);
+
+  useEffect(() => {
+    if (!dockPos) return undefined;
+    const handleResize = () => {
+      const el = dockRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setDockPos((curr) => {
+        if (!curr) return null;
+        const clamped = clampDockPosition(curr.left, curr.top, rect.width, rect.height);
+        saveStoredDockPosition(clamped);
+        return clamped;
+      });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [dockPos !== null]);
+
+  const handleDragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const el = dockRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    dragOriginRef.current = {
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startLeft: rect.left,
+      startTop: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+    setIsDragging(true);
+  };
+
+  const handleHandleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) {
+      return;
+    }
+    e.preventDefault();
+    if (e.key === 'Home') {
+      updateDockPosition(null);
+      return;
+    }
+    const el = dockRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const baseLeft = dockPos ? dockPos.left : rect.left;
+    const baseTop = dockPos ? dockPos.top : rect.top;
+    const dx = e.key === 'ArrowLeft' ? -KEYBOARD_NUDGE_PX : e.key === 'ArrowRight' ? KEYBOARD_NUDGE_PX : 0;
+    const dy = e.key === 'ArrowUp' ? -KEYBOARD_NUDGE_PX : e.key === 'ArrowDown' ? KEYBOARD_NUDGE_PX : 0;
+    updateDockPosition(clampDockPosition(baseLeft + dx, baseTop + dy, rect.width, rect.height));
+  };
 
   const handleToggleMic = async () => {
     if (!room?.localParticipant || toggleBusy) return;
@@ -417,9 +570,24 @@ export function MiniCallDock({
         : 'Connecting';
 
   return (
-    <aside className="mini-call-dock" aria-label="Ongoing call controls">
-      <div className="mini-call-head">
+    <aside
+      ref={dockRef}
+      className={`mini-call-dock${dockPos ? ' is-positioned' : ''}${isDragging ? ' is-dragging' : ''}`}
+      style={dockPos ? { left: dockPos.left, top: dockPos.top } : undefined}
+      aria-label="Ongoing call controls"
+    >
+      <div
+        className="mini-call-head mini-call-drag-handle"
+        role="button"
+        tabIndex={0}
+        aria-label="Move call controls bar (drag or use arrow keys; double-click or press Home to reset)"
+        title="Drag to move (double-click to reset position)"
+        onPointerDown={handleDragStart}
+        onDoubleClick={() => updateDockPosition(null)}
+        onKeyDown={handleHandleKeyDown}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <GripHorizontal size={15} className="mini-call-grip" aria-hidden="true" />
           <span className="chip chip-success" style={{ padding: '2px 8px', fontSize: 11 }}>
             {statusText}
           </span>

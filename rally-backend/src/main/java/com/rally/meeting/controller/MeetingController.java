@@ -65,6 +65,13 @@ public class MeetingController {
         return ResponseEntity.ok(meetingService.endMeeting(meetingId, currentUserId));
     }
 
+    @PostMapping("/meetings/{meetingId}/presence-sync")
+    @Operation(summary = "Sync participant presence for an active meeting and auto-close empty expired rooms")
+    public ResponseEntity<MeetingResponse> syncMeetingPresence(@PathVariable UUID meetingId) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        return ResponseEntity.ok(meetingService.syncMeetingPresence(meetingId, currentUserId));
+    }
+
     @PostMapping("/meetings/{meetingId}/participants/{userId}/remove")
     @Operation(summary = "Remove a participant from an active LiveKit room (meeting creator or rally owner)")
     public ResponseEntity<Void> removeParticipant(

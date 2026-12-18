@@ -62,7 +62,8 @@ export function WorkspaceLayout() {
     queryKey: ['workspace-meetings', rallyId],
     queryFn: ({ signal }) => fetchRallyMeetings(rallyId, signal),
     enabled: Boolean(rallyId) && overviewQuery.isSuccess,
-    staleTime: 20_000,
+    staleTime: 10_000,
+    refetchInterval: (query) => (query.state.data?.activeMeeting ? 15_000 : false),
     retry: false,
   });
 
