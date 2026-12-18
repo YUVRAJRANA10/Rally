@@ -21,7 +21,8 @@ export type NotificationType =
   | 'MEMBER_LEFT'
   | 'MEMBER_REMOVED'
   | 'TASK_ASSIGNED'
-  | 'MEETING_STARTED';
+  | 'MEETING_STARTED'
+  | 'OWNERSHIP_TRANSFERRED';
 
 export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
 
@@ -199,6 +200,18 @@ export interface MemberResponse {
   joinedAt: string;
 }
 
+export interface RallyMediaResponse {
+  id: string;
+  imageUrl: string;
+  caption: string | null;
+  displayOrder: number;
+}
+
+export interface RallyMediaRequest {
+  imageUrl: string;
+  caption?: string | null;
+}
+
 export interface RallySummaryResponse {
   id: string;
   title: string;
@@ -212,6 +225,8 @@ export interface RallySummaryResponse {
   projectDeadline: string | null;
   openRoles: OpenRoleResponse[];
   createdAt: string;
+  logoUrl?: string | null;
+  githubRepoUrl?: string | null;
 }
 
 export interface RallyResponse {
@@ -233,6 +248,9 @@ export interface RallyResponse {
   members: MemberResponse[] | null;
   createdAt: string;
   updatedAt: string;
+  logoUrl?: string | null;
+  githubRepoUrl?: string | null;
+  mediaItems?: RallyMediaResponse[];
 }
 
 export interface PagedResponse<T> {
@@ -428,9 +446,74 @@ export interface CreateRallyRequest {
   projectDeadline: string | null;
   isPublic: boolean;
   openRoles: OpenRoleRequest[];
+  logoUrl?: string | null;
+  githubRepoUrl?: string | null;
+  mediaItems?: RallyMediaRequest[] | null;
 }
 
 export type UpdateRallyRequest = CreateRallyRequest;
+
+export interface TransferOwnershipRequest {
+  newOwnerUserId: string;
+}
+
+export interface UpdateRallyGithubRequest {
+  githubRepoUrl: string | null;
+}
+
+export interface GitHubCommitItem {
+  sha: string;
+  shortSha: string;
+  message: string;
+  authorName: string;
+  authorAvatarUrl: string | null;
+  committedAt: string | null;
+  htmlUrl: string;
+}
+
+export interface GitHubPullRequestItem {
+  number: number;
+  title: string;
+  state: string;
+  draft: boolean;
+  authorLogin: string;
+  authorAvatarUrl: string | null;
+  createdAt: string | null;
+  htmlUrl: string;
+}
+
+export interface GitHubIssueItem {
+  number: number;
+  title: string;
+  state: string;
+  labels: string[];
+  authorLogin: string;
+  createdAt: string | null;
+  htmlUrl: string;
+}
+
+export interface GitHubRepoOverviewResponse {
+  linked: boolean;
+  repoSlug: string | null;
+  repoUrl: string | null;
+  tokenConfigured: boolean;
+  accessible: boolean;
+  errorMessage: string | null;
+  fullName: string | null;
+  description: string | null;
+  htmlUrl: string | null;
+  defaultBranch: string | null;
+  stars: number;
+  forks: number;
+  openIssuesCount: number;
+  isPrivate: boolean;
+  primaryLanguage: string | null;
+  languages: Record<string, number>;
+  pushedAt: string | null;
+  recentCommits: GitHubCommitItem[];
+  openPullRequests: GitHubPullRequestItem[];
+  openIssues: GitHubIssueItem[];
+}
 
 export interface RallySearchParams {
   search?: string;

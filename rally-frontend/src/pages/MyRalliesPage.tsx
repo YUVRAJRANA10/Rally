@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, FolderGit2, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { fetchMyRallies } from '../api/endpoints';
 import type { RallySummaryResponse } from '../api/types';
@@ -11,6 +11,7 @@ import {
 } from '../components/Chips';
 import { CardSkeletonList, EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
+import { RallyLogo } from '../components/RallyLogo';
 import { formatDateShort, getInitials } from '../utils/formatters';
 
 function RallySummaryCard({
@@ -44,9 +45,18 @@ function RallySummaryCard({
       </div>
 
       <div>
-        <h3 className="rally-card-title">
-          <Link to={`/rallies/${rally.id}`}>{rally.title}</Link>
-        </h3>
+        <div className="rally-title-with-logo">
+          <RallyLogo title={rally.title} logoUrl={rally.logoUrl} size="sm" />
+          <h3 className="rally-card-title">
+            <Link to={`/rallies/${rally.id}`}>{rally.title}</Link>
+          </h3>
+        </div>
+        {rally.githubRepoUrl && (
+          <div className="rally-repo-line">
+            <FolderGit2 size={13} aria-hidden="true" />
+            <span>{rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')}</span>
+          </div>
+        )}
         {!isOwner && (
           <div
             style={{

@@ -30,3 +30,6 @@ rally:
   livekit:
     auto-close:
       enabled: false
+  recruitment:
+    auto-close:
+      enabled: false

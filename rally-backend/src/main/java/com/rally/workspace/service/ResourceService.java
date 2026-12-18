@@ -2,6 +2,7 @@ package com.rally.workspace.service;
 
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.rally.service.RallyQueryService;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
@@ -28,16 +29,19 @@ public class ResourceService {
     private final RallyAuthorizationService rallyAuthorizationService;
     private final ProfileService profileService;
     private final ActivityService activityService;
+    private final RallyQueryService rallyQueryService;
 
     public ResourceService(
             ResourceRepository resourceRepository,
             RallyAuthorizationService rallyAuthorizationService,
             ProfileService profileService,
-            ActivityService activityService) {
+            ActivityService activityService,
+            RallyQueryService rallyQueryService) {
         this.resourceRepository = resourceRepository;
         this.rallyAuthorizationService = rallyAuthorizationService;
         this.profileService = profileService;
         this.activityService = activityService;
+        this.rallyQueryService = rallyQueryService;
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +67,7 @@ public class ResourceService {
 
     @Transactional
     public ResourceResponse addResource(UUID rallyId, UUID addedBy, CreateResourceRequest request) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         String trimmedTitle = request.title().trim();
         String validatedUrl = validateHttpUrl(request.url().trim());
         String desc = StringUtils.hasText(request.description()) ? request.description().trim() : null;
@@ -84,6 +89,7 @@ public class ResourceService {
 
     @Transactional
     public void deleteResource(UUID rallyId, UUID resourceId, UUID currentUserId) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         Resource resource = resourceRepository.findByIdAndRallyId(resourceId, rallyId)
                 .orElseThrow(() -> new NotFoundException("Resource not found: " + resourceId));
 

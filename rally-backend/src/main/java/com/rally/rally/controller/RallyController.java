@@ -8,6 +8,7 @@ import com.rally.rally.domain.RecruitmentStatus;
 import com.rally.rally.dto.CreateRallyRequest;
 import com.rally.rally.dto.RallyResponse;
 import com.rally.rally.dto.RallySummaryResponse;
+import com.rally.rally.dto.TransferOwnershipRequest;
 import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
@@ -125,6 +126,15 @@ public class RallyController {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
         rallyService.leaveRally(rallyId, currentUserId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/rallies/{rallyId}/transfer-ownership")
+    @PreAuthorize("@rallyAuthz.isOwner(#rallyId, authentication.principal)")
+    public ResponseEntity<RallyResponse> transferOwnership(
+            @PathVariable UUID rallyId,
+            @Valid @RequestBody TransferOwnershipRequest request) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        return ResponseEntity.ok(rallyService.transferOwnership(rallyId, currentUserId, request.newOwnerUserId()));
     }
 
     @GetMapping("/users/me/rallies")

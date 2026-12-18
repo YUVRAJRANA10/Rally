@@ -9,6 +9,7 @@ import com.rally.chat.repository.MessageRepository;
 import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.rally.service.RallyQueryService;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
@@ -37,16 +38,19 @@ public class MessageService {
     private final MembershipService membershipService;
     private final RallyAuthorizationService rallyAuthorizationService;
     private final ProfileService profileService;
+    private final RallyQueryService rallyQueryService;
 
     public MessageService(
             MessageRepository messageRepository,
             MembershipService membershipService,
             RallyAuthorizationService rallyAuthorizationService,
-            ProfileService profileService) {
+            ProfileService profileService,
+            RallyQueryService rallyQueryService) {
         this.messageRepository = messageRepository;
         this.membershipService = membershipService;
         this.rallyAuthorizationService = rallyAuthorizationService;
         this.profileService = profileService;
+        this.rallyQueryService = rallyQueryService;
     }
 
     @Transactional
@@ -54,6 +58,7 @@ public class MessageService {
         if (!membershipService.isActiveMember(rallyId, senderId)) {
             throw new ForbiddenException("Only active rally members can send chat messages");
         }
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         if (!StringUtils.hasText(rawContent)) {
             throw new BadRequestException("Message content is required");
         }
@@ -104,6 +109,7 @@ public class MessageService {
 
     @Transactional
     public void deleteMessage(UUID rallyId, UUID messageId, UUID currentUserId) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         Message message = messageRepository.findByIdAndRallyIdAndDeletedFalse(messageId, rallyId)
                 .orElseThrow(() -> new NotFoundException("Message not found: " + messageId));
 

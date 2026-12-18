@@ -39,6 +39,7 @@ export function WorkspaceTasksPage() {
 
   const { rally, members } = overview;
   const isOwner = rally.currentUserRole === 'OWNER';
+  const isReadOnly = rally.status === 'ARCHIVED' || rally.status === 'CANCELLED';
 
   const [assigneeFilter, setAssigneeFilter] = useState('');
   const [editingTask, setEditingTask] = useState<TaskResponse | null>(null);
@@ -166,6 +167,7 @@ export function WorkspaceTasksPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isReadOnly) return;
     const errors: TaskFormErrors = {};
     const trimmedTitle = title.trim();
     const trimmedDesc = description.trim();
@@ -232,10 +234,12 @@ export function WorkspaceTasksPage() {
           )}
         </div>
 
-        <button type="button" className="btn btn-primary btn-sm" onClick={jumpToCreate}>
-          <Plus size={15} aria-hidden="true" />
-          <span>Create Task</span>
-        </button>
+        {!isReadOnly && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={jumpToCreate}>
+            <Plus size={15} aria-hidden="true" />
+            <span>Create Task</span>
+          </button>
+        )}
       </div>
 
       {actionBanner && (
@@ -318,7 +322,7 @@ export function WorkspaceTasksPage() {
                   </p>
                 ) : (
                   colTasks.map((task) => {
-                    const canDelete = isOwner || task.createdBy === user?.id;
+                    const canDelete = !isReadOnly && (isOwner || task.createdBy === user?.id);
                     const isConfirmingDelete = confirmDeleteId === task.id;
                     const isUpdatingStatus =
                       statusMutation.isPending && statusMutation.variables?.taskId === task.id;
@@ -353,7 +357,7 @@ export function WorkspaceTasksPage() {
                             className="status-select"
                             aria-label={`Status for ${task.title}`}
                             value={task.status}
-                            disabled={isUpdatingStatus}
+                            disabled={isReadOnly || isUpdatingStatus}
                             onChange={(e) =>
                               statusMutation.mutate({
                                 taskId: task.id,
@@ -368,25 +372,27 @@ export function WorkspaceTasksPage() {
                             ))}
                           </select>
 
-                          <div style={{ display: 'flex', gap: 6 }}>
-                            <button
-                              type="button"
-                              className="btn-text"
-                              onClick={() => startEditingTask(task)}
-                            >
-                              Edit
-                            </button>
-                            {canDelete && !isConfirmingDelete && (
+                          {!isReadOnly && (
+                            <div style={{ display: 'flex', gap: 6 }}>
                               <button
                                 type="button"
                                 className="btn-text"
-                                style={{ color: 'var(--destructive)' }}
-                                onClick={() => setConfirmDeleteId(task.id)}
+                                onClick={() => startEditingTask(task)}
                               >
-                                Delete
+                                Edit
                               </button>
-                            )}
-                          </div>
+                              {canDelete && !isConfirmingDelete && (
+                                <button
+                                  type="button"
+                                  className="btn-text"
+                                  style={{ color: 'var(--destructive)' }}
+                                  onClick={() => setConfirmDeleteId(task.id)}
+                                >
+                                  Delete
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         {isConfirmingDelete && (
@@ -422,6 +428,7 @@ export function WorkspaceTasksPage() {
         </section>
       )}
 
+      {!isReadOnly && (
       <section ref={formSectionRef} id="task-form" className="card" aria-label={editingTask ? 'Edit task' : 'Create task'}>
         <div className="card-head">
           <h2 className="section-h2">{editingTask ? `Edit Task: ${editingTask.title}` : 'Create Task'}</h2>
@@ -568,6 +575,7 @@ export function WorkspaceTasksPage() {
           </div>
         </form>
       </section>
+      )}
     </div>
   );
 }

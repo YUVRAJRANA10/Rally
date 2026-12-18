@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, FolderGit2, Lock } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMyApplications, fetchRallyDetail, submitRallyApplication } from '../api/endpoints';
@@ -19,7 +19,9 @@ import {
 } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
-import { formatDateShort, getInitials } from '../utils/formatters';
+import { RallyLogo } from '../components/RallyLogo';
+import { RallyShowcaseGallery } from '../components/RallyShowcaseGallery';
+import { formatDateShort, getInitials, isValidHttpUrl } from '../utils/formatters';
 
 export function RallyDetailPage() {
   const { rallyId = '' } = useParams<{ rallyId: string }>();
@@ -363,30 +365,56 @@ export function RallyDetailPage() {
               )}
             </div>
 
-            <h1 className="page-title" style={{ fontSize: 'clamp(28px, 4vw, 36px)' }}>
-              {rally.title}
-            </h1>
+            <div className="rally-title-with-logo">
+              <RallyLogo title={rally.title} logoUrl={rally.logoUrl} size="lg" />
+              <h1 className="page-title" style={{ fontSize: 'clamp(28px, 4vw, 36px)' }}>
+                {rally.title}
+              </h1>
+            </div>
 
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
-                fontSize: 14,
-                color: 'var(--ink-muted)',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
               }}
             >
-              <span className="avatar-initials avatar-sm" aria-hidden="true">
-                {getInitials(rally.owner.displayName)}
-              </span>
-              <span>
-                Organized by{' '}
-                <BuilderIdentityLink
-                  userId={rally.owner.id}
-                  displayName={rally.owner.displayName}
-                  username={rally.owner.username}
-                />
-              </span>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  fontSize: 14,
+                  color: 'var(--ink-muted)',
+                }}
+              >
+                <span className="avatar-initials avatar-sm" aria-hidden="true">
+                  {getInitials(rally.owner.displayName)}
+                </span>
+                <span>
+                  Organized by{' '}
+                  <BuilderIdentityLink
+                    userId={rally.owner.id}
+                    displayName={rally.owner.displayName}
+                    username={rally.owner.username}
+                  />
+                </span>
+              </div>
+
+              {rally.githubRepoUrl && isValidHttpUrl(rally.githubRepoUrl) && (
+                <a
+                  href={rally.githubRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                >
+                  <FolderGit2 size={14} aria-hidden="true" />
+                  <span>{rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
             </div>
 
             <p style={{ fontSize: 15.5, whiteSpace: 'pre-line', color: 'var(--ink-primary)' }}>
@@ -413,6 +441,8 @@ export function RallyDetailPage() {
               </div>
             )}
           </section>
+
+          <RallyShowcaseGallery title="Project Mockups & Showcase" mediaItems={rally.mediaItems} />
 
           <section className="card">
             <div

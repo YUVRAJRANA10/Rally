@@ -30,6 +30,33 @@ public record RallyResponse(
         List<OpenRoleResponse> openRoles,
         List<MemberResponse> members,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String logoUrl,
+        String githubRepoUrl,
+        List<RallyMediaResponse> mediaItems
 ) {
+    public RallyResponse(
+            UUID id,
+            String title,
+            String description,
+            OwnerSummary owner,
+            RallyCategory category,
+            RallyStatus status,
+            RecruitmentStatus recruitmentStatus,
+            int maxMembers,
+            int currentMemberCount,
+            Instant recruitmentDeadline,
+            Instant projectDeadline,
+            boolean isPublic,
+            boolean isMember,
+            MemberRole currentUserRole,
+            List<OpenRoleResponse> openRoles,
+            List<MemberResponse> members,
+            Instant createdAt,
+            Instant updatedAt) {
+        this(id, title, description, owner, category, status, recruitmentStatus,
+                maxMembers, currentMemberCount, recruitmentDeadline, projectDeadline,
+                isPublic, isMember, currentUserRole, openRoles, members, createdAt, updatedAt,
+                null, null, List.of());
+    }
 }

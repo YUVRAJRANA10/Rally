@@ -9,11 +9,14 @@ import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.domain.OpenRole;
 import com.rally.rally.domain.Rally;
+import com.rally.rally.domain.RallyMedia;
 import com.rally.rally.domain.RallyStatus;
 import com.rally.rally.domain.RecruitmentStatus;
 import com.rally.rally.dto.CreateRallyRequest;
 import com.rally.rally.dto.OpenRoleRequest;
+import com.rally.rally.dto.RallyMediaRequest;
 import com.rally.rally.dto.RallyResponse;
+import com.rally.rally.dto.UpdateRallyGithubRequest;
 import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
 import com.rally.rally.dto.UpdateRecruitmentStatusRequest;
@@ -28,15 +31,23 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class RallyService {
+
+    private static final int MAX_MEDIA_ITEMS = 5;
+    private static final Pattern GITHUB_SLUG_PATTERN =
+            Pattern.compile("^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,38}[A-Za-z0-9])?/[A-Za-z0-9._-]{1,100}$");
 
     private final RallyRepository rallyRepository;
     private final OpenRoleRepository openRoleRepository;
@@ -79,8 +90,11 @@ public class RallyService {
                 request.projectDeadline(),
                 isPublic
         );
+        rally.setLogoUrl(normalizeHttpImageUrl(request.logoUrl(), "Logo URL"));
+        rally.setGithubRepo(normalizeGithubRepoSlug(request.githubRepoUrl()));
 
         attachOpenRoles(rally, request.openRoles());
+        attachMediaItems(rally, request.mediaItems());
         Rally saved = rallyRepository.saveAndFlush(rally);
 
         membershipService.createOwnerMembership(saved.getId(), ownerId);
@@ -112,6 +126,8 @@ public class RallyService {
         if (request.isPublic() != null) {
             rally.setPublic(request.isPublic());
         }
+        rally.setLogoUrl(normalizeHttpImageUrl(request.logoUrl(), "Logo URL"));
+        rally.setGithubRepo(normalizeGithubRepoSlug(request.githubRepoUrl()));
 
         if (rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
             rally.setRecruitmentStatus(RecruitmentStatus.CLOSED);
@@ -121,6 +137,11 @@ public class RallyService {
             rally.getOpenRoles().clear();
             rallyRepository.flush();
             attachOpenRoles(rally, request.openRoles());
+        }
+        if (request.mediaItems() != null) {
+            rally.getMediaItems().clear();
+            rallyRepository.flush();
+            attachMediaItems(rally, request.mediaItems());
         }
 
         Rally saved = rallyRepository.saveAndFlush(rally);
@@ -163,11 +184,81 @@ public class RallyService {
         if (target == RecruitmentStatus.OPEN && rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
             throw new ConflictException("Cannot open recruitment when team is already at capacity");
         }
+        if (target == RecruitmentStatus.OPEN && isRecruitmentDeadlinePassed(rally)) {
+            throw new ConflictException("Cannot open recruitment after the recruitment deadline has passed");
+        }
 
         rally.setRecruitmentStatus(target);
         Rally saved = rallyRepository.saveAndFlush(rally);
         List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
         return rallyMapper.toDetailResponse(saved, currentUserId, members);
+    }
+
+    @Transactional
+    public RallyResponse updateGithubRepo(
+            UUID rallyId,
+            UUID currentUserId,
+            UpdateRallyGithubRequest request) {
+        Rally rally = lockRally(rallyId);
+        if (rally.getStatus() == RallyStatus.CANCELLED || rally.getStatus() == RallyStatus.ARCHIVED) {
+            throw new ConflictException("Cannot change GitHub repository for a " + rally.getStatus() + " rally");
+        }
+        String normalizedSlug = normalizeGithubRepoSlug(request != null ? request.githubRepoUrl() : null);
+        rally.setGithubRepo(normalizedSlug);
+        Rally saved = rallyRepository.saveAndFlush(rally);
+
+        var actor = profileService.getIdentitySummary(currentUserId);
+        String summaryText = normalizedSlug != null
+                ? actor.displayName() + " linked GitHub repository " + normalizedSlug
+                : actor.displayName() + " unlinked the GitHub repository";
+        activityService.recordEvent(
+                saved.getId(),
+                currentUserId,
+                "GITHUB_REPO_UPDATED",
+                summaryText,
+                normalizedSlug != null ? Map.of("githubRepo", normalizedSlug) : Map.of()
+        );
+
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, currentUserId, members);
+    }
+
+    @Transactional
+    public RallyResponse transferOwnership(UUID rallyId, UUID currentOwnerId, UUID newOwnerUserId) {
+        Rally rally = lockRally(rallyId);
+        if (rally.getStatus() != RallyStatus.ACTIVE) {
+            throw new ConflictException("Ownership can only be transferred while the rally is ACTIVE");
+        }
+
+        membershipService.transferOwnership(rallyId, currentOwnerId, newOwnerUserId);
+        rally.setOwnerId(newOwnerUserId);
+        Rally saved = rallyRepository.saveAndFlush(rally);
+
+        var previousOwner = profileService.getIdentitySummary(currentOwnerId);
+        var nextOwner = profileService.getIdentitySummary(newOwnerUserId);
+        activityService.recordEvent(
+                rallyId,
+                currentOwnerId,
+                "OWNERSHIP_TRANSFERRED",
+                previousOwner.displayName() + " transferred ownership to " + nextOwner.displayName(),
+                Map.of("previousOwnerId", currentOwnerId.toString(), "newOwnerId", newOwnerUserId.toString())
+        );
+        notificationService.createNotification(
+                newOwnerUserId,
+                rallyId,
+                NotificationType.OWNERSHIP_TRANSFERRED,
+                "You are now owner of " + saved.getTitle(),
+                previousOwner.displayName() + " transferred ownership of \"" + saved.getTitle() + "\" to you.",
+                Map.of("previousOwnerId", currentOwnerId.toString())
+        );
+
+        List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
+        return rallyMapper.toDetailResponse(saved, currentOwnerId, members);
+    }
+
+    @Transactional
+    public int closeExpiredRecruitmentDeadlines() {
+        return rallyRepository.closeExpiredOpenRecruitments(Instant.now());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -199,6 +290,9 @@ public class RallyService {
         }
         if (rally.getRecruitmentStatus() != RecruitmentStatus.OPEN) {
             throw new ConflictException("Recruitment is closed for this rally");
+        }
+        if (isRecruitmentDeadlinePassed(rally)) {
+            throw new ConflictException("Recruitment deadline has passed for this rally");
         }
         if (rally.getCurrentMemberCount() >= rally.getMaxMembers()) {
             throw new ConflictException("Team has already reached maximum capacity");
@@ -361,5 +455,86 @@ public class RallyService {
             );
             rally.getOpenRoles().add(openRole);
         }
+    }
+
+    private void attachMediaItems(Rally rally, List<RallyMediaRequest> mediaRequests) {
+        if (mediaRequests == null || mediaRequests.isEmpty()) {
+            return;
+        }
+        if (mediaRequests.size() > MAX_MEDIA_ITEMS) {
+            throw new BadRequestException("Cannot attach more than " + MAX_MEDIA_ITEMS + " showcase images");
+        }
+        for (int i = 0; i < mediaRequests.size(); i++) {
+            RallyMediaRequest mediaReq = mediaRequests.get(i);
+            String imageUrl = normalizeHttpImageUrl(mediaReq.imageUrl(), "Showcase image URL");
+            if (imageUrl == null) {
+                throw new BadRequestException("Media image URL is required");
+            }
+            String caption = StringUtils.hasText(mediaReq.caption()) ? mediaReq.caption().trim() : null;
+            rally.getMediaItems().add(new RallyMedia(rally, imageUrl, caption, i));
+        }
+    }
+
+    private boolean isRecruitmentDeadlinePassed(Rally rally) {
+        return rally.getRecruitmentDeadline() != null
+                && !Instant.now().isBefore(rally.getRecruitmentDeadline());
+    }
+
+    private String normalizeHttpImageUrl(String rawUrl, String label) {
+        if (!StringUtils.hasText(rawUrl)) {
+            return null;
+        }
+        String trimmed = rawUrl.trim();
+        if (trimmed.length() > 2048) {
+            throw new BadRequestException(label + " must not exceed 2048 characters");
+        }
+        try {
+            URI uri = new URI(trimmed);
+            String scheme = uri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+                throw new BadRequestException(label + " must use http:// or https://");
+            }
+            if (!StringUtils.hasText(uri.getHost())) {
+                throw new BadRequestException(label + " must be a valid HTTP(S) URL");
+            }
+            return uri.toString();
+        } catch (URISyntaxException ex) {
+            throw new BadRequestException(label + " must be a valid HTTP(S) URL");
+        }
+    }
+
+    static String normalizeGithubRepoSlug(String rawInput) {
+        if (!StringUtils.hasText(rawInput)) {
+            return null;
+        }
+        String trimmed = rawInput.trim();
+        String slug;
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            try {
+                URI uri = new URI(trimmed);
+                String host = uri.getHost() != null ? uri.getHost().toLowerCase(java.util.Locale.ROOT) : "";
+                if (!"github.com".equals(host) && !"www.github.com".equals(host)) {
+                    throw new BadRequestException("Repository URL must point to github.com");
+                }
+                String path = uri.getPath() != null ? uri.getPath().replaceAll("^/+|/+$", "") : "";
+                String[] parts = path.split("/");
+                if (parts.length < 2) {
+                    throw new BadRequestException("GitHub URL must include both owner and repository name");
+                }
+                slug = parts[0] + "/" + parts[1];
+            } catch (URISyntaxException ex) {
+                throw new BadRequestException("Enter a valid GitHub repository URL or owner/repo");
+            }
+        } else {
+            slug = trimmed.replaceAll("^/+|/+$", "");
+        }
+
+        if (slug.endsWith(".git")) {
+            slug = slug.substring(0, slug.length() - 4);
+        }
+        if (!GITHUB_SLUG_PATTERN.matcher(slug).matches()) {
+            throw new BadRequestException("GitHub repository must look like https://github.com/owner/repo");
+        }
+        return slug;
     }
 }

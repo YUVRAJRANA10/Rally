@@ -1,14 +1,14 @@
 # Rally — Development Progress
 
-**Last updated:** 2026-12-17
-**Current phase:** Phase 5 Complete + Frontend V1 Integrated (`V1`–`V14`)
-**Overall status:** Active Frontend/Profile Enhancements; Ready for Phase 6 / Production Deployment
+**Last updated:** 2026-12-18
+**Current phase:** Phase 8 + Pre-Deployment Polish (Slices A & B Complete, `V1`–`V19`)
+**Overall status:** Feature-Complete for Production Launch; Ready for Phase 6 (CI/CD & Production Deployment)
 
 ---
 
 ## Current Task
 
-Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React frontend (`rally-frontend/`) V1 workspace, notifications, builder search, and `@username` management active. Ready for Phase 6 (CI/CD & Production Deployment).
+Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudinary Direct Media Store, and Slice B (Rally Branding/Showcase, Lifecycle & Deadline Guards, Ownership Transfer, and Tier-1 GitHub Workspace) (`V1`–`V19`) are implemented and verified. Ready for Phase 6 (CI/CD & Production Deployment).
 
 ---
 
@@ -115,6 +115,26 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 - PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`): **10/10 passed** (`1` in `MeetingPostgresConcurrencyIT` + `6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
 - Frontend Vitest (`npm test`): **7/7 files, 18/18 tests passed** (including `LiveKitMeetingRoom.test.tsx` and `MeetingsUI.test.tsx`); `tsc -b --noEmit` and `npm run build` passed
 
+### Pre-Deployment Polish Slice A — Auth Verification, Recovery & Cloudinary Media Store (`V18`) ✅ (`aa5ec5b`)
+**Completed:** 2026-12-18
+**Verified:**
+- Flyway migration `V18__add_email_verification_and_auth_tokens.sql` adds `users.email_verified` (backfilling existing accounts `TRUE`) and `auth_action_tokens` for single-use SHA-256 OTP/recovery tokens
+- `AuthActionTokenService`, `HttpResendEmailSender` (`RESEND_API_KEY`, `DEBUG` code preview log when unconfigured), 6-digit email verification (`/verify-email`), forgot/reset password (`/forgot-password`, `/reset-password`), backup password creation for OAuth users, Google OAuth pre-hijack credential cleanup, and Tomcat `remoteip` proxy header config in `prod`
+- Cloudinary direct browser upload store (`com.rally.media`: `POST /api/v1/media/upload-signature`, SHA-1 signed params via `CLOUDINARY_CLOUD_NAME`/`CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET`) wired into `ImageUploadControl.tsx` and `ProfilePage` avatar upload + Account & Security section
+- Frontend Vitest (`npm test`): **8/8 files, 23/23 tests passed** (including `AuthVerificationAndMediaUI.test.tsx`); `tsc -b` and `vite build` passed
+
+### Pre-Deployment Polish Slice B — Rally Media, GitHub Workspace, Ownership Transfer & Lifecycle Guards (`V19`) ✅
+**Completed:** 2026-12-18
+**Verified:**
+- Flyway migration `V19__add_rally_media_and_github.sql` adds `rallies.logo_url`, `rallies.github_repo`, and `rally_media` (`rally_media_rally_id_idx`, `ON DELETE CASCADE`); validated on local PostgreSQL 18.4 (`rally_test` `pgtest` profile, `Current version of schema "public": 19`, Hibernate `ddl-auto: validate`)
+- Rally branding & showcase gallery: up to 5 showcase images + captions (`RallyForm.tsx`, `RallyDetailPage.tsx`, `RallyShowcaseGallery.tsx`, `RallyLogo.tsx`) with Cloudinary uploads (`RALLY_LOGO`, `RALLY_MEDIA`, and `WORKSPACE_RESOURCE` in `WorkspaceResourcesPage.tsx`) plus smart link service badges (`resourceLinks.ts`)
+- Lifecycle & deadline enforcement: read-only `ARCHIVED`/`CANCELLED` workspaces (`RallyQueryService.assertWorkspaceWritable` enforced across Tasks, Resources, Chat REST/WebSocket, and Workspace UI), blocked late applications/reopening past `recruitmentDeadline`, and `RallyDeadlineScheduler`
+- Explicit Ownership Transfer (`D7`): `POST /api/v1/rallies/{rallyId}/transfer-ownership`, `OWNERSHIP_TRANSFERRED` activity & notification routing, and "Make Owner" confirmation in `WorkspaceOverviewPage.tsx`
+- Tier-1 GitHub workspace linkage (`com.rally.github`): `GET/PATCH /api/v1/rallies/{rallyId}/github` (cached 3-min overview with commits, open PRs, and open issues, optional `GITHUB_API_TOKEN`) + `WorkspaceGitHubPage.tsx` / `WorkspaceGitHubPanel.tsx` with 1-click **"Create Task"** from open GitHub issues
+- Automated H2 suite (`.\mvnw.cmd test`): **87/87 passed** (0 failures, 0 errors, 0 skipped), including `GitHubWorkspaceIntegrationTest` and `RallyLifecycleMediaAndTransferIntegrationTest`
+- PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **10/10 passed** (`1` in `MeetingPostgresConcurrencyIT` + `6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
+- Frontend Vitest (`npm test`): **9/9 files, 27/27 tests passed** (including `SliceBFeaturesUI.test.tsx`); `tsc -b --noEmit` and `vite build` passed
+
 ---
 
 ## Known Issues & Test Constraints
@@ -137,10 +157,11 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 | D5 | Auto-reopen recruitment on departure | **Approved for V1** (Phase 3) | **Do not** automatically reopen recruitment when a member leaves. The owner may reopen it manually while the rally is `ACTIVE` and below capacity. |
 | Private rallies (`isPublic = false`) | **Approved for V1** (Phase 3) | Invite-only: block non-member application submissions with `403` before role/capacity/title checks; allow previously submitted applications to remain reviewable/withdrawable if toggled private. |
 | D9 | LiveKit Cloud vs. self-hosted | **Approved (Phase 8)** | LiveKit Cloud configured via env vars (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) with graceful unconfigured fallback; compatible with self-hosted LiveKit using the same variables. |
+| D7 | Rally ownership transfer | **Approved** (Pre-deploy Slice B) | Owner may explicitly transfer ownership to an active member while the rally is `ACTIVE`, updating roles and sending `OWNERSHIP_TRANSFERRED` notification/activity. |
 | D1 | Redis timing | Deferred (Phase 7) | Revisit if multi-instance deployment requires a STOMP broker relay or distributed rate limits. |
 
 ---
 
 ## Next Step
 
-Proceed with Phase 6 (CI/CD & Production Deployment), configuring `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `LIVEKIT_*` secrets in the deployment environment.
+Proceed with Phase 6 (CI/CD & Production Deployment), configuring `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `CLOUDINARY_*`, `GITHUB_API_TOKEN`, `LIVEKIT_*`, and production cookie/CORS secrets in the deployment environment.

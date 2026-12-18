@@ -6,8 +6,10 @@ import com.rally.profile.dto.SkillResponse;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.domain.OpenRole;
 import com.rally.rally.domain.Rally;
+import com.rally.rally.domain.RallyMedia;
 import com.rally.rally.dto.OpenRoleResponse;
 import com.rally.rally.dto.OwnerSummary;
+import com.rally.rally.dto.RallyMediaResponse;
 import com.rally.rally.dto.RallyResponse;
 import com.rally.rally.dto.RallySummaryResponse;
 import org.springframework.stereotype.Component;
@@ -65,7 +67,9 @@ class RallyMapper {
                             rally.getRecruitmentDeadline(),
                             rally.getProjectDeadline(),
                             toOpenRoleResponses(rally.getOpenRoles(), skillsById),
-                            rally.getCreatedAt()
+                            rally.getCreatedAt(),
+                            rally.getLogoUrl(),
+                            toGithubRepoUrl(rally.getGithubRepo())
                     );
                 })
                 .toList();
@@ -113,8 +117,24 @@ class RallyMapper {
                 toOpenRoleResponses(rally.getOpenRoles(), skillsById),
                 isMember ? members : null,
                 rally.getCreatedAt(),
-                rally.getUpdatedAt()
+                rally.getUpdatedAt(),
+                rally.getLogoUrl(),
+                toGithubRepoUrl(rally.getGithubRepo()),
+                toMediaResponses(rally.getMediaItems())
         );
+    }
+
+    private String toGithubRepoUrl(String slug) {
+        return slug != null && !slug.isBlank() ? "https://github.com/" + slug : null;
+    }
+
+    private List<RallyMediaResponse> toMediaResponses(List<RallyMedia> items) {
+        if (items == null || items.isEmpty()) {
+            return List.of();
+        }
+        return items.stream()
+                .map(m -> new RallyMediaResponse(m.getId(), m.getImageUrl(), m.getCaption(), m.getDisplayOrder()))
+                .toList();
     }
 
     private List<OpenRoleResponse> toOpenRoleResponses(List<OpenRole> roles, Map<Integer, SkillResponse> skillsById) {

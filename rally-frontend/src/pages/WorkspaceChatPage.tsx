@@ -81,6 +81,7 @@ export function WorkspaceChatPage() {
   const stopTypingTimerRef = useRef<number | null>(null);
 
   const isOwner = rally.currentUserRole === 'OWNER';
+  const isReadOnly = rally.status === 'ARCHIVED' || rally.status === 'CANCELLED';
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -358,6 +359,7 @@ export function WorkspaceChatPage() {
   };
 
   const sendMessage = async () => {
+    if (isReadOnly) return;
     const trimmed = draft.trim();
     if (!trimmed || isSendingRest) return;
     if (trimmed.length > MESSAGE_MAX) {
@@ -499,7 +501,7 @@ export function WorkspaceChatPage() {
 
         {!historyLoading &&
           messages.map((msg) => {
-            const canDelete = isOwner || (user?.id !== undefined && msg.senderId === user.id);
+            const canDelete = !isReadOnly && (isOwner || (user?.id !== undefined && msg.senderId === user.id));
             const isConfirming = confirmDeleteId === msg.id;
             const isSenderOwner = msg.senderId === rally.owner.id;
 
@@ -597,48 +599,57 @@ export function WorkspaceChatPage() {
           })}
       </div>
 
-      <form className="composer" onSubmit={handleSubmit}>
-        <div className="label-row">
-          <label htmlFor="chat-composer-input" className="field-label">
-            Message your team
-          </label>
-          <span className="mono-meta">
-            {draft.trim().length} / {MESSAGE_MAX}
-          </span>
+      {isReadOnly ? (
+        <div className="composer" role="status">
+          <p className="field-hint">
+            Chat is read-only because this Rally is {rally.status.toLowerCase()}. Past messages are
+            preserved above.
+          </p>
         </div>
+      ) : (
+        <form className="composer" onSubmit={handleSubmit}>
+          <div className="label-row">
+            <label htmlFor="chat-composer-input" className="field-label">
+              Message your team
+            </label>
+            <span className="mono-meta">
+              {draft.trim().length} / {MESSAGE_MAX}
+            </span>
+          </div>
 
-        <textarea
-          id="chat-composer-input"
-          rows={2}
-          className={`control${sendError ? ' is-error' : ''}`}
-          value={draft}
-          onChange={(e) => handleDraftChange(e.target.value)}
-          onKeyDown={handleTextareaKeyDown}
-          onBlur={() => emitTypingSignal(false)}
-          placeholder="Write a message (Enter to send, Shift+Enter for new line)..."
-          aria-invalid={Boolean(sendError)}
-        />
+          <textarea
+            id="chat-composer-input"
+            rows={2}
+            className={`control${sendError ? ' is-error' : ''}`}
+            value={draft}
+            onChange={(e) => handleDraftChange(e.target.value)}
+            onKeyDown={handleTextareaKeyDown}
+            onBlur={() => emitTypingSignal(false)}
+            placeholder="Write a message (Enter to send, Shift+Enter for new line)..."
+            aria-invalid={Boolean(sendError)}
+          />
 
-        {sendError && <span className="field-error">{sendError}</span>}
+          {sendError && <span className="field-error">{sendError}</span>}
 
-        <div className="composer-foot">
-          <span className="field-hint" aria-live="polite">
-            {activeTypers.length > 0
-              ? `${activeTypers.join(', ')} ${activeTypers.length === 1 ? 'is' : 'are'} typing...`
-              : isSendingRest
-                ? 'Sending message...'
-                : 'Press Enter to send'}
-          </span>
-          <button
-            type="submit"
-            className="btn btn-primary btn-sm"
-            disabled={!draft.trim() || isSendingRest}
-          >
-            <Send size={14} aria-hidden="true" />
-            <span>{isSendingRest ? 'Sending...' : 'Send Message'}</span>
-          </button>
-        </div>
-      </form>
+          <div className="composer-foot">
+            <span className="field-hint" aria-live="polite">
+              {activeTypers.length > 0
+                ? `${activeTypers.join(', ')} ${activeTypers.length === 1 ? 'is' : 'are'} typing...`
+                : isSendingRest
+                  ? 'Sending message...'
+                  : 'Press Enter to send'}
+            </span>
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              disabled={!draft.trim() || isSendingRest}
+            >
+              <Send size={14} aria-hidden="true" />
+              <span>{isSendingRest ? 'Sending...' : 'Send Message'}</span>
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

@@ -49,6 +49,13 @@ export function EditRallyPage() {
       recruitmentDeadline: isoToLocalDateTimeInput(rally.recruitmentDeadline),
       projectDeadline: isoToLocalDateTimeInput(rally.projectDeadline),
       isPublic: rally.isPublic,
+      logoUrl: rally.logoUrl ?? '',
+      githubRepoUrl: rally.githubRepoUrl ?? '',
+      mediaItems: (rally.mediaItems ?? []).map((item) => ({
+        clientId: item.id,
+        imageUrl: item.imageUrl,
+        caption: item.caption ?? '',
+      })),
       openRoles: rally.openRoles.map((role) => ({
         clientId: role.id,
         title: role.title,
@@ -205,6 +212,7 @@ export function EditRallyPage() {
 
       <RallyForm
         mode="edit"
+        rallyId={rally.id}
         initialValues={initialValues}
         currentMemberCount={rally.currentMemberCount}
         isArchived={isArchived}

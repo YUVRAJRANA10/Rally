@@ -58,6 +58,14 @@ rally:
     api-key: ${CLOUDINARY_API_KEY:}
     api-secret: ${CLOUDINARY_API_SECRET:}
     max-file-size-bytes: ${CLOUDINARY_MAX_FILE_SIZE_BYTES:5242880}
+  github:
+    token: ${GITHUB_API_TOKEN:}
+    api-base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+    cache-ttl-seconds: ${GITHUB_CACHE_TTL_SECONDS:180}
+  recruitment:
+    deadline-check-interval-ms: ${RECRUITMENT_DEADLINE_CHECK_INTERVAL_MS:60000}
+    auto-close:
+      enabled: ${RECRUITMENT_AUTO_CLOSE_ENABLED:true}
   livekit:
     url: ${LIVEKIT_URL:}
     api-key: ${LIVEKIT_API_KEY:}

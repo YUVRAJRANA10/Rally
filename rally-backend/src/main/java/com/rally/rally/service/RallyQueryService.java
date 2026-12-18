@@ -12,6 +12,7 @@ import com.rally.rally.dto.RallySummaryResponse;
 import com.rally.rally.repository.OpenRoleRepository;
 import com.rally.rally.repository.RallyRepository;
 import com.rally.rally.repository.RallySpecifications;
+import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
 import com.rally.shared.pagination.PagedResponse;
@@ -135,6 +136,20 @@ public class RallyQueryService {
         }
         return openRoleRepository.findAllByIdIn(roleIds).stream()
                 .collect(Collectors.toMap(OpenRole::getId, OpenRole::getTitle));
+    }
+
+    @Transactional(readOnly = true)
+    public void assertWorkspaceWritable(UUID rallyId) {
+        RallyStatus status = rallyRepository.findStatusById(rallyId)
+                .orElseThrow(() -> new NotFoundException("Rally not found: " + rallyId));
+        if (status == RallyStatus.CANCELLED || status == RallyStatus.ARCHIVED) {
+            throw new ConflictException("Workspace is read-only because this rally is " + status);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public String getGithubRepoSlug(UUID rallyId) {
+        return rallyRepository.findGithubRepoById(rallyId).orElse(null);
     }
 
     private Sort resolveSort(String sortBy) {

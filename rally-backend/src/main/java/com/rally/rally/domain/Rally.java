@@ -30,7 +30,7 @@ public class Rally {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "owner_id", nullable = false, updatable = false)
+    @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
 
     @Column(name = "title", nullable = false, length = 120)
@@ -66,10 +66,21 @@ public class Rally {
     @Column(name = "is_public", nullable = false)
     private boolean isPublic = true;
 
+    @Column(name = "logo_url", length = 2048)
+    private String logoUrl;
+
+    @Column(name = "github_repo", length = 200)
+    private String githubRepo;
+
     @OneToMany(mappedBy = "rally", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
     @BatchSize(size = 25)
     private List<OpenRole> openRoles = new ArrayList<>();
+
+    @OneToMany(mappedBy = "rally", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("displayOrder ASC")
+    @BatchSize(size = 25)
+    private List<RallyMedia> mediaItems = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -120,6 +131,10 @@ public class Rally {
 
     public UUID getOwnerId() {
         return ownerId;
+    }
+
+    public void setOwnerId(UUID ownerId) {
+        this.ownerId = ownerId;
     }
 
     public String getTitle() {
@@ -204,6 +219,26 @@ public class Rally {
 
     public List<OpenRole> getOpenRoles() {
         return openRoles;
+    }
+
+    public String getLogoUrl() {
+        return logoUrl;
+    }
+
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
+    }
+
+    public String getGithubRepo() {
+        return githubRepo;
+    }
+
+    public void setGithubRepo(String githubRepo) {
+        this.githubRepo = githubRepo;
+    }
+
+    public List<RallyMedia> getMediaItems() {
+        return mediaItems;
     }
 
     public Instant getCreatedAt() {

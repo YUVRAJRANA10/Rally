@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 import { CategoryChip, RallyStatusChip, RecruitmentChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
+import { RallyLogo } from '../components/RallyLogo';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
 
 interface WorkspaceLocationState {
@@ -69,12 +70,18 @@ export function WorkspaceLayout() {
 
   const unreadChatCount = unreadChatQuery.data?.unreadCount ?? 0;
   const hasLiveMeeting = activeCall?.rallyId === rallyId || Boolean(meetingsQuery.data?.activeMeeting);
+  const hasGithubRepo = Boolean(overviewQuery.data?.rally.githubRepoUrl);
 
   const workspaceTabs: NavItem[] = useMemo(
     () => [
       { to: `/rallies/${rallyId}/workspace`, label: 'Overview', end: true },
       { to: `/rallies/${rallyId}/workspace/tasks`, label: 'Tasks' },
       { to: `/rallies/${rallyId}/workspace/resources`, label: 'Resources' },
+      {
+        to: `/rallies/${rallyId}/workspace/github`,
+        label: 'GitHub',
+        badgeLabel: hasGithubRepo ? 'Repo' : undefined,
+      },
       { to: `/rallies/${rallyId}/workspace/chat`, label: 'Chat', badge: unreadChatCount },
       {
         to: `/rallies/${rallyId}/workspace/meetings`,
@@ -82,7 +89,7 @@ export function WorkspaceLayout() {
         badgeLabel: hasLiveMeeting ? 'Live' : undefined,
       },
     ],
-    [rallyId, unreadChatCount, hasLiveMeeting]
+    [rallyId, unreadChatCount, hasLiveMeeting, hasGithubRepo]
   );
 
   if (isInitializing || overviewQuery.isPending) {
@@ -169,6 +176,7 @@ export function WorkspaceLayout() {
 
   const { rally } = overview;
   const isOwner = rally.currentUserRole === 'OWNER';
+  const isReadOnly = rally.status === 'ARCHIVED' || rally.status === 'CANCELLED';
 
   return (
     <div className="container">
@@ -179,6 +187,7 @@ export function WorkspaceLayout() {
             Back to My Rallies
           </Link>
           <div className="ws-title-row">
+            <RallyLogo title={rally.title} logoUrl={rally.logoUrl} size="md" />
             <h1 className="page-title" style={{ fontSize: 'clamp(28px, 3.8vw, 36px)' }}>
               {rally.title}
             </h1>
@@ -264,6 +273,16 @@ export function WorkspaceLayout() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {isReadOnly && (
+        <div className="alert alert-info" role="status" style={{ marginBottom: 20 }}>
+          <span>
+            <Lock size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 6 }} />
+            This Rally is {rally.status.toLowerCase()}. Workspace tasks, resources, GitHub links,
+            and chat are read-only for preservation.
+          </span>
         </div>
       )}
 

@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
+import { ImageUploadButton } from '../components/ImageUploadControl';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
@@ -17,6 +18,7 @@ import {
   isValidHttpUrl,
   normalizeHttpUrl,
 } from '../utils/formatters';
+import { inferResourceServiceBadge } from '../utils/resourceLinks';
 
 const TITLE_MAX = 200;
 const URL_MAX = 2048;
@@ -35,11 +37,13 @@ export function WorkspaceResourcesPage() {
 
   const { rally } = overview;
   const isOwner = rally.currentUserRole === 'OWNER';
+  const isReadOnly = rally.status === 'ARCHIVED' || rally.status === 'CANCELLED';
 
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [formErrors, setFormErrors] = useState<ResourceFormErrors>({});
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
@@ -98,6 +102,7 @@ export function WorkspaceResourcesPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isReadOnly) return;
     const errors: ResourceFormErrors = {};
 
     const trimmedTitle = title.trim();
@@ -188,17 +193,23 @@ export function WorkspaceResourcesPage() {
 
           {resourcesQuery.data &&
             resources.map((res) => {
-              const canDelete = isOwner || res.addedBy === user?.id;
+              const canDelete = !isReadOnly && (isOwner || res.addedBy === user?.id);
               const isConfirming = confirmDeleteId === res.id;
               const validHref = isValidHttpUrl(res.url);
+              const serviceBadge = inferResourceServiceBadge(res.url);
 
               return (
                 <article key={res.id} className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div style={{ minWidth: 0 }}>
-                      <h2 className="section-h2" style={{ fontSize: 21, overflowWrap: 'anywhere' }}>
-                        {res.title}
-                      </h2>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span className={`chip ${serviceBadge.chipClass}`} style={{ fontSize: 11 }}>
+                          {serviceBadge.label}
+                        </span>
+                        <h2 className="section-h2" style={{ fontSize: 21, overflowWrap: 'anywhere' }}>
+                          {res.title}
+                        </h2>
+                      </div>
                       {validHref ? (
                         <a
                           href={res.url}
@@ -294,9 +305,45 @@ export function WorkspaceResourcesPage() {
           <div>
             <h2 className="section-h2">Add Resource</h2>
             <p className="field-hint" style={{ marginTop: 4 }}>
-              Share a helpful link with everyone in this Rally workspace.
+              {isReadOnly
+                ? `This Rally is ${rally.status.toLowerCase()}. New resources cannot be added.`
+                : 'Share a helpful link or upload an image asset with everyone in this Rally workspace.'}
             </p>
           </div>
+
+          {uploadError && (
+            <div className="alert alert-error" role="alert">
+              <span>{uploadError}</span>
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => setUploadError(null)}
+                aria-label="Dismiss upload error"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {!isReadOnly && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <span className="field-hint">Upload diagram or asset directly:</span>
+              <ImageUploadButton
+                purpose="WORKSPACE_RESOURCE"
+                rallyId={rally.id}
+                label="Upload Image Asset"
+                onUploaded={(secureUrl) => {
+                  setUrl(secureUrl);
+                  if (!title.trim()) {
+                    setTitle('Uploaded workspace asset');
+                  }
+                  setUploadError(null);
+                  setFormErrors((prev) => ({ ...prev, url: undefined }));
+                }}
+                onError={(msg) => setUploadError(msg)}
+              />
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="field">
@@ -312,6 +359,7 @@ export function WorkspaceResourcesPage() {
                 id="res-title"
                 type="text"
                 maxLength={TITLE_MAX + 20}
+                disabled={isReadOnly}
                 className={`control${formErrors.title ? ' is-error' : ''}`}
                 value={title}
                 onChange={(e) => {
@@ -335,6 +383,7 @@ export function WorkspaceResourcesPage() {
               <input
                 id="res-url"
                 type="url"
+                disabled={isReadOnly}
                 className={`control${formErrors.url ? ' is-error' : ''}`}
                 value={url}
                 onChange={(e) => {
@@ -360,6 +409,7 @@ export function WorkspaceResourcesPage() {
               <textarea
                 id="res-description"
                 rows={3}
+                disabled={isReadOnly}
                 className={`control${formErrors.description ? ' is-error' : ''}`}
                 value={description}
                 onChange={(e) => {
@@ -377,9 +427,13 @@ export function WorkspaceResourcesPage() {
             <button
               type="submit"
               className="btn btn-primary btn-block"
-              disabled={addMutation.isPending}
+              disabled={isReadOnly || addMutation.isPending}
             >
-              {addMutation.isPending ? 'Adding Resource...' : 'Add Resource Link'}
+              {isReadOnly
+                ? 'Workspace Read-Only'
+                : addMutation.isPending
+                  ? 'Adding Resource...'
+                  : 'Add Resource Link'}
             </button>
           </form>
         </aside>

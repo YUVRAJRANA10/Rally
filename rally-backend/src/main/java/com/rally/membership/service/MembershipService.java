@@ -60,6 +60,22 @@ public class MembershipService {
         return membership.getOpenRoleId();
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void transferOwnership(UUID rallyId, UUID currentOwnerId, UUID newOwnerId) {
+        if (currentOwnerId.equals(newOwnerId)) {
+            throw new ConflictException("You are already the owner of this rally");
+        }
+        Membership currentOwner = lockActiveMembership(rallyId, currentOwnerId)
+                .orElseThrow(() -> new ConflictException("Current owner membership is missing"));
+        Membership nextOwner = lockActiveMembership(rallyId, newOwnerId)
+                .orElseThrow(() -> new ConflictException("Selected user must be an active member of this rally"));
+
+        currentOwner.setRole(MemberRole.MEMBER);
+        nextOwner.setRole(MemberRole.OWNER);
+        membershipRepository.saveAndFlush(currentOwner);
+        membershipRepository.saveAndFlush(nextOwner);
+    }
+
     @Transactional(readOnly = true)
     public boolean isActiveMember(UUID rallyId, UUID userId) {
         if (userId == null) {

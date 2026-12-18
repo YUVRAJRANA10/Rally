@@ -45,6 +45,9 @@ rally:
     cloud-name: ${CLOUDINARY_CLOUD_NAME:}
     api-key: ${CLOUDINARY_API_KEY:}
     api-secret: ${CLOUDINARY_API_SECRET:}
+  github:
+    # Optional GitHub token (see application.yml defaults): raises public GitHub REST rate limits from 60 to 5000 req/hr.
+    token: ${GITHUB_API_TOKEN:}
 
 logging:
   level:

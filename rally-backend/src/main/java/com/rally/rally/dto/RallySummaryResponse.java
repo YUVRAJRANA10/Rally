@@ -20,6 +20,25 @@ public record RallySummaryResponse(
         Instant recruitmentDeadline,
         Instant projectDeadline,
         List<OpenRoleResponse> openRoles,
-        Instant createdAt
+        Instant createdAt,
+        String logoUrl,
+        String githubRepoUrl
 ) {
+    public RallySummaryResponse(
+            UUID id,
+            String title,
+            OwnerSummary owner,
+            RallyCategory category,
+            RallyStatus status,
+            RecruitmentStatus recruitmentStatus,
+            int maxMembers,
+            int currentMemberCount,
+            Instant recruitmentDeadline,
+            Instant projectDeadline,
+            List<OpenRoleResponse> openRoles,
+            Instant createdAt) {
+        this(id, title, owner, category, status, recruitmentStatus, maxMembers,
+                currentMemberCount, recruitmentDeadline, projectDeadline, openRoles, createdAt,
+                null, null);
+    }
 }

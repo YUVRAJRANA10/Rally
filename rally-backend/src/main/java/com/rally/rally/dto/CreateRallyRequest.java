@@ -36,6 +36,28 @@ public record CreateRallyRequest(
 
         @Valid
         @Size(max = 15, message = "Cannot define more than 15 open roles")
-        List<OpenRoleRequest> openRoles
+        List<OpenRoleRequest> openRoles,
+
+        @Size(max = 2048, message = "Logo URL must not exceed 2048 characters")
+        String logoUrl,
+
+        @Size(max = 255, message = "GitHub repository URL must not exceed 255 characters")
+        String githubRepoUrl,
+
+        @Valid
+        @Size(max = 5, message = "Cannot attach more than 5 showcase images")
+        List<RallyMediaRequest> mediaItems
 ) {
+    public CreateRallyRequest(
+            String title,
+            String description,
+            RallyCategory category,
+            Integer maxMembers,
+            Instant recruitmentDeadline,
+            Instant projectDeadline,
+            Boolean isPublic,
+            List<OpenRoleRequest> openRoles) {
+        this(title, description, category, maxMembers, recruitmentDeadline, projectDeadline,
+                isPublic, openRoles, null, null, null);
+    }
 }

@@ -14,6 +14,9 @@ const INITIAL_CREATE_VALUES: RallyFormValues = {
   recruitmentDeadline: '',
   projectDeadline: '',
   isPublic: true,
+  logoUrl: '',
+  githubRepoUrl: '',
+  mediaItems: [],
   openRoles: [],
 };
 

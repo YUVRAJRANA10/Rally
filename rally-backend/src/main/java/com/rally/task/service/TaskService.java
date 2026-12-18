@@ -5,6 +5,7 @@ import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.notification.domain.NotificationType;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
+import com.rally.rally.service.RallyQueryService;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
@@ -37,6 +38,7 @@ public class TaskService {
     private final ProfileService profileService;
     private final NotificationService notificationService;
     private final ActivityService activityService;
+    private final RallyQueryService rallyQueryService;
 
     public TaskService(
             TaskRepository taskRepository,
@@ -44,13 +46,15 @@ public class TaskService {
             RallyAuthorizationService rallyAuthorizationService,
             ProfileService profileService,
             NotificationService notificationService,
-            ActivityService activityService) {
+            ActivityService activityService,
+            RallyQueryService rallyQueryService) {
         this.taskRepository = taskRepository;
         this.membershipService = membershipService;
         this.rallyAuthorizationService = rallyAuthorizationService;
         this.profileService = profileService;
         this.notificationService = notificationService;
         this.activityService = activityService;
+        this.rallyQueryService = rallyQueryService;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +90,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse createTask(UUID rallyId, UUID creatorId, CreateTaskRequest request) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         validateActiveAssignee(rallyId, request.assigneeId());
 
         String title = request.title().trim();
@@ -115,6 +120,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse updateTask(UUID rallyId, UUID taskId, UUID updaterId, UpdateTaskRequest request) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         Task task = findTaskOrThrow(rallyId, taskId);
         validateActiveAssignee(rallyId, request.assigneeId());
 
@@ -136,6 +142,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse updateTaskStatus(UUID rallyId, UUID taskId, UUID actorId, TaskStatus newStatus) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         Task task = findTaskOrThrow(rallyId, taskId);
         TaskStatus previousStatus = task.getStatus();
         task.setStatus(newStatus);
@@ -157,6 +164,7 @@ public class TaskService {
 
     @Transactional
     public void deleteTask(UUID rallyId, UUID taskId, UUID currentUserId) {
+        rallyQueryService.assertWorkspaceWritable(rallyId);
         Task task = findTaskOrThrow(rallyId, taskId);
         boolean isCreator = task.getCreatedBy().equals(currentUserId);
         if (!isCreator && !rallyAuthorizationService.isOwner(rallyId, currentUserId)) {

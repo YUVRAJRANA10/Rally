@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { FolderGit2, Image as ImageIcon, Plus, Trash2, X } from 'lucide-react';
 import { ApiError } from '../api/client';
 import type { CreateRallyRequest, RallyCategory, SkillResponse } from '../api/types';
 import { ErrorBanner } from './Feedback';
-import { CATEGORY_OPTIONS, localDateTimeInputToIso } from '../utils/formatters';
+import { ImageUploadButton } from './ImageUploadControl';
+import { CATEGORY_OPTIONS, isValidHttpUrl, localDateTimeInputToIso } from '../utils/formatters';
 
 export interface EditableOpenRole {
   clientId: string;
@@ -14,6 +15,12 @@ export interface EditableOpenRole {
   requiredSkillIds: number[];
 }
 
+export interface EditableRallyMedia {
+  clientId: string;
+  imageUrl: string;
+  caption: string;
+}
+
 export interface RallyFormValues {
   title: string;
   description: string;
@@ -22,11 +29,15 @@ export interface RallyFormValues {
   recruitmentDeadline: string;
   projectDeadline: string;
   isPublic: boolean;
+  logoUrl: string;
+  githubRepoUrl: string;
+  mediaItems: EditableRallyMedia[];
   openRoles: EditableOpenRole[];
 }
 
 interface RallyFormProps {
   mode: 'create' | 'edit';
+  rallyId?: string;
   initialValues: RallyFormValues;
   currentMemberCount: number;
   isArchived?: boolean;
@@ -42,6 +53,9 @@ interface RallyFormProps {
 }
 
 const MAX_ROLES = 15;
+const MAX_MEDIA_ITEMS = 5;
+const GITHUB_URL_OR_SLUG_RE =
+  /^(?:https?:\/\/(?:www\.)?github\.com\/)?[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+(?:\.git)?\/?$/i;
 
 function makeClientRoleId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -52,6 +66,7 @@ function makeClientRoleId(): string {
 
 export function RallyForm({
   mode,
+  rallyId,
   initialValues,
   currentMemberCount,
   isArchived = false,
@@ -72,7 +87,12 @@ export function RallyForm({
   const [recruitmentDeadline, setRecruitmentDeadline] = useState(initialValues.recruitmentDeadline);
   const [projectDeadline, setProjectDeadline] = useState(initialValues.projectDeadline);
   const [isPublic, setIsPublic] = useState(initialValues.isPublic);
+  const [logoUrl, setLogoUrl] = useState(initialValues.logoUrl);
+  const [githubRepoUrl, setGithubRepoUrl] = useState(initialValues.githubRepoUrl);
+  const [mediaItems, setMediaItems] = useState<EditableRallyMedia[]>(initialValues.mediaItems);
   const [openRoles, setOpenRoles] = useState<EditableOpenRole[]>(initialValues.openRoles);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [logoPreviewError, setLogoPreviewError] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -85,8 +105,13 @@ export function RallyForm({
     setRecruitmentDeadline(initialValues.recruitmentDeadline);
     setProjectDeadline(initialValues.projectDeadline);
     setIsPublic(initialValues.isPublic);
+    setLogoUrl(initialValues.logoUrl);
+    setGithubRepoUrl(initialValues.githubRepoUrl);
+    setMediaItems(initialValues.mediaItems);
     setOpenRoles(initialValues.openRoles);
     setFieldErrors({});
+    setUploadError(null);
+    setLogoPreviewError(false);
   }, [initialValues]);
 
   // Compute dirty state for Edit header indicator
@@ -100,6 +125,14 @@ export function RallyForm({
       recruitmentDeadline !== initialValues.recruitmentDeadline ||
       projectDeadline !== initialValues.projectDeadline ||
       isPublic !== initialValues.isPublic ||
+      logoUrl !== initialValues.logoUrl ||
+      githubRepoUrl !== initialValues.githubRepoUrl ||
+      JSON.stringify(
+        mediaItems.map(({ imageUrl, caption }) => ({ imageUrl, caption }))
+      ) !==
+        JSON.stringify(
+          initialValues.mediaItems.map(({ imageUrl, caption }) => ({ imageUrl, caption }))
+        ) ||
       JSON.stringify(
         openRoles.map(({ title: t, description: d, slotsTotal: s, requiredSkillIds: r }) => ({
           t,
@@ -127,6 +160,9 @@ export function RallyForm({
     recruitmentDeadline,
     projectDeadline,
     isPublic,
+    logoUrl,
+    githubRepoUrl,
+    mediaItems,
     openRoles,
     initialValues,
     onDirtyChange,
@@ -196,6 +232,43 @@ export function RallyForm({
       errors.recruitmentDeadline = 'Recruitment deadline cannot be after project deadline.';
     }
 
+    const trimmedLogo = logoUrl.trim();
+    if (trimmedLogo) {
+      if (trimmedLogo.length > 2048) {
+        errors.logoUrl = 'Logo URL must not exceed 2048 characters.';
+      } else if (!isValidHttpUrl(trimmedLogo)) {
+        errors.logoUrl = 'Logo URL must start with http:// or https://.';
+      }
+    }
+
+    const trimmedRepo = githubRepoUrl.trim();
+    if (trimmedRepo) {
+      if (trimmedRepo.length > 255) {
+        errors.githubRepoUrl = 'GitHub repository URL must not exceed 255 characters.';
+      } else if (!GITHUB_URL_OR_SLUG_RE.test(trimmedRepo)) {
+        errors.githubRepoUrl = 'Enter a GitHub repository like https://github.com/owner/repo.';
+      }
+    }
+
+    if (mediaItems.length > MAX_MEDIA_ITEMS) {
+      errors.mediaItems = `Cannot attach more than ${MAX_MEDIA_ITEMS} showcase images.`;
+    }
+
+    mediaItems.forEach((media, index) => {
+      const mUrl = media.imageUrl.trim();
+      const mCaption = media.caption.trim();
+      if (!mUrl) {
+        errors[`mediaItems[${index}].imageUrl`] = 'Image URL is required.';
+      } else if (mUrl.length > 2048) {
+        errors[`mediaItems[${index}].imageUrl`] = 'Image URL must not exceed 2048 characters.';
+      } else if (!isValidHttpUrl(mUrl)) {
+        errors[`mediaItems[${index}].imageUrl`] = 'Image URL must start with http:// or https://.';
+      }
+      if (mCaption.length > 160) {
+        errors[`mediaItems[${index}].caption`] = 'Caption must not exceed 160 characters.';
+      }
+    });
+
     if (openRoles.length > MAX_ROLES) {
       errors.openRoles = `Cannot define more than ${MAX_ROLES} open roles.`;
     }
@@ -236,6 +309,12 @@ export function RallyForm({
       recruitmentDeadline: localDateTimeInputToIso(recruitmentDeadline),
       projectDeadline: localDateTimeInputToIso(projectDeadline),
       isPublic,
+      logoUrl: logoUrl.trim() || null,
+      githubRepoUrl: githubRepoUrl.trim() || null,
+      mediaItems: mediaItems.map((m) => ({
+        imageUrl: m.imageUrl.trim(),
+        caption: m.caption.trim() || null,
+      })),
       openRoles: openRoles.map((role) => ({
         title: role.title.trim(),
         description: role.description.trim() || null,
@@ -243,6 +322,27 @@ export function RallyForm({
         requiredSkillIds: role.requiredSkillIds,
       })),
     });
+  };
+
+  const addMediaUrlField = (presetUrl = '') => {
+    if (isArchived || mediaItems.length >= MAX_MEDIA_ITEMS) return;
+    setMediaItems((prev) => [
+      ...prev,
+      {
+        clientId: makeClientRoleId(),
+        imageUrl: presetUrl,
+        caption: '',
+      },
+    ]);
+  };
+
+  const removeMediaItem = (clientId: string) => {
+    if (isArchived) return;
+    setMediaItems((prev) => prev.filter((m) => m.clientId !== clientId));
+  };
+
+  const updateMediaItem = (clientId: string, patch: Partial<EditableRallyMedia>) => {
+    setMediaItems((prev) => prev.map((m) => (m.clientId === clientId ? { ...m, ...patch } : m)));
   };
 
   const addRole = () => {
@@ -496,7 +596,243 @@ export function RallyForm({
         </div>
       </section>
 
-      {/* 3. Open Roles (up to 15) */}
+      {/* 3. Branding, Showcase & GitHub */}
+      <section className="card" aria-label="Branding, showcase gallery, and GitHub link">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <h2 className="section-h2">3. Branding, Showcase &amp; GitHub (optional)</h2>
+            <p className="field-hint">
+              Add a Rally logo, up to 5 project mockups or screenshots, and link a GitHub repository.
+            </p>
+          </div>
+          <span className="mono-meta">{mediaItems.length} / {MAX_MEDIA_ITEMS} IMAGES</span>
+        </div>
+
+        {uploadError && (
+          <div className="alert alert-error" role="alert">
+            <span>{uploadError}</span>
+            <button
+              type="button"
+              className="btn-text"
+              onClick={() => setUploadError(null)}
+              aria-label="Dismiss upload error"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <div className="grid-2">
+          <div className="field">
+            <div className="label-row">
+              <label className="field-label" htmlFor="rally-logo-url">
+                Project Logo
+              </label>
+              {!isArchived && (
+                <ImageUploadButton
+                  purpose="RALLY_LOGO"
+                  rallyId={rallyId}
+                  label="Upload Logo"
+                  onUploaded={(secureUrl) => {
+                    setLogoUrl(secureUrl);
+                    setLogoPreviewError(false);
+                    setUploadError(null);
+                  }}
+                  onError={(msg) => setUploadError(msg)}
+                />
+              )}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              {logoUrl.trim() && isValidHttpUrl(logoUrl.trim()) && !logoPreviewError ? (
+                <img
+                  src={logoUrl.trim()}
+                  alt="Rally logo preview"
+                  className="rally-logo-thumb rally-logo-thumb-lg"
+                  onError={() => setLogoPreviewError(true)}
+                />
+              ) : (
+                <span className="rally-logo-fallback rally-logo-thumb-lg" aria-hidden="true">
+                  <ImageIcon size={18} />
+                </span>
+              )}
+              <input
+                id="rally-logo-url"
+                type="url"
+                maxLength={2048}
+                disabled={isArchived}
+                className={`control${fieldErrors.logoUrl ? ' is-error' : ''}`}
+                placeholder="https://... or click Upload Logo"
+                value={logoUrl}
+                onChange={(e) => {
+                  setLogoUrl(e.target.value);
+                  setLogoPreviewError(false);
+                }}
+              />
+            </div>
+            {fieldErrors.logoUrl ? (
+              <span className="field-error">{fieldErrors.logoUrl}</span>
+            ) : (
+              <span className="field-hint">
+                Shown on Discover cards, Rally Detail, and the Workspace header.
+              </span>
+            )}
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor="rally-github-url">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <FolderGit2 size={15} aria-hidden="true" />
+                <span>GitHub Repository</span>
+              </span>
+            </label>
+            <input
+              id="rally-github-url"
+              type="url"
+              maxLength={255}
+              disabled={isArchived}
+              className={`control${fieldErrors.githubRepoUrl ? ' is-error' : ''}`}
+              placeholder="https://github.com/owner/repo"
+              value={githubRepoUrl}
+              onChange={(e) => setGithubRepoUrl(e.target.value)}
+            />
+            {fieldErrors.githubRepoUrl ? (
+              <span className="field-error">{fieldErrors.githubRepoUrl}</span>
+            ) : (
+              <span className="field-hint">
+                Members can browse recent commits, open PRs, and convert issues into tasks inside
+                the Workspace.
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 10,
+              flexWrap: 'wrap',
+            }}
+          >
+            <span className="field-label">UI Mockups &amp; Project Screenshots</span>
+            {!isArchived && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <ImageUploadButton
+                  purpose="RALLY_MEDIA"
+                  rallyId={rallyId}
+                  label="Upload Screenshot"
+                  disabled={mediaItems.length >= MAX_MEDIA_ITEMS}
+                  onUploaded={(secureUrl) => {
+                    setUploadError(null);
+                    addMediaUrlField(secureUrl);
+                  }}
+                  onError={(msg) => setUploadError(msg)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={mediaItems.length >= MAX_MEDIA_ITEMS}
+                  onClick={() => addMediaUrlField('')}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  <span>Add Image URL</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {fieldErrors.mediaItems && <span className="field-error">{fieldErrors.mediaItems}</span>}
+
+          {mediaItems.length === 0 ? (
+            <div className="callout-inset">
+              <strong>No showcase screenshots attached</strong>
+              <p style={{ color: 'var(--ink-muted)' }}>
+                Upload product mockups or screenshots so prospective teammates can see what you are
+                building.
+              </p>
+            </div>
+          ) : (
+            <div className="media-editor-grid">
+              {mediaItems.map((item, idx) => {
+                const imgErr = fieldErrors[`mediaItems[${idx}].imageUrl`];
+                const capErr = fieldErrors[`mediaItems[${idx}].caption`];
+                const validPreview = item.imageUrl.trim() && isValidHttpUrl(item.imageUrl.trim());
+                return (
+                  <article key={item.clientId} className="media-editor-card">
+                    <div className="media-editor-thumb-wrap">
+                      {validPreview ? (
+                        <img
+                          src={item.imageUrl.trim()}
+                          alt={item.caption.trim() || `Showcase screenshot ${idx + 1}`}
+                          className="media-editor-thumb"
+                        />
+                      ) : (
+                        <span className="media-editor-placeholder">
+                          <ImageIcon size={20} aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <span className="mono-meta">IMAGE #{idx + 1}</span>
+                        {!isArchived && (
+                          <button
+                            type="button"
+                            className="btn-text"
+                            style={{ color: 'var(--destructive-ink)' }}
+                            onClick={() => removeMediaItem(item.clientId)}
+                          >
+                            <Trash2 size={13} aria-hidden="true" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="url"
+                        maxLength={2048}
+                        disabled={isArchived}
+                        className={`control${imgErr ? ' is-error' : ''}`}
+                        placeholder="https://... image URL"
+                        aria-label={`Showcase image ${idx + 1} URL`}
+                        value={item.imageUrl}
+                        onChange={(e) =>
+                          updateMediaItem(item.clientId, { imageUrl: e.target.value })
+                        }
+                      />
+                      {imgErr && <span className="field-error">{imgErr}</span>}
+                      <input
+                        type="text"
+                        maxLength={160}
+                        disabled={isArchived}
+                        className={`control${capErr ? ' is-error' : ''}`}
+                        placeholder="Optional caption (e.g., Onboarding prototype, hardware PCB)"
+                        aria-label={`Showcase image ${idx + 1} caption`}
+                        value={item.caption}
+                        onChange={(e) =>
+                          updateMediaItem(item.clientId, { caption: e.target.value })
+                        }
+                      />
+                      {capErr && <span className="field-error">{capErr}</span>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Open Roles (up to 15) */}
       <section className="card" aria-label="Open roles">
         <div
           style={{
@@ -508,7 +844,7 @@ export function RallyForm({
           }}
         >
           <div>
-            <h2 className="section-h2">3. Open Roles</h2>
+            <h2 className="section-h2">4. Open Roles</h2>
             <p className="field-hint">
               {mode === 'edit'
                 ? 'All open roles below are submitted together on save and replace the existing role list.'

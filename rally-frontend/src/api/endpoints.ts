@@ -13,6 +13,7 @@ import type {
   CreateResourceRequest,
   CreateTaskRequest,
   EmailRequest,
+  GitHubRepoOverviewResponse,
   InvitationResponse,
   InvitationStatus,
   JoinMeetingResponse,
@@ -40,9 +41,11 @@ import type {
   SubmitApplicationRequest,
   TaskResponse,
   TaskStatus,
+  TransferOwnershipRequest,
   UnreadChatResponse,
   UnreadCountResponse,
   UpdateProfileRequest,
+  UpdateRallyGithubRequest,
   UpdateRallyRequest,
   UpdateTaskRequest,
   UploadSignatureRequest,
@@ -717,6 +720,49 @@ export function removeMeetingParticipant(meetingId: string, userId: string): Pro
     `/api/v1/meetings/${encodeURIComponent(meetingId)}/participants/${encodeURIComponent(userId)}/remove`,
     {
       method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function transferRallyOwnership(
+  rallyId: string,
+  payload: TransferOwnershipRequest
+): Promise<RallyResponse> {
+  return apiRequest<RallyResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/transfer-ownership`,
+    {
+      method: 'POST',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchRallyGithub(
+  rallyId: string,
+  refresh = false,
+  signal?: AbortSignal
+): Promise<GitHubRepoOverviewResponse> {
+  return apiRequest<GitHubRepoOverviewResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/github`,
+    {
+      query: { refresh: refresh ? 'true' : undefined },
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function updateRallyGithub(
+  rallyId: string,
+  payload: UpdateRallyGithubRequest
+): Promise<RallyResponse> {
+  return apiRequest<RallyResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/github`,
+    {
+      method: 'PATCH',
+      body: payload,
       auth: 'required',
     }
   );

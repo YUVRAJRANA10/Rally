@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, FolderGit2, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { discoverRallies, fetchSkills } from '../api/endpoints';
 import type { RallyCategory, RallyStatus, RecruitmentStatus } from '../api/types';
@@ -12,6 +12,7 @@ import {
 } from '../components/Chips';
 import { CardSkeletonList, EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
+import { RallyLogo } from '../components/RallyLogo';
 import {
   CATEGORY_OPTIONS,
   formatDateShort,
@@ -335,9 +336,18 @@ export function DiscoverPage() {
                   </div>
 
                   <div>
-                    <h2 className="rally-card-title">
-                      <Link to={`/rallies/${rally.id}`}>{rally.title}</Link>
-                    </h2>
+                    <div className="rally-title-with-logo">
+                      <RallyLogo title={rally.title} logoUrl={rally.logoUrl} size="sm" />
+                      <h2 className="rally-card-title">
+                        <Link to={`/rallies/${rally.id}`}>{rally.title}</Link>
+                      </h2>
+                    </div>
+                    {rally.githubRepoUrl && (
+                      <div className="rally-repo-line">
+                        <FolderGit2 size={13} aria-hidden="true" />
+                        <span>{rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')}</span>
+                      </div>
+                    )}
                     <div
                       style={{
                         display: 'flex',

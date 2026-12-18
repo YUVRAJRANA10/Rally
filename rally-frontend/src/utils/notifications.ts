@@ -23,6 +23,7 @@ export function resolveNotificationDestination(
     case 'INVITATION_ACCEPTED':
     case 'MEMBER_JOINED':
     case 'MEMBER_LEFT':
+    case 'OWNERSHIP_TRANSFERRED':
       return rallyId ? { to: `/rallies/${rallyId}/workspace`, label: 'Open Workspace' } : null;
     case 'APPLICATION_REJECTED':
       return { to: '/applications', label: 'My Applications' };

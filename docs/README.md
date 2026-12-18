@@ -22,5 +22,5 @@ Entry point for developers and AI coding agents working on Rally.
 ## Source-of-Truth Rules
 
 * **v2 supersedes v1:** Where `rally-architecture-proposal.md` and `architecture-review-v2.md` differ, `architecture-review-v2.md` is authoritative.
-* **Implemented migrations:** Flyway migrations under `rally-backend/src/main/resources/db/migration/` are append-only once applied (`V1`–`V16` applied, and `V17` adding empty-meeting auto-close tracking).
+* **Implemented migrations:** Flyway migrations under `rally-backend/src/main/resources/db/migration/` are append-only once applied (`V1`–`V19` applied covering core auth/profiles/rallies/recruitment/workspace/chat, `@username` handles, OAuth 2.0, Rally Meet + empty-meeting auto-close tracking, email verification/password recovery tokens, and Rally branding/showcase media + GitHub linkage).
 * **No silent architecture changes:** Surface conflicts between code and docs instead of silently diverging.

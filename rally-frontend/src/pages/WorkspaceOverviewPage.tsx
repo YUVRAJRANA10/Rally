@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink, FolderGit2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import {
   fetchWorkspaceActivity,
   leaveRally,
   removeRallyMember,
+  transferRallyOwnership,
   updateRallyStatus,
   updateRecruitmentStatus,
 } from '../api/endpoints';
@@ -13,6 +14,7 @@ import type { ActivityEventResponse, RallyStatus, RecruitmentStatus } from '../a
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
+import { RallyShowcaseGallery } from '../components/RallyShowcaseGallery';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import {
@@ -40,6 +42,7 @@ export function WorkspaceOverviewPage() {
   const [activityError, setActivityError] = useState<string | null>(null);
 
   const [confirmRemoveUserId, setConfirmRemoveUserId] = useState<string | null>(null);
+  const [confirmTransferUserId, setConfirmTransferUserId] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmStatusTarget, setConfirmStatusTarget] = useState<RallyStatus | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -111,6 +114,21 @@ export function WorkspaceOverviewPage() {
     },
   });
 
+  const transferOwnershipMutation = useMutation({
+    mutationFn: (newOwnerUserId: string) =>
+      transferRallyOwnership(rally.id, { newOwnerUserId }),
+    onMutate: () => {
+      setActionNotice(null);
+    },
+    onSuccess: (updated) => {
+      setConfirmTransferUserId(null);
+      setActionNotice(
+        `Ownership transferred to ${updated.owner.displayName}. You are now a Member.`
+      );
+      invalidateRallyWorkspace();
+    },
+  });
+
   const handleLoadMoreActivity = async () => {
     setLoadingMoreActivity(true);
     setActivityError(null);
@@ -136,7 +154,8 @@ export function WorkspaceOverviewPage() {
     removeMemberMutation.error ||
     leaveMutation.error ||
     recruitmentMutation.error ||
-    statusMutation.error;
+    statusMutation.error ||
+    transferOwnershipMutation.error;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -231,6 +250,48 @@ export function WorkspaceOverviewPage() {
             )}
           </section>
 
+          <section className="card" aria-label="GitHub repository summary">
+            <div className="card-head">
+              <h2 className="section-h2" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                <FolderGit2 size={17} aria-hidden="true" />
+                <span>GitHub Repository</span>
+              </h2>
+              <Link to={`/rallies/${rally.id}/workspace/github`} className="btn-text">
+                {rally.githubRepoUrl ? 'Open GitHub Feed →' : 'Link Repo →'}
+              </Link>
+            </div>
+            {rally.githubRepoUrl && isValidHttpUrl(rally.githubRepoUrl) ? (
+              <div className="resource-row">
+                <span style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+                  {rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')}
+                </span>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Link to={`/rallies/${rally.id}/workspace/github`} className="btn btn-secondary btn-sm">
+                    Commits, PRs &amp; Issues
+                  </Link>
+                  <a
+                    href={rally.githubRepoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="resource-url"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <span>GitHub</span>
+                    <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <p className="field-hint">
+                {isOwner
+                  ? 'Connect your Rally’s GitHub repository to surface recent commits, PRs, and import issues into tasks.'
+                  : 'No GitHub repository linked yet.'}
+              </p>
+            )}
+          </section>
+
+          <RallyShowcaseGallery title="Project Showcase" mediaItems={rally.mediaItems} compact />
+
           <section className="card" aria-label="Recent workspace activity">
             <div className="card-head">
               <h2 className="section-h2">Recent Activity</h2>
@@ -288,7 +349,9 @@ export function WorkspaceOverviewPage() {
               {members.map((member) => {
                 const isSelf = user?.id === member.userId;
                 const canRemove = isOwner && member.role !== 'OWNER';
-                const isConfirmingThis = confirmRemoveUserId === member.userId;
+                const canTransfer = isOwner && rally.status === 'ACTIVE' && member.role !== 'OWNER';
+                const isConfirmingRemove = confirmRemoveUserId === member.userId;
+                const isConfirmingTransfer = confirmTransferUserId === member.userId;
 
                 return (
                   <div key={member.userId} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -310,7 +373,7 @@ export function WorkspaceOverviewPage() {
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span
                           className={`chip ${
                             member.role === 'OWNER' ? 'chip-evergreen' : 'chip-neutral'
@@ -318,12 +381,27 @@ export function WorkspaceOverviewPage() {
                         >
                           {member.role === 'OWNER' ? 'Owner' : 'Member'}
                         </span>
-                        {canRemove && !isConfirmingThis && (
+                        {canTransfer && !isConfirmingTransfer && !isConfirmingRemove && (
+                          <button
+                            type="button"
+                            className="btn-text"
+                            onClick={() => {
+                              setConfirmRemoveUserId(null);
+                              setConfirmTransferUserId(member.userId);
+                            }}
+                          >
+                            Make Owner
+                          </button>
+                        )}
+                        {canRemove && !isConfirmingRemove && !isConfirmingTransfer && (
                           <button
                             type="button"
                             className="btn-text"
                             style={{ color: 'var(--destructive)' }}
-                            onClick={() => setConfirmRemoveUserId(member.userId)}
+                            onClick={() => {
+                              setConfirmTransferUserId(null);
+                              setConfirmRemoveUserId(member.userId);
+                            }}
                           >
                             Remove
                           </button>
@@ -331,7 +409,36 @@ export function WorkspaceOverviewPage() {
                       </div>
                     </div>
 
-                    {isConfirmingThis && (
+                    {isConfirmingTransfer && (
+                      <div className="confirm-box" role="alert">
+                        <span className="confirm-text">
+                          Transfer ownership of {rally.title} to {member.displayName}? You will
+                          remain an active Member.
+                        </span>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={transferOwnershipMutation.isPending}
+                            onClick={() => setConfirmTransferUserId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={transferOwnershipMutation.isPending}
+                            onClick={() => transferOwnershipMutation.mutate(member.userId)}
+                          >
+                            {transferOwnershipMutation.isPending
+                              ? 'Transferring...'
+                              : 'Confirm Transfer'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {isConfirmingRemove && (
                       <div className="confirm-box" role="alert">
                         <span className="confirm-text">
                           Remove {member.displayName} from this Rally?
@@ -546,6 +653,10 @@ export function WorkspaceOverviewPage() {
               </Link>
               <Link to={`/rallies/${rally.id}/workspace/resources`} className="quick-link-card">
                 <span>Shared Resources</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link to={`/rallies/${rally.id}/workspace/github`} className="quick-link-card">
+                <span>GitHub Repository</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link to={`/rallies/${rally.id}/workspace/chat`} className="quick-link-card">

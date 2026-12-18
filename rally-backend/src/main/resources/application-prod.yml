@@ -50,6 +50,8 @@ rally:
     api-key: ${CLOUDINARY_API_KEY:}
     api-secret: ${CLOUDINARY_API_SECRET:}
     max-file-size-bytes: ${CLOUDINARY_MAX_FILE_SIZE_BYTES:5242880}
+  github:
+    token: ${GITHUB_API_TOKEN:}
   livekit:
     url: ${LIVEKIT_URL:}
     api-key: ${LIVEKIT_API_KEY:}

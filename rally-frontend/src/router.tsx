@@ -71,6 +71,10 @@ const WorkspaceResourcesPage = lazyPage(
   () => import('./pages/WorkspaceResourcesPage'),
   'WorkspaceResourcesPage'
 );
+const WorkspaceGitHubPage = lazyPage(
+  () => import('./pages/WorkspaceGitHubPage'),
+  'WorkspaceGitHubPage'
+);
 const WorkspaceChatPage = lazyPage(
   () => import('./pages/WorkspaceChatPage'),
   'WorkspaceChatPage'
@@ -140,6 +144,7 @@ export function AppRoutes() {
               <Route index element={<WorkspaceOverviewPage />} />
               <Route path="tasks" element={<WorkspaceTasksPage />} />
               <Route path="resources" element={<WorkspaceResourcesPage />} />
+              <Route path="github" element={<WorkspaceGitHubPage />} />
               <Route path="chat" element={<WorkspaceChatPage />} />
               <Route path="meetings" element={<WorkspaceMeetingsPage />} />
             </Route>
