@@ -141,7 +141,7 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 **Verified:**
 - Removed internal/developer setup copy (`Live connected`, `HTTP send ready`, `LIVEKIT_*`, `GITHUB_API_TOKEN`, `CLOUDINARY_*`, and local dev server hints in production) across chat, meetings, GitHub panel, profile, and API client
 - Added smooth route scroll restoration & `#hash` navigation plus a floating Back-to-Top pill (`RouteUXHelper.tsx`), GPU-composited scroll reveals (`Reveal.tsx`) with `prefers-reduced-motion` support, tactile card/button hover physics, thin warm scrollbars, and emerald live activity pulse indicators (`.live-pulse-dot` / `.status-inline-live`)
-- Upgraded `LandingPage.tsx` with capability highlights, an interactive 3-tab `"Inside a Rally workspace"` product showcase (`Live Rally Meet`, `GitHub & Tasks`, `Showcases & Teaming`), and 3 custom Build Club editorial scenes (`/images/story-live-meeting.jpg`, `/images/story-github-tasks.jpg`, `/images/story-showcase-launch.jpg`)
+- Upgraded `LandingPage.tsx` around Rally's unified value proposition for both existing squads and recruiting teams: added `"Why teams switch to Rally"`, an interactive 3-tab `"Inside a Rally workspace"` explorer (`Live Calls Across Tabs`, `Tasks, Links & GitHub`, `Full Team Continuity`) with 3 Build Club editorial scenes (`/images/story-live-meeting.jpg`, `/images/story-github-tasks.jpg`, `/images/story-showcase-launch.jpg`), and a 6-card `"Everything inside one Rally room"` module breakdown (`Overview`, `Tasks`, `Resources`, `GitHub`, `Chat`, `Meetings`)
 - Frontend Vitest (`npm test`): **10/10 files, 32/32 tests passed** (including `LandingAndUX.test.tsx`); `tsc -b && vite build` passed (0 errors)
 
 ---

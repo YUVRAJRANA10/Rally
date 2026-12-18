@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ArrowRight,
-  AtSign,
   CheckCircle2,
+  Compass,
+  FolderKanban,
   GitBranch,
-  Image as ImageIcon,
-  Sparkles,
+  Layers,
+  LayoutGrid,
+  ListChecks,
+  MessageSquare,
   Users,
   Video,
 } from 'lucide-react';
@@ -15,7 +18,7 @@ import { Reveal } from '../components/Reveal';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
 interface StoryTabItem {
-  id: 'meetings' | 'github' | 'showcase';
+  id: 'meetings' | 'execution' | 'teamship';
   tabLabel: string;
   badge: string;
   title: string;
@@ -32,60 +35,119 @@ interface StoryTabItem {
 const STORY_TABS: StoryTabItem[] = [
   {
     id: 'meetings',
-    tabLabel: 'Live Rally Meet',
-    badge: 'HD Audio, Video & Screen Share',
-    title: 'Team calls that stay live while you work',
+    tabLabel: 'Live Calls Across Tabs',
+    badge: 'Built-In Team Meetings',
+    title: 'Stay in a live call while reviewing tasks, links, or PRs',
     description:
-      'Spin up a voice or video sync straight inside your workspace. Keep the compact floating call bar open while browsing tasks, resources, or pull requests—or drop into audio-only mode anytime.',
+      'Launch HD audio, video, or screen sharing straight inside your project room—no calendar links or external apps to chase. Keep the movable mini call dock live as your team moves through Tasks, Resources, and GitHub together.',
     bullets: [
-      'One-click microphone, camera, and screen share controls',
-      'Movable mini call dock stays active across workspace tabs',
-      'Meeting history log and clean auto-cleanup when everyone leaves',
+      'Instant voice, camera, and screen share controls inside the workspace',
+      'Persistent mini call bar stays connected across every Rally tab',
+      'Automatic session log inside Meetings with clean room wrap-up',
     ],
     image: '/images/story-live-meeting.jpg',
     imageAlt: 'Teammates collaborating together inside a live Rally audio and video workspace call',
     captionLeft: 'Live Workspace Sync',
     captionRight: 'PERSISTENT ACROSS TABS',
-    ctaLabel: 'Browse recruiting teams',
+    ctaLabel: 'Start a Rally',
+    ctaTo: '/rallies/new',
+  },
+  {
+    id: 'execution',
+    tabLabel: 'Tasks, Links & GitHub',
+    badge: 'Tasks + Resources + Code',
+    title: 'Keep tasks, product docs, and GitHub activity aligned',
+    description:
+      'Track sprints in a focused To Do, In Progress, and Done board with clear owners and due dates. Pin Figma specs and test links in Resources so docs stay findable, and link your GitHub repository to turn open issues directly into Rally tasks.',
+    bullets: [
+      'Task assignments, priorities, and deadlines tied to team members',
+      'Dedicated Resource library so designs and docs never vanish in chat',
+      'Live commits, open PRs, and one-click GitHub issue-to-task import',
+    ],
+    image: '/images/story-github-tasks.jpg',
+    imageAlt: 'Teammates reviewing a Rally task board alongside linked GitHub repository commits',
+    captionLeft: 'Unified Product Execution',
+    captionRight: 'TASKS · RESOURCES · GITHUB',
+    ctaLabel: 'Browse Active Teams',
     ctaTo: '/discover',
+  },
+  {
+    id: 'teamship',
+    tabLabel: 'Full Team Continuity',
+    badge: 'From Day-One Squads to Launch',
+    title: 'Manage people, roles, and project lifecycles in one room',
+    description:
+      'Whether you bring your full squad from day one or grow through open roles, Rally keeps people and product state connected. Run private invite-only teams, close recruiting once full, transfer ownership if leads change, and archive finished work cleanly.',
+    bullets: [
+      'Works for existing private squads as smoothly as recruiting teams',
+      'Explicit role clarity, capacity locks, and seamless ownership handoff',
+      'Completed and Archived states preserve project history read-only',
+    ],
+    image: '/images/story-showcase-launch.jpg',
+    imageAlt: 'A product team reviewing hardware prototypes and app screens together',
+    captionLeft: 'People & Product Continuity',
+    captionRight: 'PRIVATE OR PUBLIC RALLIES',
+    ctaLabel: 'Launch Your Team Room',
+    ctaTo: '/rallies/new',
+  },
+];
+
+interface WorkspaceModuleItem {
+  id: string;
+  name: string;
+  roleTag: string;
+  summary: string;
+  icon: ReactNode;
+}
+
+const WORKSPACE_MODULES: WorkspaceModuleItem[] = [
+  {
+    id: 'overview',
+    name: 'Overview',
+    roleTag: 'ROSTER & LIFECYCLE',
+    summary:
+      'See active members, roles, open capacity, task progress, recent activity, and clean ownership handoffs in one place.',
+    icon: <Compass size={18} />,
+  },
+  {
+    id: 'tasks',
+    name: 'Tasks',
+    roleTag: 'EXECUTION BOARD',
+    summary:
+      'Plan To Do, In Progress, and Done work with priority levels, member assignees, and delivery deadlines.',
+    icon: <ListChecks size={18} />,
+  },
+  {
+    id: 'resources',
+    name: 'Resources',
+    roleTag: 'SPECS & ASSETS',
+    summary:
+      'Organize Figma prototypes, engineering docs, test builds, and shared links so critical references stay easy to find.',
+    icon: <FolderKanban size={18} />,
   },
   {
     id: 'github',
-    tabLabel: 'GitHub & Tasks',
-    badge: 'Repository Sync + Execution',
-    title: 'Turn real GitHub activity into team momentum',
-    description:
-      'Link your project repository once to see recent commits, language share, open pull requests, and open issues side-by-side with your workspace—or import an issue directly into a Rally task.',
-    bullets: [
-      'Live commit timeline, language breakdown, and PR visibility',
-      'One-click GitHub issue import into tracked team tasks',
-      'Real-time team chat paired with pinned resource links',
-    ],
-    image: '/images/story-github-tasks.jpg',
-    imageAlt: 'Engineers connecting a GitHub repository to Rally tasks and recent commits',
-    captionLeft: 'Linked GitHub Repository',
-    captionRight: 'ISSUES -> RALLY TASKS',
-    ctaLabel: 'Explore active Rallies',
-    ctaTo: '/discover',
+    name: 'GitHub',
+    roleTag: 'CODE ACTIVITY',
+    summary:
+      'Link your repository once to monitor recent commits, open pull requests, languages, and import open issues into tasks.',
+    icon: <GitBranch size={18} />,
   },
   {
-    id: 'showcase',
-    tabLabel: 'Showcases & Teaming',
-    badge: '@Handles & Project Visuals',
-    title: 'Recruit clearly with real roles and project visuals',
-    description:
-      'Every builder has a unique @username handle, skills catalog tags, and avatar. Project owners showcase cover photos, team logos, and UI mockups alongside capacity-safe role slots.',
-    bullets: [
-      'Attach project cover art, logos, mockups, and builder avatars',
-      'Invite teammates directly by unique @username handle',
-      'Safe role and team capacities so openings never overfill',
-    ],
-    image: '/images/story-showcase-launch.jpg',
-    imageAlt: 'Builders sharing project mockups, team logos, and profiles on Rally',
-    captionLeft: 'Visual Project Showcase',
-    captionRight: 'INVITE BY @HANDLE',
-    ctaLabel: 'Start a Rally',
-    ctaTo: '/rallies/new',
+    id: 'chat',
+    name: 'Chat',
+    roleTag: 'TEAM MESSAGING',
+    summary:
+      'Keep project discussions scoped strictly to your team with real-time delivery, typing indicators, and unread counts.',
+    icon: <MessageSquare size={18} />,
+  },
+  {
+    id: 'meetings',
+    name: 'Meetings',
+    roleTag: 'LIVE AUDIO & VIDEO',
+    summary:
+      'Spin up voice, video, or screen-share calls directly inside the workspace with a floating dock that stays active as you browse.',
+    icon: <Video size={18} />,
   },
 ];
 
@@ -268,9 +330,9 @@ function CollectiveRIllustration() {
       </svg>
 
       <div style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--ink-muted)' }}>
-        <strong>Three roles. One shared team workspace.</strong>
+        <strong>One shared home for people, plan, and product.</strong>
         <span className="mono-meta" style={{ display: 'block', marginTop: 4 }}>
-          DISCOVER · APPLY · COLLABORATE
+          ASSEMBLE · MANAGE · SHIP
         </span>
       </div>
     </div>
@@ -287,11 +349,12 @@ export function LandingPage() {
       <section className="hero">
         <div className="container hero-grid">
           <div>
-            <span className="eyebrow">Collaborative Project Teaming</span>
-            <h1 className="hero-h1">Find builders who follow through.</h1>
+            <span className="eyebrow">Team Management &amp; Product Workspace</span>
+            <h1 className="hero-h1">One home to rally your team and run the build.</h1>
             <p className="hero-lead">
-              Rally brings students, indie makers, and engineers together around real project roles,
-              persistent live team calls, linked GitHub repositories, and shared workspaces.
+              Whether you need missing teammates or already have your squad, Rally brings people
+              management, tasks, shared resources, GitHub sync, real-time chat, and persistent
+              live meetings into a single dedicated room.
             </p>
             <div className="hero-cta-row">
               <Link to="/discover" className="btn btn-primary btn-lg">
@@ -310,24 +373,76 @@ export function LandingPage() {
             <div className="hero-capabilities" aria-label="Core Rally capabilities">
               <span className="hero-capability-pill">
                 <Users size={15} aria-hidden="true" />
-                <span>Role-Based Teaming</span>
+                <span>Open Recruiting or Existing Squads</span>
+              </span>
+              <span className="hero-capability-pill">
+                <LayoutGrid size={15} aria-hidden="true" />
+                <span>Unified 6-Tab Workspace</span>
               </span>
               <span className="hero-capability-pill">
                 <Video size={15} aria-hidden="true" />
-                <span>Persistent Live Calls</span>
-              </span>
-              <span className="hero-capability-pill">
-                <GitBranch size={15} aria-hidden="true" />
-                <span>GitHub Repo Sync</span>
-              </span>
-              <span className="hero-capability-pill">
-                <Sparkles size={15} aria-hidden="true" />
-                <span>Visual Showcases</span>
+                <span>Persistent Live Meetings</span>
               </span>
             </div>
           </div>
 
           <CollectiveRIllustration />
+        </div>
+      </section>
+
+      <section id="why-rally" className="band band-inset">
+        <div className="container">
+          <Reveal>
+            <h2 className="section-heading">Why teams switch to Rally</h2>
+            <p className="section-sub is-wide">
+              Great projects stall when recruiting, team coordination, files, code updates, and
+              meetings live across five disconnected apps.
+            </p>
+          </Reveal>
+
+          <div className="value-grid">
+            <Reveal delayMs={40}>
+              <article className="value-card">
+                <span className="value-kicker">Already Have a Team</span>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
+                  Manage an existing squad from day one
+                </h3>
+                <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
+                  Already formed your group offline? Spin up a private invite-only Rally, invite
+                  your members, close recruiting immediately, and keep every task, link, call, and
+                  conversation organized in one place.
+                </p>
+              </article>
+            </Reveal>
+
+            <Reveal delayMs={90}>
+              <article className="value-card">
+                <span className="value-kicker">Need Collaborators</span>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
+                  Recruit for real roles, not noisy threads
+                </h3>
+                <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
+                  Define open slots, required skills, deadlines, and strict team capacities upfront.
+                  Accepted applicants and invited teammates step directly into the project room
+                  with zero manual setup.
+                </p>
+              </article>
+            </Reveal>
+
+            <Reveal delayMs={140}>
+              <article className="value-card">
+                <span className="value-kicker">Built to Finish</span>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
+                  One durable workspace until you ship
+                </h3>
+                <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
+                  Closing recruitment never closes collaboration. Your workspace stays active while
+                  you build, supports clean ownership handoff if leads change, and preserves finished
+                  projects read-only when completed or archived.
+                </p>
+              </article>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -337,12 +452,13 @@ export function LandingPage() {
             <div className="story-header-row">
               <div>
                 <h2 className="section-heading">Inside a Rally workspace</h2>
-                <p className="section-sub" style={{ marginBottom: 0 }}>
-                  Explore how teams recruit, sync over live audio/video, and turn code activity into shipped milestones.
+                <p className="section-sub is-wide" style={{ marginBottom: 0 }}>
+                  Every Rally gives your team one connected home—designed so live discussion, task
+                  execution, documentation, and code move forward side by side.
                 </p>
               </div>
 
-              <div className="story-tabs" role="tablist" aria-label="Rally workspace capabilities">
+              <div className="story-tabs" role="tablist" aria-label="Rally workspace workflows">
                 {STORY_TABS.map((item) => {
                   const active = item.id === activeStory.id;
                   return (
@@ -355,8 +471,8 @@ export function LandingPage() {
                       onClick={() => setActiveStoryId(item.id)}
                     >
                       {item.id === 'meetings' && <Video size={15} aria-hidden="true" />}
-                      {item.id === 'github' && <GitBranch size={15} aria-hidden="true" />}
-                      {item.id === 'showcase' && <ImageIcon size={15} aria-hidden="true" />}
+                      {item.id === 'execution' && <GitBranch size={15} aria-hidden="true" />}
+                      {item.id === 'teamship' && <Layers size={15} aria-hidden="true" />}
                       <span>{item.tabLabel}</span>
                     </button>
                   );
@@ -412,62 +528,34 @@ export function LandingPage() {
             </div>
           </Reveal>
 
-          <div className="highlights-grid">
-            <Reveal delayMs={40}>
-              <article className="highlight-card">
-                <span className="highlight-icon-box" aria-hidden="true">
-                  <Video size={18} />
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700 }}>
-                  Floating Call Dock
+          <div className="modules-block">
+            <Reveal>
+              <div className="modules-subhead">
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700 }}>
+                  Everything inside one Rally room
                 </h3>
-                <p style={{ fontSize: 14, color: 'var(--ink-muted)' }}>
-                  Keep your call active and draggable across workspace tabs without interrupting teammates.
-                </p>
-              </article>
+                <span className="mono-meta">SIX INTEGRATED WORKSPACE TABS</span>
+              </div>
             </Reveal>
 
-            <Reveal delayMs={80}>
-              <article className="highlight-card">
-                <span className="highlight-icon-box" aria-hidden="true">
-                  <GitBranch size={18} />
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700 }}>
-                  GitHub Repo Sync
-                </h3>
-                <p style={{ fontSize: 14, color: 'var(--ink-muted)' }}>
-                  Inspect commits, pull requests, and import open issues into Rally tasks in one click.
-                </p>
-              </article>
-            </Reveal>
-
-            <Reveal delayMs={120}>
-              <article className="highlight-card">
-                <span className="highlight-icon-box" aria-hidden="true">
-                  <ImageIcon size={18} />
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700 }}>
-                  Project Media Showcases
-                </h3>
-                <p style={{ fontSize: 14, color: 'var(--ink-muted)' }}>
-                  Share UI mockups, project logos, and cover banners right on your Rally page.
-                </p>
-              </article>
-            </Reveal>
-
-            <Reveal delayMs={160}>
-              <article className="highlight-card">
-                <span className="highlight-icon-box" aria-hidden="true">
-                  <AtSign size={18} />
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700 }}>
-                  Unique @Handles
-                </h3>
-                <p style={{ fontSize: 14, color: 'var(--ink-muted)' }}>
-                  Search builders by @username, verify skills, and invite people directly into your team.
-                </p>
-              </article>
-            </Reveal>
+            <div className="modules-grid">
+              {WORKSPACE_MODULES.map((mod, idx) => (
+                <Reveal key={mod.id} delayMs={Math.min(idx * 40, 200)}>
+                  <article className="module-card">
+                    <div className="module-card-top">
+                      <span className="highlight-icon-box" aria-hidden="true">
+                        {mod.icon}
+                      </span>
+                      <span className="mono-meta">{mod.roleTag}</span>
+                    </div>
+                    <h4 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700 }}>
+                      {mod.name}
+                    </h4>
+                    <p style={{ fontSize: 14.5, color: 'var(--ink-muted)' }}>{mod.summary}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -476,8 +564,9 @@ export function LandingPage() {
         <div className="container">
           <Reveal>
             <h2 className="section-heading">How Rally works</h2>
-            <p className="section-sub">
-              A clear path from open project idea to active team collaboration without noisy feeds.
+            <p className="section-sub is-wide">
+              Start by recruiting missing skills or start with the team you already trust—either path
+              leads into the exact same structured product workspace.
             </p>
           </Reveal>
 
@@ -491,11 +580,11 @@ export function LandingPage() {
                   1
                 </span>
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
-                  Browse open Rallies
+                  Launch public or invite-only
                 </h3>
                 <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
-                  Filter public projects by category, required skills, recruitment status, or upcoming
-                  deadlines and review project visuals upfront.
+                  Create your Rally with project scope, category, capacity, and deadlines. Open role
+                  listings if you are recruiting, or keep it private for your existing team.
                 </p>
               </article>
             </Reveal>
@@ -509,11 +598,11 @@ export function LandingPage() {
                   2
                 </span>
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
-                  Apply or invite by @handle
+                  Bring the right people in
                 </h3>
                 <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
-                  See open slots and capacity limits before applying, or accept an owner invitation sent
-                  straight to your unique @username handle.
+                  Review incoming applications against exact role slots, invite known teammates
+                  directly by handle, and close recruitment anytime your roster is complete.
                 </p>
               </article>
             </Reveal>
@@ -527,11 +616,11 @@ export function LandingPage() {
                   3
                 </span>
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
-                  Build in one workspace
+                  Manage the build in one place
                 </h3>
                 <p style={{ color: 'var(--ink-muted)', fontSize: 15 }}>
-                  Step directly into shared tasks, pinned resources, real-time team chat, GitHub repo
-                  updates, and persistent live calls.
+                  Run daily work inside Overview, Tasks, Resources, GitHub, Chat, and live Calls—then
+                  transfer leadership or archive cleanly when your project wraps.
                 </p>
               </article>
             </Reveal>
@@ -542,9 +631,10 @@ export function LandingPage() {
       <section id="categories" className="band">
         <div className="container">
           <Reveal>
-            <h2 className="section-heading">Explore by project category</h2>
-            <p className="section-sub">
-              Jump straight into public Rallies recruiting collaborators right now.
+            <h2 className="section-heading">Built for focused project teams</h2>
+            <p className="section-sub is-wide">
+              Designed specifically for collaborative builds—not generic social feeds—across four
+              core project tracks.
             </p>
           </Reveal>
 
@@ -584,7 +674,7 @@ export function LandingPage() {
         <div className="container">
           <Reveal>
             <div className="cta-banner">
-              <div style={{ maxWidth: 560 }}>
+              <div style={{ maxWidth: 580 }}>
                 <h2
                   style={{
                     fontFamily: 'var(--font-display)',
@@ -594,11 +684,11 @@ export function LandingPage() {
                     marginBottom: 8,
                   }}
                 >
-                  Ready to see who is recruiting?
+                  Ready to bring your team and build together?
                 </h2>
                 <p style={{ fontSize: 16, color: '#DCE5DD' }}>
-                  Explore open Rallies publicly, or sign up in under a minute when you find a project
-                  you want to build.
+                  Explore open projects looking for builders, or launch a private workspace for the
+                  team you already have.
                 </p>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -610,7 +700,12 @@ export function LandingPage() {
                   Explore Discover
                 </Link>
                 <Link
-                  to={isAuthenticated ? '/my-rallies' : '/signup'}
+                  to={isAuthenticated ? '/my-rallies' : '/rallies/new'}
+                  state={
+                    isAuthenticated
+                      ? undefined
+                      : { from: '/rallies/new', reason: 'Sign in to create your project workspace.' }
+                  }
                   className="btn btn-lg"
                   style={{
                     background: 'transparent',
@@ -618,7 +713,7 @@ export function LandingPage() {
                     borderColor: 'rgba(255,255,255,0.55)',
                   }}
                 >
-                  {isAuthenticated ? 'Open My Rallies' : 'Create Account'}
+                  {isAuthenticated ? 'Open My Rallies' : 'Start a Rally'}
                 </Link>
               </div>
             </div>

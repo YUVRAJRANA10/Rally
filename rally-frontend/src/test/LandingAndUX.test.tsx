@@ -114,16 +114,25 @@ describe('Landing showcase and smooth route UX', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /find builders who follow through/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /one home to rally your team and run the build/i })
+    ).toBeInTheDocument();
     const capabilities = within(screen.getByLabelText('Core Rally capabilities'));
-    expect(capabilities.getByText('Role-Based Teaming')).toBeInTheDocument();
-    expect(capabilities.getByText('Persistent Live Calls')).toBeInTheDocument();
-    expect(capabilities.getByText('GitHub Repo Sync')).toBeInTheDocument();
-    expect(capabilities.getByText('Visual Showcases')).toBeInTheDocument();
+    expect(capabilities.getByText('Open Recruiting or Existing Squads')).toBeInTheDocument();
+    expect(capabilities.getByText('Unified 6-Tab Workspace')).toBeInTheDocument();
+    expect(capabilities.getByText('Persistent Live Meetings')).toBeInTheDocument();
 
-    const meetTab = screen.getByRole('tab', { name: /live rally meet/i });
-    const githubTab = screen.getByRole('tab', { name: /github & tasks/i });
-    const showcaseTab = screen.getByRole('tab', { name: /showcases & teaming/i });
+    expect(
+      screen.getByRole('heading', { name: /manage an existing squad from day one/i })
+    ).toBeInTheDocument();
+
+    for (const moduleName of ['Overview', 'Tasks', 'Resources', 'GitHub', 'Chat', 'Meetings']) {
+      expect(screen.getByRole('heading', { name: moduleName })).toBeInTheDocument();
+    }
+
+    const meetTab = screen.getByRole('tab', { name: /live calls across tabs/i });
+    const executionTab = screen.getByRole('tab', { name: /tasks, links & github/i });
+    const continuityTab = screen.getByRole('tab', { name: /full team continuity/i });
 
     expect(meetTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('img', { name: /live rally audio and video workspace call/i })).toHaveAttribute(
@@ -131,18 +140,24 @@ describe('Landing showcase and smooth route UX', () => {
       '/images/story-live-meeting.jpg'
     );
 
-    fireEvent.click(githubTab);
-    expect(githubTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: /turn real github activity into team momentum/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /connecting a github repository/i })).toHaveAttribute(
+    fireEvent.click(executionTab);
+    expect(executionTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('heading', { name: /keep tasks, product docs, and github activity aligned/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /reviewing a rally task board/i })).toHaveAttribute(
       'src',
       '/images/story-github-tasks.jpg'
     );
 
-    fireEvent.click(showcaseTab);
-    expect(showcaseTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: /recruit clearly with real roles and project visuals/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /sharing project mockups, team logos/i })).toHaveAttribute(
+    fireEvent.click(continuityTab);
+    expect(continuityTab).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('heading', {
+        name: /manage people, roles, and project lifecycles in one room/i,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /reviewing hardware prototypes/i })).toHaveAttribute(
       'src',
       '/images/story-showcase-launch.jpg'
     );
