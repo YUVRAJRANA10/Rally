@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import {
   ControlBar,
   GridLayout,
+  LayoutContextProvider,
   LiveKitRoom,
   ParticipantTile,
   RoomAudioRenderer,
@@ -256,7 +257,7 @@ function InnerRoomStage({
             screenShare: !audioOnlyMode,
             chat: false,
             leave: true,
-            settings: true,
+            settings: false,
           }}
         />
       </div>
@@ -343,6 +344,44 @@ function InnerRoomStage({
   );
 }
 
+interface RoomBoundaryProps {
+  children: ReactNode;
+  onExit: () => void;
+}
+
+interface RoomBoundaryState {
+  errorMessage: string | null;
+}
+
+class MeetingRoomErrorBoundary extends Component<RoomBoundaryProps, RoomBoundaryState> {
+  state: RoomBoundaryState = { errorMessage: null };
+
+  static getDerivedStateFromError(error: Error): RoomBoundaryState {
+    return { errorMessage: error?.message || 'Unable to initialize the live meeting room.' };
+  }
+
+  render() {
+    if (this.state.errorMessage) {
+      return (
+        <section className="card" aria-label="Meeting room error">
+          <div className="alert alert-danger" role="alert">
+            <div>
+              <strong>Could not open meeting room</strong>
+              <div style={{ marginTop: 4 }}>{this.state.errorMessage}</div>
+            </div>
+          </div>
+          <div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={this.props.onExit}>
+              Return to Meetings Lobby
+            </button>
+          </div>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function LiveKitMeetingRoom({
   joinData,
   rallyTitle,
@@ -359,34 +398,38 @@ export function LiveKitMeetingRoom({
   const [roomError, setRoomError] = useState<string | null>(null);
 
   return (
-    <section className="card" aria-label="Live meeting room">
-      <LiveKitRoom
-        serverUrl={joinData.livekitUrl}
-        token={joinData.livekitToken}
-        connect={true}
-        audio={initialMicOn}
-        video={audioOnlyMode ? false : initialCameraOn}
-        onDisconnected={(reason) => onLeave(disconnectMessage(reason))}
-        onError={(err) => setRoomError(err.message || 'Audio/video connection encountered an error.')}
-        onMediaDeviceFailure={(_failure, kind) =>
-          setRoomError(
-            `Could not access your ${kind === 'videoinput' ? 'camera' : 'microphone'}. Check browser permissions.`
-          )
-        }
-      >
-        <InnerRoomStage
-          joinData={joinData}
-          rallyTitle={rallyTitle}
-          audioOnlyMode={audioOnlyMode}
-          onToggleAudioOnly={() => setAudioOnlyMode((prev) => !prev)}
-          currentUserId={currentUserId}
-          isEnding={isEnding}
-          onEndMeeting={onEndMeeting}
-          onRemoveParticipant={onRemoveParticipant}
-          errorNotice={roomError}
-          onClearError={() => setRoomError(null)}
-        />
-      </LiveKitRoom>
-    </section>
+    <MeetingRoomErrorBoundary onExit={() => onLeave()}>
+      <section className="card" aria-label="Live meeting room">
+        <LiveKitRoom
+          serverUrl={joinData.livekitUrl}
+          token={joinData.livekitToken}
+          connect={true}
+          audio={initialMicOn}
+          video={audioOnlyMode ? false : initialCameraOn}
+          onDisconnected={(reason) => onLeave(disconnectMessage(reason))}
+          onError={(err) => setRoomError(err.message || 'Audio/video connection encountered an error.')}
+          onMediaDeviceFailure={(_failure, kind) =>
+            setRoomError(
+              `Could not access your ${kind === 'videoinput' ? 'camera' : 'microphone'}. Check browser permissions.`
+            )
+          }
+        >
+          <LayoutContextProvider>
+            <InnerRoomStage
+              joinData={joinData}
+              rallyTitle={rallyTitle}
+              audioOnlyMode={audioOnlyMode}
+              onToggleAudioOnly={() => setAudioOnlyMode((prev) => !prev)}
+              currentUserId={currentUserId}
+              isEnding={isEnding}
+              onEndMeeting={onEndMeeting}
+              onRemoveParticipant={onRemoveParticipant}
+              errorNotice={roomError}
+              onClearError={() => setRoomError(null)}
+            />
+          </LayoutContextProvider>
+        </LiveKitRoom>
+      </section>
+    </MeetingRoomErrorBoundary>
   );
 }
