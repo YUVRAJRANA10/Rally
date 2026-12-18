@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 import { CategoryChip, RallyStatusChip, RecruitmentChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
+import { useMeetingSession } from '../meeting/MeetingSessionContext';
 
 interface WorkspaceLocationState {
   flashNotice?: string;
@@ -25,6 +26,7 @@ export function useWorkspaceOverview(): WorkspaceOutletContext {
 export function WorkspaceLayout() {
   const { rallyId = '' } = useParams<{ rallyId: string }>();
   const { isAuthenticated, isInitializing } = useAuth();
+  const { activeCall } = useMeetingSession();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
@@ -65,7 +67,7 @@ export function WorkspaceLayout() {
   });
 
   const unreadChatCount = unreadChatQuery.data?.unreadCount ?? 0;
-  const hasLiveMeeting = Boolean(meetingsQuery.data?.activeMeeting);
+  const hasLiveMeeting = activeCall?.rallyId === rallyId || Boolean(meetingsQuery.data?.activeMeeting);
 
   const workspaceTabs: NavItem[] = useMemo(
     () => [

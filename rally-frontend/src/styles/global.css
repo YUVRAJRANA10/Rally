@@ -2253,8 +2253,8 @@ section[id] {
   overflow: hidden;
   border: 1.5px solid var(--border-card);
   background: #17201b;
-  min-height: 360px;
-  height: clamp(360px, 52vh, 560px);
+  min-height: 260px;
+  height: clamp(260px, 42vh, 460px);
 }
 
 .lk-video-stage .lk-grid-layout {
@@ -2309,4 +2309,43 @@ section[id] {
   gap: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
+}
+
+.mini-call-dock {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: min(370px, calc(100vw - 48px));
+  background: var(--bg-card);
+  border: 1.5px solid var(--brand-evergreen);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 12px 30px rgba(31, 27, 18, 0.16);
+  z-index: 75;
+}
+
+.mini-call-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.mini-call-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .mini-call-dock {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+  }
 }

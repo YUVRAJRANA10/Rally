@@ -2,20 +2,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Client } from '@stomp/stompjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, Headphones, Mic, PhoneOff, Video } from 'lucide-react';
+import { Link } from 'react-router';
 import { API_BASE_URL, refreshSessionCookies } from '../api/client';
 import {
   endRallyMeeting,
   fetchRallyMeetings,
   joinRallyMeeting,
-  removeMeetingParticipant,
   startRallyMeeting,
 } from '../api/endpoints';
 import type { JoinMeetingResponse, MeetingStatusEvent } from '../api/types';
-import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
-import { LiveKitMeetingRoom } from '../components/LiveKitMeetingRoom';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
+import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import { formatDateTimeShort } from '../utils/formatters';
 import { buildStompWebSocketUrl } from '../utils/websocket';
 
@@ -35,23 +34,47 @@ function formatDuration(startedAt: string, endedAt: string | null): string {
 
 export function WorkspaceMeetingsPage() {
   const { overview } = useWorkspaceOverview();
-  const { user } = useAuth();
   const queryClient = useQueryClient();
   const { rally } = overview;
+  const {
+    activeCall,
+    callNotice,
+    clearCallNotice,
+    setStageTarget,
+    startOrJoinCall,
+    leaveCall,
+  } = useMeetingSession();
 
   const [meetingTitle, setMeetingTitle] = useState('');
   const [audioOnlyPref, setAudioOnlyPref] = useState(false);
   const [micOnPref, setMicOnPref] = useState(true);
   const [cameraOnPref, setCameraOnPref] = useState(false);
 
-  const [activeSession, setActiveSession] = useState<JoinMeetingResponse | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [localNotice, setLocalNotice] = useState<string | null>(null);
   const [confirmEndLobby, setConfirmEndLobby] = useState(false);
+  const [pendingSwitchAction, setPendingSwitchAction] = useState<
+    { kind: 'start' } | { kind: 'join'; meetingId: string } | null
+  >(null);
+  const [stageSlotEl, setStageSlotEl] = useState<HTMLDivElement | null>(null);
+
+  const isInThisRallyCall = activeCall?.rallyId === rally.id;
+  const isInOtherRallyCall = Boolean(activeCall && activeCall.rallyId !== rally.id);
+
+  // Register portal target cleanly while viewing this Rally's Meetings tab in an active call.
+  useEffect(() => {
+    if (isInThisRallyCall && stageSlotEl) {
+      setStageTarget(stageSlotEl);
+      return () => setStageTarget(null);
+    }
+    setStageTarget(null);
+    return undefined;
+  }, [isInThisRallyCall, stageSlotEl, setStageTarget]);
 
   const meetingsQuery = useQuery({
     queryKey: ['workspace-meetings', rally.id],
     queryFn: ({ signal }) => fetchRallyMeetings(rally.id, signal),
-    refetchInterval: (query) => (query.state.data?.activeMeeting && !activeSession ? 15_000 : false),
+    refetchInterval: (query) =>
+      query.state.data?.activeMeeting && !isInThisRallyCall ? 15_000 : false,
   });
 
   useEffect(() => {
@@ -76,11 +99,8 @@ export function WorkspaceMeetingsPage() {
             const event = JSON.parse(frame.body) as MeetingStatusEvent;
             queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rally.id] });
             queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
-            if (event.eventType === 'ENDED') {
-              setActiveSession((curr) =>
-                curr && curr.meeting.id === event.meeting.id ? null : curr
-              );
-              setNotice('The active meeting was ended.');
+            if (event.eventType === 'ENDED' && !isInThisRallyCall) {
+              setLocalNotice('The active meeting was ended.');
             }
           } catch {
             // Ignore malformed frame
@@ -94,11 +114,23 @@ export function WorkspaceMeetingsPage() {
       active = false;
       void client.deactivate();
     };
-  }, [rally.id, queryClient]);
+  }, [rally.id, isInThisRallyCall, queryClient]);
 
   const invalidateMeetingQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rally.id] });
     queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
+  };
+
+  const enterCall = (joined: JoinMeetingResponse) => {
+    startOrJoinCall({
+      rallyId: rally.id,
+      rallyTitle: rally.title,
+      joinData: joined,
+      audioOnly: audioOnlyPref,
+      initialMicOn: micOnPref,
+      initialCameraOn: audioOnlyPref ? false : cameraOnPref,
+    });
+    invalidateMeetingQueries();
   };
 
   const startMutation = useMutation({
@@ -106,20 +138,26 @@ export function WorkspaceMeetingsPage() {
       startRallyMeeting(rally.id, {
         title: meetingTitle.trim() ? meetingTitle.trim() : null,
       }),
-    onMutate: () => setNotice(null),
+    onMutate: () => {
+      setLocalNotice(null);
+      clearCallNotice();
+    },
     onSuccess: (joined) => {
       setMeetingTitle('');
-      setActiveSession(joined);
-      invalidateMeetingQueries();
+      setPendingSwitchAction(null);
+      enterCall(joined);
     },
   });
 
   const joinMutation = useMutation({
     mutationFn: (meetingId: string) => joinRallyMeeting(meetingId),
-    onMutate: () => setNotice(null),
+    onMutate: () => {
+      setLocalNotice(null);
+      clearCallNotice();
+    },
     onSuccess: (joined) => {
-      setActiveSession(joined);
-      invalidateMeetingQueries();
+      setPendingSwitchAction(null);
+      enterCall(joined);
     },
   });
 
@@ -127,15 +165,36 @@ export function WorkspaceMeetingsPage() {
     mutationFn: (meetingId: string) => endRallyMeeting(meetingId),
     onSuccess: () => {
       setConfirmEndLobby(false);
-      setActiveSession(null);
-      setNotice('Meeting ended.');
+      setLocalNotice('Meeting ended.');
       invalidateMeetingQueries();
     },
   });
 
   const handleStartSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (isInOtherRallyCall) {
+      setPendingSwitchAction({ kind: 'start' });
+      return;
+    }
     startMutation.mutate();
+  };
+
+  const handleJoinClick = (meetingId: string) => {
+    if (isInOtherRallyCall) {
+      setPendingSwitchAction({ kind: 'join', meetingId });
+      return;
+    }
+    joinMutation.mutate(meetingId);
+  };
+
+  const handleConfirmSwitchCall = () => {
+    if (!pendingSwitchAction) return;
+    leaveCall();
+    if (pendingSwitchAction.kind === 'start') {
+      startMutation.mutate();
+    } else {
+      joinMutation.mutate(pendingSwitchAction.meetingId);
+    }
   };
 
   const data = meetingsQuery.data;
@@ -145,6 +204,7 @@ export function WorkspaceMeetingsPage() {
   const liveParticipants = data?.liveParticipants ?? [];
   const isReadOnlyRally = rally.status === 'CANCELLED' || rally.status === 'ARCHIVED';
   const mutationError = startMutation.error || joinMutation.error || endMutation.error;
+  const visibleNotice = localNotice ?? callNotice;
 
   if (meetingsQuery.isPending) {
     return (
@@ -169,10 +229,17 @@ export function WorkspaceMeetingsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 56 }}>
-      {notice && (
+      {visibleNotice && (
         <div className="alert alert-info" role="status">
-          <span>{notice}</span>
-          <button type="button" className="btn-text" onClick={() => setNotice(null)}>
+          <span>{visibleNotice}</span>
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => {
+              setLocalNotice(null);
+              clearCallNotice();
+            }}
+          >
             Dismiss
           </button>
         </div>
@@ -194,33 +261,50 @@ export function WorkspaceMeetingsPage() {
         </div>
       )}
 
-      {activeSession && user && (
-        <LiveKitMeetingRoom
-          joinData={activeSession}
-          rallyTitle={rally.title}
-          initialAudioOnly={audioOnlyPref}
-          initialMicOn={micOnPref}
-          initialCameraOn={cameraOnPref}
-          currentUserId={user.id}
-          isEnding={endMutation.isPending}
-          onLeave={(reasonMsg) => {
-            setActiveSession(null);
-            if (reasonMsg) {
-              setNotice(reasonMsg);
-            }
-            invalidateMeetingQueries();
-          }}
-          onEndMeeting={async () => {
-            await endMutation.mutateAsync(activeSession.meeting.id);
-          }}
-          onRemoveParticipant={async (targetUserId) => {
-            await removeMeetingParticipant(activeSession.meeting.id, targetUserId);
-            invalidateMeetingQueries();
-          }}
-        />
+      {isInOtherRallyCall && activeCall && !pendingSwitchAction && (
+        <div className="alert alert-info" role="status">
+          <span>
+            You are currently in a call in <strong>{activeCall.rallyTitle}</strong>. Starting or
+            joining here will ask before switching calls.
+          </span>
+          <Link
+            to={`/rallies/${activeCall.rallyId}/workspace/meetings`}
+            className="btn btn-secondary btn-sm"
+          >
+            Return to {activeCall.rallyTitle} Call
+          </Link>
+        </div>
       )}
 
-      {!activeSession && activeMeeting && (
+      {pendingSwitchAction && activeCall && (
+        <div className="confirm-box" role="alert">
+          <span className="confirm-text">
+            You are currently connected to <strong>{activeCall.rallyTitle}</strong>. Leave that call
+            and join <strong>{rally.title}</strong> instead?
+          </span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setPendingSwitchAction(null)}
+            >
+              Stay in {activeCall.rallyTitle}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={startMutation.isPending || joinMutation.isPending}
+              onClick={handleConfirmSwitchCall}
+            >
+              Leave & Switch Call
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isInThisRallyCall && <div ref={setStageSlotEl} data-testid="rally-meeting-stage-slot" />}
+
+      {!isInThisRallyCall && activeMeeting && (
         <section className="card" aria-label="Ongoing team meeting">
           <div className="card-head">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -292,7 +376,7 @@ export function WorkspaceMeetingsPage() {
               type="button"
               className="btn btn-primary"
               disabled={!livekitConfigured || joinMutation.isPending}
-              onClick={() => joinMutation.mutate(activeMeeting.id)}
+              onClick={() => handleJoinClick(activeMeeting.id)}
             >
               <Video size={16} aria-hidden="true" />
               <span>{joinMutation.isPending ? 'Connecting...' : 'Join Meeting'}</span>
@@ -338,11 +422,11 @@ export function WorkspaceMeetingsPage() {
         </section>
       )}
 
-      {!activeSession && !activeMeeting && (
+      {!isInThisRallyCall && !activeMeeting && (
         <section className="card" aria-label="Start a team meeting">
           <div className="card-head">
             <h2 className="section-h2">Start a Team Meeting</h2>
-            <span className="mono-meta">LIVEKIT WEBRTC · MEMBERS ONLY</span>
+            <span className="mono-meta">LIVEKIT WEBRTC · STAYS LIVE ACROSS TABS</span>
           </div>
 
           {isReadOnlyRally ? (

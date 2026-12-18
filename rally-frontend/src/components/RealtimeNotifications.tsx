@@ -7,6 +7,7 @@ import { API_BASE_URL, refreshSessionCookies } from '../api/client';
 import { markNotificationRead } from '../api/endpoints';
 import type { NotificationResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import { formatDateTimeShort } from '../utils/formatters';
 import { resolveNotificationDestination } from '../utils/notifications';
 import { buildStompWebSocketUrl } from '../utils/websocket';
@@ -16,10 +17,15 @@ const MAX_VISIBLE_TOASTS = 3;
 
 export function RealtimeNotifications() {
   const { user, isAuthenticated, isInitializing } = useAuth();
+  const { activeCall, leaveCall } = useMeetingSession();
   const queryClient = useQueryClient();
   const [toasts, setToasts] = useState<NotificationResponse[]>([]);
   const timersRef = useRef<Map<string, number>>(new Map());
   const hasConnectedOnceRef = useRef(false);
+  const activeCallRallyRef = useRef<string | null>(null);
+  const leaveCallRef = useRef(leaveCall);
+  activeCallRallyRef.current = activeCall?.rallyId ?? null;
+  leaveCallRef.current = leaveCall;
 
   const dismissToast = (id: string) => {
     const timer = timersRef.current.get(id);
@@ -106,6 +112,15 @@ export function RealtimeNotifications() {
             if (incoming.type === 'MEETING_STARTED' && incoming.rallyId) {
               queryClient.invalidateQueries({ queryKey: ['workspace-meetings', incoming.rallyId] });
               queryClient.invalidateQueries({ queryKey: ['workspace-overview', incoming.rallyId] });
+            }
+            if (
+              incoming.type === 'MEMBER_REMOVED' &&
+              incoming.rallyId &&
+              incoming.rallyId === activeCallRallyRef.current
+            ) {
+              leaveCallRef.current(
+                'You were removed from the Rally and disconnected from the active meeting.'
+              );
             }
 
             setToasts((prev) => {

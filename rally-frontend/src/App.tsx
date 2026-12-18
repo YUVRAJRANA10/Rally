@@ -1,7 +1,9 @@
+import { Suspense, lazy } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router';
 import { AuthProvider } from './auth/AuthContext';
 import { RealtimeNotifications } from './components/RealtimeNotifications';
+import { MeetingSessionProvider, useMeetingSession } from './meeting/MeetingSessionContext';
 import { AppRoutes } from './router';
 
 const queryClient = new QueryClient({
@@ -14,13 +16,32 @@ const queryClient = new QueryClient({
   },
 });
 
+const LazyPersistentCallHost = lazy(() =>
+  import('./components/PersistentCallHost').then((m) => ({ default: m.PersistentCallHost }))
+);
+
+function PersistentCallHostGate() {
+  const { activeCall } = useMeetingSession();
+  if (!activeCall) {
+    return null;
+  }
+  return (
+    <Suspense fallback={null}>
+      <LazyPersistentCallHost />
+    </Suspense>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <AppRoutes />
-          <RealtimeNotifications />
+          <MeetingSessionProvider>
+            <AppRoutes />
+            <RealtimeNotifications />
+            <PersistentCallHostGate />
+          </MeetingSessionProvider>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

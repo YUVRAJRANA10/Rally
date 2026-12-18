@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { LayoutContextProvider, LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { DisconnectReason } from 'livekit-client';
+import { createPortal } from 'react-dom';
+import { removeMeetingParticipant } from '../api/endpoints';
+import { useAuth } from '../auth/AuthContext';
+import { useMeetingSession } from '../meeting/MeetingSessionContext';
+import {
+  LiveKitStageContent,
+  MeetingRoomErrorBoundary,
+  MiniCallDock,
+  disconnectReasonMessage,
+} from './LiveKitMeetingRoom';
+
+/**
+ * Lazy-loaded persistent WebRTC room host mounted above <AppRoutes /> when a call is active.
+ * Keeps a single LiveKit connection alive while users work in Tasks, Chat, Resources, or Overview.
+ */
+export function PersistentCallHost() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const {
+    activeCall,
+    stageTarget,
+    isEndingCall,
+    endCallError,
+    toggleAudioOnly,
+    leaveCall,
+    endActiveCall,
+    clearEndCallError,
+  } = useMeetingSession();
+
+  const [roomError, setRoomError] = useState<string | null>(null);
+
+  const leaveCallRef = useRef(leaveCall);
+  leaveCallRef.current = leaveCall;
+
+  useEffect(() => {
+    setRoomError(null);
+  }, [activeCall?.joinData.meeting.id]);
+
+  const handleDisconnected = useCallback((reason?: DisconnectReason) => {
+    leaveCallRef.current(disconnectReasonMessage(reason));
+  }, []);
+
+  const handleRoomError = useCallback((err: Error) => {
+    setRoomError(err.message || 'Audio/video connection encountered an error.');
+  }, []);
+
+  const handleMediaDeviceFailure = useCallback((_failure: unknown, kind?: MediaDeviceKind) => {
+    setRoomError(
+      `Could not access your ${kind === 'videoinput' ? 'camera' : 'microphone'}. Check browser permissions.`
+    );
+  }, []);
+
+  const handleClearError = useCallback(() => {
+    setRoomError(null);
+    clearEndCallError();
+  }, [clearEndCallError]);
+
+  if (!activeCall || !user) {
+    return null;
+  }
+
+  const combinedError = endCallError ?? roomError;
+
+  return (
+    <MeetingRoomErrorBoundary onExit={() => leaveCall()}>
+      <LiveKitRoom
+        key={activeCall.joinData.meeting.id}
+        serverUrl={activeCall.joinData.livekitUrl}
+        token={activeCall.joinData.livekitToken}
+        connect={true}
+        audio={activeCall.initialMicOn}
+        video={activeCall.audioOnly ? false : activeCall.initialCameraOn}
+        onDisconnected={handleDisconnected}
+        onError={handleRoomError}
+        onMediaDeviceFailure={handleMediaDeviceFailure}
+      >
+        <LayoutContextProvider>
+          <RoomAudioRenderer />
+          {stageTarget ? (
+            createPortal(
+              <LiveKitStageContent
+                joinData={activeCall.joinData}
+                rallyTitle={activeCall.rallyTitle}
+                audioOnlyMode={activeCall.audioOnly}
+                onToggleAudioOnly={toggleAudioOnly}
+                currentUserId={user.id}
+                isEnding={isEndingCall}
+                onEndMeeting={endActiveCall}
+                onRemoveParticipant={async (targetUserId) => {
+                  await removeMeetingParticipant(activeCall.joinData.meeting.id, targetUserId);
+                  queryClient.invalidateQueries({
+                    queryKey: ['workspace-meetings', activeCall.rallyId],
+                  });
+                }}
+                errorNotice={combinedError}
+                onClearError={handleClearError}
+              />,
+              stageTarget
+            )
+          ) : (
+            <MiniCallDock
+              rallyId={activeCall.rallyId}
+              rallyTitle={activeCall.rallyTitle}
+              meetingTitle={activeCall.joinData.meeting.title || 'Team Sync'}
+              audioOnlyMode={activeCall.audioOnly}
+              onLeave={() => leaveCall('You left the meeting.')}
+              errorNotice={combinedError}
+            />
+          )}
+        </LayoutContextProvider>
+      </LiveKitRoom>
+    </MeetingRoomErrorBoundary>
+  );
+}

@@ -7,29 +7,28 @@ import {
   ParticipantTile,
   RoomAudioRenderer,
   useConnectionState,
+  useLocalParticipant,
   useParticipants,
   useRoomContext,
   useTracks,
 } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { ConnectionState, DisconnectReason, Track } from 'livekit-client';
-import { Headphones, Mic, MicOff, PhoneOff, ShieldAlert, Users, Video, VideoOff } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Headphones,
+  Mic,
+  MicOff,
+  PhoneOff,
+  ShieldAlert,
+  Users,
+  Video,
+  VideoOff,
+} from 'lucide-react';
+import { Link } from 'react-router';
 import type { JoinMeetingResponse } from '../api/types';
 
-interface LiveKitMeetingRoomProps {
-  joinData: JoinMeetingResponse;
-  rallyTitle: string;
-  initialAudioOnly: boolean;
-  initialMicOn: boolean;
-  initialCameraOn: boolean;
-  currentUserId: string;
-  isEnding: boolean;
-  onLeave: (reasonMessage?: string) => void;
-  onEndMeeting: () => Promise<void>;
-  onRemoveParticipant: (userId: string) => Promise<void>;
-}
-
-function disconnectMessage(reason?: DisconnectReason): string | undefined {
+export function disconnectReasonMessage(reason?: DisconnectReason): string | undefined {
   if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
     return 'You were removed from the meeting by the host or rally owner.';
   }
@@ -42,7 +41,7 @@ function disconnectMessage(reason?: DisconnectReason): string | undefined {
   return undefined;
 }
 
-interface InnerRoomStageProps {
+export interface LiveKitStageProps {
   joinData: JoinMeetingResponse;
   rallyTitle: string;
   audioOnlyMode: boolean;
@@ -55,7 +54,11 @@ interface InnerRoomStageProps {
   onClearError: () => void;
 }
 
-function InnerRoomStage({
+/**
+ * Shared LiveKit room stage rendered inside an active <LiveKitRoom> + <LayoutContextProvider>.
+ * Rendered via portal when viewing the Rally's Meetings tab without dropping connection on tab switches.
+ */
+export function LiveKitStageContent({
   joinData,
   rallyTitle,
   audioOnlyMode,
@@ -66,7 +69,7 @@ function InnerRoomStage({
   onRemoveParticipant,
   errorNotice,
   onClearError,
-}: InnerRoomStageProps) {
+}: LiveKitStageProps) {
   const room = useRoomContext();
   const connectionState = useConnectionState();
   const participants = useParticipants();
@@ -86,7 +89,7 @@ function InnerRoomStage({
   useEffect(() => {
     if (audioOnlyMode && room?.localParticipant) {
       void room.localParticipant.setCameraEnabled(false).catch(() => {
-        // Ignore if camera is already disabled or permission was denied
+        // Ignore if camera is already disabled or unavailable
       });
     }
   }, [audioOnlyMode, room]);
@@ -122,225 +125,369 @@ function InnerRoomStage({
         : 'Connecting';
 
   return (
-    <div className="lk-rally-shell">
-      <RoomAudioRenderer />
-
-      <div className="lk-rally-topbar">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="chip chip-success" aria-live="polite">
-              {stateLabel}
+    <section className="card" aria-label="Live meeting room">
+      <div className="lk-rally-shell">
+        <div className="lk-rally-topbar">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span className="chip chip-success" aria-live="polite">
+                {stateLabel}
+              </span>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>
+                {joinData.meeting.title || 'Team Sync'}
+              </strong>
+              <span className="mono-meta">{rallyTitle}</span>
+            </div>
+            <span className="mono-meta">
+              {participants.length} participant{participants.length === 1 ? '' : 's'} in room · Stays
+              connected while browsing other Rally tabs
             </span>
-            <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>
-              {joinData.meeting.title || 'Team Sync'}
-            </strong>
-            <span className="mono-meta">{rallyTitle}</span>
           </div>
-          <span className="mono-meta">
-            {participants.length} participant{participants.length === 1 ? '' : 's'} in room
-          </span>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className={`btn btn-sm ${audioOnlyMode ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={onToggleAudioOnly}
-            aria-pressed={audioOnlyMode}
-          >
-            <Headphones size={15} aria-hidden="true" />
-            <span>{audioOnlyMode ? 'Audio-only active' : 'Switch to Audio-only'}</span>
-          </button>
-
-          {joinData.canManage && !confirmEnd && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
-              className="btn btn-destructive btn-sm"
-              disabled={isEnding}
-              onClick={() => setConfirmEnd(true)}
+              className={`btn btn-sm ${audioOnlyMode ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={onToggleAudioOnly}
+              aria-pressed={audioOnlyMode}
             >
-              <PhoneOff size={15} aria-hidden="true" />
-              <span>End for Everyone</span>
+              <Headphones size={15} aria-hidden="true" />
+              <span>{audioOnlyMode ? 'Audio-only active' : 'Switch to Audio-only'}</span>
             </button>
-          )}
-        </div>
-      </div>
 
-      {confirmEnd && (
-        <div className="confirm-box" role="alert">
-          <span className="confirm-text">
-            End this meeting for everyone? All participants will be disconnected.
-          </span>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={isEnding}
-              onClick={() => setConfirmEnd(false)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn btn-destructive btn-sm"
-              disabled={isEnding}
-              onClick={() => void handleConfirmEnd()}
-            >
-              {isEnding ? 'Ending...' : 'Confirm End'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {(errorNotice || actionError) && (
-        <div className="alert alert-danger" role="alert">
-          <span>{actionError ?? errorNotice}</span>
-          <button
-            type="button"
-            className="btn-text"
-            onClick={() => {
-              setActionError(null);
-              onClearError();
-            }}
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {audioOnlyMode ? (
-        <div className="lk-audio-grid" aria-label="Audio-only meeting participants">
-          {participants.map((p) => {
-            const isMicEnabled = p.isMicrophoneEnabled;
-            return (
-              <div
-                key={p.identity}
-                className={`lk-audio-tile${p.isSpeaking ? ' is-speaking' : ''}`}
+            {joinData.canManage && !confirmEnd && (
+              <button
+                type="button"
+                className="btn btn-destructive btn-sm"
+                disabled={isEnding}
+                onClick={() => setConfirmEnd(true)}
               >
-                <div className="avatar-initials" aria-hidden="true">
-                  {(p.name || p.identity).slice(0, 2).toUpperCase()}
-                </div>
-                <strong style={{ overflowWrap: 'anywhere', textAlign: 'center' }}>
-                  {p.name || p.identity}
-                  {p.identity === currentUserId ? ' (You)' : ''}
-                </strong>
-                <span className="mono-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  {isMicEnabled ? (
-                    <>
-                      <Mic size={12} aria-hidden="true" /> Mic live
-                    </>
-                  ) : (
-                    <>
-                      <MicOff size={12} aria-hidden="true" /> Muted
-                    </>
-                  )}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="lk-video-stage" data-lk-theme="default">
-          <GridLayout tracks={tracks}>
-            <ParticipantTile />
-          </GridLayout>
-        </div>
-      )}
-
-      <div className="lk-rally-controls" data-lk-theme="default">
-        <ControlBar
-          variation="verbose"
-          saveUserChoices={false}
-          controls={{
-            microphone: true,
-            camera: !audioOnlyMode,
-            screenShare: !audioOnlyMode,
-            chat: false,
-            leave: true,
-            settings: false,
-          }}
-        />
-      </div>
-
-      <section className="lk-roster-card" aria-label="Meeting participants">
-        <div className="card-head">
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Users size={16} aria-hidden="true" />
-            <span>In Call ({participants.length})</span>
-          </h3>
-          {joinData.canManage && (
-            <span className="mono-meta">Host & owner participant controls enabled</span>
-          )}
+                <PhoneOff size={15} aria-hidden="true" />
+                <span>End for Everyone</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="member-list">
-          {participants.map((p) => {
-            const isSelf = p.identity === currentUserId;
-            const isConfirmingRemove = confirmRemoveId === p.identity;
-            return (
-              <div key={p.identity} className="member-row" style={{ background: 'var(--bg-page)' }}>
-                <div className="member-left">
-                  <span className="avatar-initials avatar-sm" aria-hidden="true">
+        {confirmEnd && (
+          <div className="confirm-box" role="alert">
+            <span className="confirm-text">
+              End this meeting for everyone? All participants will be disconnected.
+            </span>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={isEnding}
+                onClick={() => setConfirmEnd(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-destructive btn-sm"
+                disabled={isEnding}
+                onClick={() => void handleConfirmEnd()}
+              >
+                {isEnding ? 'Ending...' : 'Confirm End'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {(errorNotice || actionError) && (
+          <div className="alert alert-danger" role="alert">
+            <span>{actionError ?? errorNotice}</span>
+            <button
+              type="button"
+              className="btn-text"
+              onClick={() => {
+                setActionError(null);
+                onClearError();
+              }}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {audioOnlyMode ? (
+          <div className="lk-audio-grid" aria-label="Audio-only meeting participants">
+            {participants.map((p) => {
+              const isMicEnabled = p.isMicrophoneEnabled;
+              return (
+                <div
+                  key={p.identity}
+                  className={`lk-audio-tile${p.isSpeaking ? ' is-speaking' : ''}`}
+                >
+                  <div className="avatar-initials" aria-hidden="true">
                     {(p.name || p.identity).slice(0, 2).toUpperCase()}
+                  </div>
+                  <strong style={{ overflowWrap: 'anywhere', textAlign: 'center' }}>
+                    {p.name || p.identity}
+                    {p.identity === currentUserId ? ' (You)' : ''}
+                  </strong>
+                  <span
+                    className="mono-meta"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    {isMicEnabled ? (
+                      <>
+                        <Mic size={12} aria-hidden="true" /> Mic live
+                      </>
+                    ) : (
+                      <>
+                        <MicOff size={12} aria-hidden="true" /> Muted
+                      </>
+                    )}
                   </span>
-                  <div>
-                    <strong>
-                      {p.name || p.identity}
-                      {isSelf ? ' (You)' : ''}
-                    </strong>
-                    <div className="mono-meta" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        {p.isMicrophoneEnabled ? <Mic size={12} /> : <MicOff size={12} />}
-                        {p.isMicrophoneEnabled ? 'Mic on' : 'Muted'}
-                      </span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        {p.isCameraEnabled ? <Video size={12} /> : <VideoOff size={12} />}
-                        {p.isCameraEnabled ? 'Cam on' : 'Cam off'}
-                      </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="lk-video-stage" data-lk-theme="default">
+            <GridLayout tracks={tracks}>
+              <ParticipantTile />
+            </GridLayout>
+          </div>
+        )}
+
+        <div className="lk-rally-controls" data-lk-theme="default">
+          <ControlBar
+            variation="verbose"
+            saveUserChoices={false}
+            controls={{
+              microphone: true,
+              camera: !audioOnlyMode,
+              screenShare: !audioOnlyMode,
+              chat: false,
+              leave: true,
+              settings: false,
+            }}
+          />
+        </div>
+
+        <section className="lk-roster-card" aria-label="Meeting participants">
+          <div className="card-head">
+            <h3
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 17,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Users size={16} aria-hidden="true" />
+              <span>In Call ({participants.length})</span>
+            </h3>
+            {joinData.canManage && (
+              <span className="mono-meta">Host & owner participant controls enabled</span>
+            )}
+          </div>
+
+          <div className="member-list">
+            {participants.map((p) => {
+              const isSelf = p.identity === currentUserId;
+              const isConfirmingRemove = confirmRemoveId === p.identity;
+              return (
+                <div key={p.identity} className="member-row" style={{ background: 'var(--bg-page)' }}>
+                  <div className="member-left">
+                    <span className="avatar-initials avatar-sm" aria-hidden="true">
+                      {(p.name || p.identity).slice(0, 2).toUpperCase()}
+                    </span>
+                    <div>
+                      <strong>
+                        {p.name || p.identity}
+                        {isSelf ? ' (You)' : ''}
+                      </strong>
+                      <div
+                        className="mono-meta"
+                        style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {p.isMicrophoneEnabled ? <Mic size={12} /> : <MicOff size={12} />}
+                          {p.isMicrophoneEnabled ? 'Mic on' : 'Muted'}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {p.isCameraEnabled ? <Video size={12} /> : <VideoOff size={12} />}
+                          {p.isCameraEnabled ? 'Cam on' : 'Cam off'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {joinData.canManage && !isSelf && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {isConfirmingRemove ? (
-                      <>
+                  {joinData.canManage && !isSelf && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {isConfirmingRemove ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={removingId === p.identity}
+                            onClick={() => setConfirmRemoveId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-destructive btn-sm"
+                            disabled={removingId === p.identity}
+                            onClick={() => void handleRemove(p.identity)}
+                          >
+                            {removingId === p.identity ? 'Removing...' : 'Confirm Remove'}
+                          </button>
+                        </>
+                      ) : (
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          disabled={removingId === p.identity}
-                          onClick={() => setConfirmRemoveId(null)}
+                          style={{ color: 'var(--destructive)' }}
+                          onClick={() => setConfirmRemoveId(p.identity)}
                         >
-                          Cancel
+                          <ShieldAlert size={14} aria-hidden="true" />
+                          <span>Remove</span>
                         </button>
-                        <button
-                          type="button"
-                          className="btn btn-destructive btn-sm"
-                          disabled={removingId === p.identity}
-                          onClick={() => void handleRemove(p.identity)}
-                        >
-                          {removingId === p.identity ? 'Removing...' : 'Confirm Remove'}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ color: 'var(--destructive)' }}
-                        onClick={() => setConfirmRemoveId(p.identity)}
-                      >
-                        <ShieldAlert size={14} aria-hidden="true" />
-                        <span>Remove</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+interface MiniCallDockProps {
+  rallyId: string;
+  rallyTitle: string;
+  meetingTitle: string;
+  audioOnlyMode: boolean;
+  onLeave: () => void;
+  errorNotice: string | null;
+}
+
+/**
+ * Compact docked bar shown while the user stays connected in a Rally call and works on Tasks, Chat, Resources, etc.
+ */
+export function MiniCallDock({
+  rallyId,
+  rallyTitle,
+  meetingTitle,
+  audioOnlyMode,
+  onLeave,
+  errorNotice,
+}: MiniCallDockProps) {
+  const room = useRoomContext();
+  const connectionState = useConnectionState();
+  const participants = useParticipants();
+  const { isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant();
+  const [toggleBusy, setToggleBusy] = useState(false);
+
+  const handleToggleMic = async () => {
+    if (!room?.localParticipant || toggleBusy) return;
+    setToggleBusy(true);
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+    } finally {
+      setToggleBusy(false);
+    }
+  };
+
+  const handleToggleCam = async () => {
+    if (!room?.localParticipant || toggleBusy || audioOnlyMode) return;
+    setToggleBusy(true);
+    try {
+      await room.localParticipant.setCameraEnabled(!isCameraEnabled);
+    } finally {
+      setToggleBusy(false);
+    }
+  };
+
+  const statusText =
+    connectionState === ConnectionState.Connected
+      ? 'Live'
+      : connectionState === ConnectionState.Reconnecting
+        ? 'Reconnecting'
+        : 'Connecting';
+
+  return (
+    <aside className="mini-call-dock" aria-label="Ongoing call controls">
+      <div className="mini-call-head">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <span className="chip chip-success" style={{ padding: '2px 8px', fontSize: 11 }}>
+            {statusText}
+          </span>
+          <strong style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{rallyTitle}</strong>
         </div>
-      </section>
-    </div>
+        <span className="mono-meta" style={{ whiteSpace: 'nowrap' }}>
+          {participants.length} in call
+        </span>
+      </div>
+
+      <div className="field-hint" style={{ fontSize: 13 }}>
+        {meetingTitle}
+        {audioOnlyMode ? ' · Audio-only' : ''}
+      </div>
+
+      {errorNotice && (
+        <div style={{ fontSize: 12.5, color: 'var(--destructive)' }} role="alert">
+          {errorNotice}
+        </div>
+      )}
+
+      <div className="mini-call-actions">
+        <button
+          type="button"
+          className={`btn btn-sm ${isMicrophoneEnabled ? 'btn-secondary' : 'btn-destructive'}`}
+          disabled={toggleBusy}
+          onClick={() => void handleToggleMic()}
+          aria-pressed={isMicrophoneEnabled}
+          aria-label={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+        >
+          {isMicrophoneEnabled ? <Mic size={14} aria-hidden="true" /> : <MicOff size={14} aria-hidden="true" />}
+          <span>{isMicrophoneEnabled ? 'Mic' : 'Muted'}</span>
+        </button>
+
+        {!audioOnlyMode && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={toggleBusy}
+            onClick={() => void handleToggleCam()}
+            aria-pressed={isCameraEnabled}
+            aria-label={isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
+          >
+            {isCameraEnabled ? <Video size={14} aria-hidden="true" /> : <VideoOff size={14} aria-hidden="true" />}
+            <span>{isCameraEnabled ? 'Cam' : 'Cam Off'}</span>
+          </button>
+        )}
+
+        <Link
+          to={`/rallies/${rallyId}/workspace/meetings`}
+          className="btn btn-primary btn-sm"
+        >
+          <span>Return</span>
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ color: 'var(--destructive)' }}
+          onClick={onLeave}
+          aria-label="Leave call"
+        >
+          <PhoneOff size={14} aria-hidden="true" />
+          <span>Leave</span>
+        </button>
+      </div>
+    </aside>
   );
 }
 
@@ -353,7 +500,7 @@ interface RoomBoundaryState {
   errorMessage: string | null;
 }
 
-class MeetingRoomErrorBoundary extends Component<RoomBoundaryProps, RoomBoundaryState> {
+export class MeetingRoomErrorBoundary extends Component<RoomBoundaryProps, RoomBoundaryState> {
   state: RoomBoundaryState = { errorMessage: null };
 
   static getDerivedStateFromError(error: Error): RoomBoundaryState {
@@ -382,6 +529,22 @@ class MeetingRoomErrorBoundary extends Component<RoomBoundaryProps, RoomBoundary
   }
 }
 
+interface LiveKitMeetingRoomProps {
+  joinData: JoinMeetingResponse;
+  rallyTitle: string;
+  initialAudioOnly: boolean;
+  initialMicOn: boolean;
+  initialCameraOn: boolean;
+  currentUserId: string;
+  isEnding: boolean;
+  onLeave: (reasonMessage?: string) => void;
+  onEndMeeting: () => Promise<void>;
+  onRemoveParticipant: (userId: string) => Promise<void>;
+}
+
+/**
+ * Standalone wrapper retained for direct component testing and isolated renders.
+ */
 export function LiveKitMeetingRoom({
   joinData,
   rallyTitle,
@@ -399,37 +562,36 @@ export function LiveKitMeetingRoom({
 
   return (
     <MeetingRoomErrorBoundary onExit={() => onLeave()}>
-      <section className="card" aria-label="Live meeting room">
-        <LiveKitRoom
-          serverUrl={joinData.livekitUrl}
-          token={joinData.livekitToken}
-          connect={true}
-          audio={initialMicOn}
-          video={audioOnlyMode ? false : initialCameraOn}
-          onDisconnected={(reason) => onLeave(disconnectMessage(reason))}
-          onError={(err) => setRoomError(err.message || 'Audio/video connection encountered an error.')}
-          onMediaDeviceFailure={(_failure, kind) =>
-            setRoomError(
-              `Could not access your ${kind === 'videoinput' ? 'camera' : 'microphone'}. Check browser permissions.`
-            )
-          }
-        >
-          <LayoutContextProvider>
-            <InnerRoomStage
-              joinData={joinData}
-              rallyTitle={rallyTitle}
-              audioOnlyMode={audioOnlyMode}
-              onToggleAudioOnly={() => setAudioOnlyMode((prev) => !prev)}
-              currentUserId={currentUserId}
-              isEnding={isEnding}
-              onEndMeeting={onEndMeeting}
-              onRemoveParticipant={onRemoveParticipant}
-              errorNotice={roomError}
-              onClearError={() => setRoomError(null)}
-            />
-          </LayoutContextProvider>
-        </LiveKitRoom>
-      </section>
+      <LiveKitRoom
+        serverUrl={joinData.livekitUrl}
+        token={joinData.livekitToken}
+        connect={true}
+        audio={initialMicOn}
+        video={audioOnlyMode ? false : initialCameraOn}
+        onDisconnected={(reason) => onLeave(disconnectReasonMessage(reason))}
+        onError={(err) => setRoomError(err.message || 'Audio/video connection encountered an error.')}
+        onMediaDeviceFailure={(_failure, kind) =>
+          setRoomError(
+            `Could not access your ${kind === 'videoinput' ? 'camera' : 'microphone'}. Check browser permissions.`
+          )
+        }
+      >
+        <LayoutContextProvider>
+          <RoomAudioRenderer />
+          <LiveKitStageContent
+            joinData={joinData}
+            rallyTitle={rallyTitle}
+            audioOnlyMode={audioOnlyMode}
+            onToggleAudioOnly={() => setAudioOnlyMode((prev) => !prev)}
+            currentUserId={currentUserId}
+            isEnding={isEnding}
+            onEndMeeting={onEndMeeting}
+            onRemoveParticipant={onRemoveParticipant}
+            errorNotice={roomError}
+            onClearError={() => setRoomError(null)}
+          />
+        </LayoutContextProvider>
+      </LiveKitRoom>
     </MeetingRoomErrorBoundary>
   );
 }

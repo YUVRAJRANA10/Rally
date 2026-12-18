@@ -14,6 +14,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
+import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import {
   formatDateShort,
   formatDateTimeShort,
@@ -24,6 +25,7 @@ import {
 export function WorkspaceOverviewPage() {
   const { overview } = useWorkspaceOverview();
   const { user } = useAuth();
+  const { activeCall, leaveCall } = useMeetingSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -72,6 +74,9 @@ export function WorkspaceOverviewPage() {
   const leaveMutation = useMutation({
     mutationFn: () => leaveRally(rally.id),
     onSuccess: () => {
+      if (activeCall?.rallyId === rally.id) {
+        leaveCall('You left the Rally and were disconnected from the meeting.');
+      }
       queryClient.invalidateQueries({ queryKey: ['my-rallies'] });
       queryClient.invalidateQueries({ queryKey: ['rallies'] });
       queryClient.invalidateQueries({ queryKey: ['rally', rally.id] });
