@@ -136,6 +136,14 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 - PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **10/10 passed** (`1` in `MeetingPostgresConcurrencyIT` + `6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
 - Frontend Vitest (`npm test`): **9/9 files, 28/28 tests passed** (including `SliceBFeaturesUI.test.tsx` and `HandleBadge.test.tsx`); `tsc -b --noEmit` and `vite build` passed
 
+### Production UX, Motion & Home Showcase Polish ✅
+**Completed:** 2026-12-18
+**Verified:**
+- Removed internal/developer setup copy (`Live connected`, `HTTP send ready`, `LIVEKIT_*`, `GITHUB_API_TOKEN`, `CLOUDINARY_*`, and local dev server hints in production) across chat, meetings, GitHub panel, profile, and API client
+- Added smooth route scroll restoration & `#hash` navigation plus a floating Back-to-Top pill (`RouteUXHelper.tsx`), GPU-composited scroll reveals (`Reveal.tsx`) with `prefers-reduced-motion` support, tactile card/button hover physics, thin warm scrollbars, and emerald live activity pulse indicators (`.live-pulse-dot` / `.status-inline-live`)
+- Upgraded `LandingPage.tsx` with capability highlights, an interactive 3-tab `"Inside a Rally workspace"` product showcase (`Live Rally Meet`, `GitHub & Tasks`, `Showcases & Teaming`), and 3 custom Build Club editorial scenes (`/images/story-live-meeting.jpg`, `/images/story-github-tasks.jpg`, `/images/story-showcase-launch.jpg`)
+- Frontend Vitest (`npm test`): **10/10 files, 32/32 tests passed** (including `LandingAndUX.test.tsx`); `tsc -b && vite build` passed (0 errors)
+
 ---
 
 ## Known Issues & Test Constraints

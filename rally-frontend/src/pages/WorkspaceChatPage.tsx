@@ -429,17 +429,16 @@ export function WorkspaceChatPage() {
     <section className="chat-card" aria-label="Team chat">
       <div className="chat-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span
-            className={`chip ${
-              connectionStatus === 'connected' ? 'chip-success' : 'chip-marigold'
-            }`}
-          >
-            {connectionStatus === 'connected'
-              ? 'Live connected'
-              : connectionStatus === 'connecting'
-                ? 'Connecting live chat...'
-                : 'Reconnecting (HTTP send ready)'}
-          </span>
+          {connectionStatus === 'connected' ? (
+            <span className="status-inline-live">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              <span>Team Chat</span>
+            </span>
+          ) : connectionStatus === 'connecting' ? (
+            <span className="chip chip-neutral">Joining chat...</span>
+          ) : (
+            <span className="chip chip-marigold">Reconnecting… messages still send</span>
+          )}
           {hasMore && (
             <button
               type="button"

@@ -132,7 +132,7 @@ export function LiveKitStageContent({
 
   const stateLabel =
     connectionState === ConnectionState.Connected
-      ? 'Connected'
+      ? 'Live'
       : connectionState === ConnectionState.Reconnecting
         ? 'Reconnecting'
         : 'Connecting';
@@ -144,7 +144,10 @@ export function LiveKitStageContent({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <span className="chip chip-success" aria-live="polite">
-                {stateLabel}
+                {connectionState === ConnectionState.Connected && (
+                  <span className="live-pulse-dot" aria-hidden="true" />
+                )}
+                <span>{stateLabel}</span>
               </span>
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>
                 {joinData.meeting.title || 'Team Sync'}
@@ -152,8 +155,8 @@ export function LiveKitStageContent({
               <span className="mono-meta">{rallyTitle}</span>
             </div>
             <span className="mono-meta">
-              {participants.length} participant{participants.length === 1 ? '' : 's'} in room · Stays
-              connected while browsing other Rally tabs
+              {participants.length} participant{participants.length === 1 ? '' : 's'} active ·
+              Minimize or switch tabs anytime cleanly
             </span>
           </div>
 
@@ -299,7 +302,7 @@ export function LiveKitStageContent({
               <span>In Call ({participants.length})</span>
             </h3>
             {joinData.canManage && (
-              <span className="mono-meta">Host & owner participant controls enabled</span>
+              <span className="mono-meta">Host moderation active</span>
             )}
           </div>
 

@@ -380,8 +380,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError({
       status: 0,
       error: 'NetworkError',
-      message:
-        'Could not reach the Rally server. Make sure the backend is running on ' + API_BASE_URL + '.',
+      message: import.meta.env.DEV
+        ? 'Could not reach the Rally server. Make sure the backend is running on ' + API_BASE_URL + '.'
+        : 'Unable to reach Rally right now. Please check your connection and try again.',
     });
   }
 

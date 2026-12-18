@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { RealtimeNotifications } from './components/RealtimeNotifications';
 import { MeetingSessionProvider, useMeetingSession } from './meeting/MeetingSessionContext';
 import { AppRoutes } from './router';
+import { RouteUXHelper } from './components/RouteUXHelper';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +38,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <RouteUXHelper />
           <MeetingSessionProvider>
             <AppRoutes />
             <RealtimeNotifications />

@@ -210,7 +210,15 @@ export function ProfilePage() {
       setFieldErrors({});
       setAvatarLoadError(false);
     }
-  }, [profileQuery.data, baselineProfile]);
+    if (
+      user &&
+      (user.displayName !== fetched.displayName ||
+        user.username !== fetched.username ||
+        (user.avatarUrl ?? null) !== (fetched.avatarUrl ?? null))
+    ) {
+      syncUserProfile(fetched.displayName, fetched.username, fetched.avatarUrl);
+    }
+  }, [profileQuery.data, baselineProfile, user, syncUserProfile]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -674,7 +682,7 @@ export function ProfilePage() {
             }}
           >
             <h2 className="section-h2">Edit Profile</h2>
-            <span className="mono-meta">Display name & handle required · URLs HTTP(S)</span>
+            <span className="mono-meta">Profile changes sync across Rally</span>
           </div>
 
           {savedNotice && (
@@ -883,8 +891,8 @@ export function ProfilePage() {
               ) : (
                 <span id="profile-avatar-url-hint" className="field-hint">
                   {mediaUploadConfigured
-                    ? 'Upload a JPG/PNG/WebP/GIF directly or paste an HTTP(S) image link, then click Save Profile.'
-                    : 'Optional HTTP(S) image link. Configure CLOUDINARY_* on the backend to enable direct photo uploads.'}
+                    ? 'Upload a JPG, PNG, WebP, or GIF photo or paste an image link, then click Save Profile.'
+                    : 'Optional image link (JPG, PNG, WebP, or GIF).'}
                 </span>
               )}
             </div>

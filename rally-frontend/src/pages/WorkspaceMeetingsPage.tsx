@@ -293,8 +293,8 @@ export function WorkspaceMeetingsPage() {
           <div>
             <strong>Live audio & video meetings are not enabled on this server yet</strong>
             <div style={{ marginTop: 4, fontSize: 13.5 }}>
-              Configure <code>LIVEKIT_URL</code>, <code>LIVEKIT_API_KEY</code>, and{' '}
-              <code>LIVEKIT_API_SECRET</code> in the backend environment to enable LiveKit rooms.
+              Voice and video calls are currently unavailable on this workspace. You can continue
+              collaborating in Team Chat and Tasks.
             </div>
           </div>
         </div>
@@ -475,7 +475,7 @@ export function WorkspaceMeetingsPage() {
         <section className="card" aria-label="Start a team meeting">
           <div className="card-head">
             <h2 className="section-h2">Start a Team Meeting</h2>
-            <span className="mono-meta">LIVEKIT WEBRTC · STAYS LIVE ACROSS TABS</span>
+            <span className="mono-meta">HD AUDIO &amp; VIDEO · STAYS ACTIVE ACROSS TABS</span>
           </div>
 
           {isReadOnlyRally ? (

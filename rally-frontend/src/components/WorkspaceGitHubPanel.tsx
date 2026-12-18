@@ -333,9 +333,8 @@ export function WorkspaceGitHubPanel({
                   </p>
                   {!data.tokenConfigured && (
                     <p style={{ marginTop: 4, fontSize: 13 }}>
-                      Public GitHub repositories work without a token, subject to anonymous API
-                      rate limits. Configure <code>GITHUB_API_TOKEN</code> on the backend for private
-                      repositories and higher limits.
+                      Public GitHub repositories sync automatically. Private or rate-limited
+                      repositories require an access token configured by your workspace host.
                     </p>
                   )}
                 </div>
