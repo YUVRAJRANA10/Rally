@@ -30,6 +30,9 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -43,14 +46,26 @@ public class User {
         this.email = email;
         this.passwordHash = passwordHash;
         this.active = true;
+        this.emailVerified = false;
     }
 
     public static User createOAuthUser(String email) {
-        return new User(email, null);
+        User user = new User(email, null);
+        user.emailVerified = true;
+        return user;
     }
 
     public boolean hasPassword() {
         return passwordHash != null;
+    }
+
+    public void markEmailVerified() {
+        this.emailVerified = true;
+    }
+
+    public void clearPasswordForVerifiedOAuth() {
+        this.passwordHash = null;
+        this.emailVerified = true;
     }
 
     @PrePersist
@@ -91,6 +106,14 @@ public class User {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     public Instant getCreatedAt() {

@@ -8,6 +8,11 @@ public record UserIdentityResponse(
         String email,
         String displayName,
         String username,
+        boolean emailVerified,
+        boolean hasPassword,
         Instant createdAt
 ) {
+    public UserIdentityResponse(UUID id, String email, String displayName, String username, Instant createdAt) {
+        this(id, email, displayName, username, true, true, createdAt);
+    }
 }

@@ -31,6 +31,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static final int LOGIN_LIMIT_PER_MINUTE = 10;
     private static final int REGISTER_LIMIT_PER_MINUTE = 5;
     private static final int REFRESH_LIMIT_PER_MINUTE = 20;
+    private static final int VERIFY_CODE_LIMIT_PER_MINUTE = 10;
+    private static final int EMAIL_ACTION_LIMIT_PER_MINUTE = 5;
 
     private final boolean enabled;
     private final String refreshCookieName;
@@ -101,6 +103,14 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         }
         if ("/api/v1/auth/refresh".equals(path)) {
             return REFRESH_LIMIT_PER_MINUTE;
+        }
+        if ("/api/v1/auth/verify-email".equals(path)) {
+            return VERIFY_CODE_LIMIT_PER_MINUTE;
+        }
+        if ("/api/v1/auth/resend-verification".equals(path)
+                || "/api/v1/auth/forgot-password".equals(path)
+                || "/api/v1/auth/reset-password".equals(path)) {
+            return EMAIL_ACTION_LIMIT_PER_MINUTE;
         }
         return -1;
     }

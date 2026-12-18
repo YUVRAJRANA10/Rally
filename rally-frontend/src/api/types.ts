@@ -74,12 +74,15 @@ export interface UserIdentityResponse {
   email: string;
   displayName: string;
   username: string;
+  emailVerified?: boolean;
+  hasPassword?: boolean;
   createdAt: string;
 }
 
 export interface AuthResponse {
   expiresIn: number;
   user: UserIdentityResponse;
+  verificationRequired?: boolean;
 }
 
 export interface CsrfTokenResponse {
@@ -94,6 +97,9 @@ export interface SessionStatusResponse {
   user: UserIdentityResponse | null;
   csrfToken: string;
   oauthProviders?: string[];
+  emailDeliveryConfigured?: boolean;
+  emailVerificationRequired?: boolean;
+  mediaUploadConfigured?: boolean;
 }
 
 export interface RegisterRequest {
@@ -105,6 +111,48 @@ export interface RegisterRequest {
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+export interface VerifyEmailRequest {
+  email: string;
+  code: string;
+}
+
+export interface EmailRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string | null;
+  newPassword: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export type MediaPurpose = 'AVATAR' | 'RALLY_LOGO' | 'RALLY_MEDIA' | 'WORKSPACE_RESOURCE';
+
+export interface UploadSignatureRequest {
+  purpose: MediaPurpose;
+  rallyId?: string | null;
+}
+
+export interface UploadSignatureResponse {
+  uploadUrl: string;
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  allowedFormats: string;
+  maxFileSizeBytes: number;
 }
 
 export interface FieldViolation {

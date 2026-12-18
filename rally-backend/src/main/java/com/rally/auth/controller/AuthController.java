@@ -1,13 +1,21 @@
 package com.rally.auth.controller;
 
 import com.rally.auth.dto.AuthResponse;
+import com.rally.auth.dto.ChangePasswordRequest;
 import com.rally.auth.dto.CsrfTokenResponse;
+import com.rally.auth.dto.EmailRequest;
 import com.rally.auth.dto.LoginRequest;
+import com.rally.auth.dto.MessageResponse;
 import com.rally.auth.dto.RegisterRequest;
+import com.rally.auth.dto.ResetPasswordRequest;
 import com.rally.auth.dto.SessionStatusResponse;
 import com.rally.auth.dto.UserIdentityResponse;
+import com.rally.auth.dto.VerifyEmailRequest;
 import com.rally.auth.service.AuthCookieService;
 import com.rally.auth.service.AuthService;
+import com.rally.auth.service.EmailSender;
+import com.rally.auth.service.MailConfigProperties;
+import com.rally.media.service.CloudinaryConfigProperties;
 import com.rally.shared.exception.NotFoundException;
 import com.rally.shared.security.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,14 +46,23 @@ public class AuthController {
     private final AuthService authService;
     private final AuthCookieService authCookieService;
     private final ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider;
+    private final ObjectProvider<MailConfigProperties> mailConfigProvider;
+    private final ObjectProvider<EmailSender> emailSenderProvider;
+    private final ObjectProvider<CloudinaryConfigProperties> cloudinaryConfigProvider;
 
     public AuthController(
             AuthService authService,
             AuthCookieService authCookieService,
-            ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider) {
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider,
+            ObjectProvider<MailConfigProperties> mailConfigProvider,
+            ObjectProvider<EmailSender> emailSenderProvider,
+            ObjectProvider<CloudinaryConfigProperties> cloudinaryConfigProvider) {
         this.authService = authService;
         this.authCookieService = authCookieService;
         this.clientRegistrationProvider = clientRegistrationProvider;
+        this.mailConfigProvider = mailConfigProvider;
+        this.emailSenderProvider = emailSenderProvider;
+        this.cloudinaryConfigProvider = cloudinaryConfigProvider;
     }
 
     @GetMapping("/csrf")
@@ -63,6 +80,14 @@ public class AuthController {
             HttpServletResponse response,
             CsrfToken csrfToken) {
         List<String> oauthProviders = enabledOAuthProviders();
+        MailConfigProperties mailConfig = mailConfigProvider.getIfAvailable();
+        EmailSender emailSender = emailSenderProvider.getIfAvailable();
+        CloudinaryConfigProperties cloudinaryConfig = cloudinaryConfigProvider.getIfAvailable();
+        boolean emailConfigured = (emailSender != null && emailSender.isConfigured())
+                || (mailConfig != null && mailConfig.isConfigured());
+        boolean verificationRequired = mailConfig != null && mailConfig.isVerificationRequired();
+        boolean mediaUploadConfigured = cloudinaryConfig != null && cloudinaryConfig.isConfigured();
+
         Optional<UUID> currentUserId = SecurityUtils.getOptionalCurrentUserId();
         if (currentUserId.isPresent()) {
             try {
@@ -72,7 +97,10 @@ public class AuthController {
                         true,
                         identity,
                         csrfToken.getToken(),
-                        oauthProviders
+                        oauthProviders,
+                        emailConfigured,
+                        verificationRequired,
+                        mediaUploadConfigured
                 ));
             } catch (AuthenticationException | NotFoundException ex) {
                 authCookieService.clearAuthCookies(response);
@@ -81,7 +109,10 @@ public class AuthController {
                         false,
                         null,
                         csrfToken.getToken(),
-                        oauthProviders
+                        oauthProviders,
+                        emailConfigured,
+                        verificationRequired,
+                        mediaUploadConfigured
                 ));
             }
         }
@@ -100,7 +131,10 @@ public class AuthController {
                 canRefresh,
                 null,
                 csrfToken.getToken(),
-                oauthProviders
+                oauthProviders,
+                emailConfigured,
+                verificationRequired,
+                mediaUploadConfigured
         ));
     }
 
@@ -117,8 +151,53 @@ public class AuthController {
             @Valid @RequestBody RegisterRequest request,
             HttpServletResponse response) {
         AuthService.IssuedAuthSession issued = authService.registerSession(request);
-        authCookieService.addAuthCookies(response, issued.accessToken(), issued.refreshToken());
+        if (issued.accessToken() != null && issued.refreshToken() != null) {
+            authCookieService.addAuthCookies(response, issued.accessToken(), issued.refreshToken());
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(issued.response());
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<AuthResponse> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request,
+            HttpServletResponse response) {
+        AuthService.IssuedAuthSession issued = authService.verifyEmail(request.email(), request.code());
+        authCookieService.addAuthCookies(response, issued.accessToken(), issued.refreshToken());
+        return ResponseEntity.ok(issued.response());
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<MessageResponse> resendVerification(@Valid @RequestBody EmailRequest request) {
+        authService.resendVerificationCode(request.email());
+        return ResponseEntity.ok(new MessageResponse(
+                "If an unverified account exists for that email, a fresh verification code has been sent."));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody EmailRequest request) {
+        authService.requestPasswordReset(request.email());
+        return ResponseEntity.ok(new MessageResponse(
+                "If an active account exists for that email, a password reset code has been sent."));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponse> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request,
+            HttpServletResponse response) {
+        authService.resetPassword(request.email(), request.code(), request.newPassword());
+        authCookieService.clearAuthCookies(response);
+        return ResponseEntity.ok(new MessageResponse(
+                "Your password has been updated. Please sign in with your new password."));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<AuthResponse> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            HttpServletResponse response) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        AuthService.IssuedAuthSession issued = authService.changePassword(currentUserId, request);
+        authCookieService.addAuthCookies(response, issued.accessToken(), issued.refreshToken());
+        return ResponseEntity.ok(issued.response());
     }
 
     @PostMapping("/login")

@@ -6,6 +6,7 @@ import com.rally.auth.domain.RefreshToken;
 import com.rally.auth.domain.User;
 import com.rally.auth.dto.LoginRequest;
 import com.rally.auth.dto.RegisterRequest;
+import com.rally.auth.repository.AuthActionTokenRepository;
 import com.rally.auth.repository.RefreshTokenRepository;
 import com.rally.auth.repository.UserRepository;
 import com.rally.profile.domain.UserProfile;
@@ -53,10 +54,14 @@ class AuthIntegrationTest {
     private ProfileRepository profileRepository;
 
     @Autowired
+    private AuthActionTokenRepository authActionTokenRepository;
+
+    @Autowired
     private RefreshTokenRepository refreshTokenRepository;
 
     @BeforeEach
     void cleanDatabase() {
+        authActionTokenRepository.deleteAll();
         refreshTokenRepository.deleteAll();
         profileRepository.deleteAll();
         userRepository.deleteAll();

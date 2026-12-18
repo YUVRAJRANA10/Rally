@@ -25,6 +25,15 @@ const BuilderProfilePage = lazyPage(
 );
 const SignInPage = lazyPage(() => import('./pages/SignInPage'), 'SignInPage');
 const SignUpPage = lazyPage(() => import('./pages/SignUpPage'), 'SignUpPage');
+const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'), 'VerifyEmailPage');
+const ForgotPasswordPage = lazyPage(
+  () => import('./pages/ForgotPasswordPage'),
+  'ForgotPasswordPage'
+);
+const ResetPasswordPage = lazyPage(
+  () => import('./pages/ResetPasswordPage'),
+  'ResetPasswordPage'
+);
 const OAuthCallbackPage = lazyPage(
   () => import('./pages/OAuthCallbackPage'),
   'OAuthCallbackPage'
@@ -101,6 +110,9 @@ export function AppRoutes() {
         {/* Focused authentication routes */}
         <Route element={<AuthLayout />}>
           <Route path="oauth/callback" element={<OAuthCallbackPage />} />
+          <Route path="verify-email" element={<VerifyEmailPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
         </Route>
 
         <Route element={<RedirectIfAuthenticated />}>

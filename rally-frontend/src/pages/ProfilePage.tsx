@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, ExternalLink, Plus, RotateCcw, Search, X } from 'lucide-react';
+import { Check, CheckCircle2, ExternalLink, Plus, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { ApiError } from '../api/client';
-import { fetchMyProfile, fetchSkills, updateMyProfile } from '../api/endpoints';
+import {
+  changeAccountPassword,
+  fetchMyProfile,
+  fetchSkills,
+  resendVerificationEmail,
+  updateMyProfile,
+} from '../api/endpoints';
 import type {
   Availability,
   ProfileResponse,
@@ -13,6 +20,7 @@ import { useAuth } from '../auth/AuthContext';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { HandleBadge } from '../components/HandleBadge';
+import { ImageUploadButton } from '../components/ImageUploadControl';
 import {
   AVAILABILITY_OPTIONS,
   formatAvailability,
@@ -145,7 +153,14 @@ function formatLinkText(url: string): string {
 }
 
 export function ProfilePage() {
-  const { user, isAuthenticated, isInitializing, syncUserProfile } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isInitializing,
+    mediaUploadConfigured,
+    applyAuthSession,
+    syncUserProfile,
+  } = useAuth();
   const queryClient = useQueryClient();
   const profileQueryKey = ['my-profile', user?.id ?? 'anon'] as const;
 
@@ -157,6 +172,13 @@ export function ProfilePage() {
 
   const [skillSearch, setSkillSearch] = useState('');
   const [debouncedSkillSearch, setDebouncedSkillSearch] = useState('');
+  const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [verificationSendNotice, setVerificationSendNotice] = useState<string | null>(null);
 
   const displayNameRef = useRef<HTMLInputElement | null>(null);
   const usernameRef = useRef<HTMLInputElement | null>(null);
@@ -244,6 +266,56 @@ export function ProfilePage() {
       }
     },
   });
+
+  const passwordMutation = useMutation({
+    mutationFn: () =>
+      changeAccountPassword({
+        currentPassword: user?.hasPassword === false ? null : currentPassword,
+        newPassword,
+      }),
+    onMutate: () => {
+      setPasswordError(null);
+      setPasswordNotice(null);
+    },
+    onSuccess: (auth) => {
+      applyAuthSession?.(auth);
+      setCurrentPassword('');
+      setNewPassword('');
+      setPasswordNotice(
+        user?.hasPassword === false
+          ? 'Password added to your account.'
+          : 'Password updated successfully.'
+      );
+    },
+    onError: (err) => {
+      setPasswordError(err instanceof Error ? err.message : 'Unable to update password.');
+    },
+  });
+
+  const resendVerifyMutation = useMutation({
+    mutationFn: () => resendVerificationEmail({ email: user?.email ?? '' }),
+    onSuccess: (res) => {
+      setVerificationSendNotice(res.message);
+    },
+    onError: (err) => {
+      setVerificationSendNotice(err instanceof Error ? err.message : 'Could not send code.');
+    },
+  });
+
+  const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError(null);
+    setPasswordNotice(null);
+    if (user?.hasPassword !== false && !currentPassword) {
+      setPasswordError('Current password is required.');
+      return;
+    }
+    if (newPassword.length < 8 || newPassword.length > 72) {
+      setPasswordError('New password must be between 8 and 72 characters.');
+      return;
+    }
+    passwordMutation.mutate();
+  };
 
   const baselineForm = useMemo(
     () => (baselineProfile ? profileToFormState(baselineProfile) : null),
@@ -756,26 +828,40 @@ export function ProfilePage() {
             <div className="field">
               <div className="label-row">
                 <label htmlFor="profile-avatar-url" className="field-label">
-                  Avatar URL
+                  Avatar photo
                 </label>
-                <span className="mono-meta">max {URL_MAX}</span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                  <ImageUploadButton
+                    purpose="AVATAR"
+                    label="Upload photo"
+                    onUploaded={(url) => {
+                      setAvatarUploadError(null);
+                      updateField('avatarUrl', url);
+                    }}
+                    onError={(msg) => setAvatarUploadError(msg)}
+                  />
+                  <span className="mono-meta">max {URL_MAX}</span>
+                </div>
               </div>
               <input
                 ref={avatarUrlRef}
                 id="profile-avatar-url"
                 type="url"
-                className={`control${fieldErrors.avatarUrl ? ' is-error' : ''}`}
+                className={`control${fieldErrors.avatarUrl || avatarUploadError ? ' is-error' : ''}`}
                 value={form.avatarUrl}
-                onChange={(e) => updateField('avatarUrl', e.target.value)}
+                onChange={(e) => {
+                  setAvatarUploadError(null);
+                  updateField('avatarUrl', e.target.value);
+                }}
                 placeholder="https://example.org/avatar.png"
-                aria-invalid={Boolean(fieldErrors.avatarUrl)}
+                aria-invalid={Boolean(fieldErrors.avatarUrl || avatarUploadError)}
                 aria-describedby={
                   fieldErrors.avatarUrl ? 'profile-avatar-url-error' : 'profile-avatar-url-hint'
                 }
               />
-              {fieldErrors.avatarUrl ? (
+              {fieldErrors.avatarUrl || avatarUploadError ? (
                 <span id="profile-avatar-url-error" className="field-error">
-                  {fieldErrors.avatarUrl}
+                  {fieldErrors.avatarUrl || avatarUploadError}
                 </span>
               ) : isValidHttpUrl(normalizedPreviewAvatar) && avatarLoadError ? (
                 <span id="profile-avatar-url-hint" className="field-hint">
@@ -783,7 +869,9 @@ export function ProfilePage() {
                 </span>
               ) : (
                 <span id="profile-avatar-url-hint" className="field-hint">
-                  Optional HTTP(S) image link. File uploads are not supported.
+                  {mediaUploadConfigured
+                    ? 'Upload a JPG/PNG/WebP/GIF directly or paste an HTTP(S) image link, then click Save Profile.'
+                    : 'Optional HTTP(S) image link. Configure CLOUDINARY_* on the backend to enable direct photo uploads.'}
                 </span>
               )}
             </div>
@@ -1000,6 +1088,108 @@ export function ProfilePage() {
               </button>
             </div>
           </form>
+
+          <hr style={{ border: 0, borderTop: '1px solid var(--border-subtle)', margin: '8px 0' }} />
+
+          <div aria-label="Account and password settings" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h3 className="section-h3" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                Account & Security
+              </h3>
+              {user?.emailVerified === false ? (
+                <span className="chip chip-marigold">Email not verified</span>
+              ) : (
+                <span className="chip chip-success">Email verified</span>
+              )}
+            </div>
+
+            {user?.email && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                <span className="field-hint">
+                  Signed in as <strong>{user.email}</strong>
+                </span>
+                {user.emailVerified === false && (
+                  <div style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={resendVerifyMutation.isPending}
+                      onClick={() => resendVerifyMutation.mutate()}
+                    >
+                      {resendVerifyMutation.isPending ? 'Sending...' : 'Send verification code'}
+                    </button>
+                    <Link
+                      to={`/verify-email?email=${encodeURIComponent(user.email)}`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      Enter Code
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {verificationSendNotice && (
+              <div className="alert alert-info" role="status">
+                <span>{verificationSendNotice}</span>
+              </div>
+            )}
+
+            {passwordNotice && (
+              <div className="alert alert-success" role="status">
+                <span>{passwordNotice}</span>
+              </div>
+            )}
+            {passwordError && <ErrorBanner title="Password update failed" message={passwordError} />}
+
+            <form onSubmit={handlePasswordSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className={user?.hasPassword === false ? '' : 'grid-2'}>
+                {user?.hasPassword !== false && (
+                  <div className="field">
+                    <label htmlFor="profile-current-password" className="field-label">
+                      Current password
+                    </label>
+                    <input
+                      id="profile-current-password"
+                      type="password"
+                      autoComplete="current-password"
+                      className="control"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                    />
+                  </div>
+                )}
+                <div className="field">
+                  <label htmlFor="profile-new-password" className="field-label">
+                    {user?.hasPassword === false ? 'Set backup password' : 'New password'}
+                  </label>
+                  <input
+                    id="profile-new-password"
+                    type="password"
+                    autoComplete="new-password"
+                    className="control"
+                    placeholder="8–72 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div>
+                <button
+                  type="submit"
+                  className="btn btn-secondary btn-sm"
+                  disabled={passwordMutation.isPending}
+                >
+                  {passwordMutation.isPending
+                    ? 'Updating...'
+                    : user?.hasPassword === false
+                      ? 'Set Password'
+                      : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
         </section>
       </div>
     </div>

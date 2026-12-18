@@ -22,12 +22,14 @@ import {
   loginAccount,
   logoutAccount,
   registerAccount,
+  verifyEmailAccount,
 } from '../api/endpoints';
 import type {
   AuthResponse,
   LoginRequest,
   RegisterRequest,
   UserIdentityResponse,
+  VerifyEmailRequest,
 } from '../api/types';
 
 interface AuthContextValue {
@@ -35,8 +37,13 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isInitializing: boolean;
   oauthProviders: string[];
+  emailDeliveryConfigured?: boolean;
+  emailVerificationRequired?: boolean;
+  mediaUploadConfigured?: boolean;
   signIn: (payload: LoginRequest) => Promise<AuthResponse>;
   signUp: (payload: RegisterRequest) => Promise<AuthResponse>;
+  verifyEmail?: (payload: VerifyEmailRequest) => Promise<AuthResponse>;
+  applyAuthSession?: (auth: AuthResponse) => void;
   signOut: () => Promise<void>;
   syncUserProfile: (displayName: string, username?: string) => void;
 }
@@ -47,6 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserIdentityResponse | null>(null);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
   const [oauthProviders, setOauthProviders] = useState<string[]>([]);
+  const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState<boolean>(false);
+  const [emailVerificationRequired, setEmailVerificationRequired] = useState<boolean>(false);
+  const [mediaUploadConfigured, setMediaUploadConfigured] = useState<boolean>(false);
 
   useEffect(() => {
     const unsubInvalidate = onAuthInvalidated(() => {
@@ -78,6 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setCsrfToken(session.csrfToken);
         setOauthProviders(session.oauthProviders ?? []);
+        setEmailDeliveryConfigured(Boolean(session.emailDeliveryConfigured));
+        setEmailVerificationRequired(Boolean(session.emailVerificationRequired));
+        setMediaUploadConfigured(Boolean(session.mediaUploadConfigured));
 
         if (session.authenticated && session.user) {
           setSessionActiveHint(true);
@@ -120,19 +133,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback(async (payload: LoginRequest): Promise<AuthResponse> => {
-    const auth = await loginAccount(payload);
+  const applyAuthSession = useCallback((auth: AuthResponse) => {
+    setSessionActiveHint(true);
     setUser(auth.user);
     broadcastSessionUpdated(auth.user);
-    return auth;
   }, []);
+
+  const signIn = useCallback(async (payload: LoginRequest): Promise<AuthResponse> => {
+    const auth = await loginAccount(payload);
+    applyAuthSession(auth);
+    return auth;
+  }, [applyAuthSession]);
 
   const signUp = useCallback(async (payload: RegisterRequest): Promise<AuthResponse> => {
     const auth = await registerAccount(payload);
-    setUser(auth.user);
-    broadcastSessionUpdated(auth.user);
+    if (!auth.verificationRequired) {
+      applyAuthSession(auth);
+    }
     return auth;
-  }, []);
+  }, [applyAuthSession]);
+
+  const verifyEmail = useCallback(async (payload: VerifyEmailRequest): Promise<AuthResponse> => {
+    const auth = await verifyEmailAccount(payload);
+    applyAuthSession(auth);
+    return auth;
+  }, [applyAuthSession]);
 
   const signOut = useCallback(async (): Promise<void> => {
     try {
@@ -169,12 +194,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isInitializing,
       oauthProviders,
+      emailDeliveryConfigured,
+      emailVerificationRequired,
+      mediaUploadConfigured,
       signIn,
       signUp,
+      verifyEmail,
+      applyAuthSession,
       signOut,
       syncUserProfile,
     }),
-    [user, isInitializing, oauthProviders, signIn, signUp, signOut, syncUserProfile]
+    [
+      user,
+      isInitializing,
+      oauthProviders,
+      emailDeliveryConfigured,
+      emailVerificationRequired,
+      mediaUploadConfigured,
+      signIn,
+      signUp,
+      verifyEmail,
+      applyAuthSession,
+      signOut,
+      syncUserProfile,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

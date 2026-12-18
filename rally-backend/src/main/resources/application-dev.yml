@@ -34,6 +34,17 @@ rally:
     url: ${LIVEKIT_URL:}
     api-key: ${LIVEKIT_API_KEY:}
     api-secret: ${LIVEKIT_API_SECRET:}
+  mail:
+    # Optional Resend transactional email (see application.yml defaults):
+    # Set RESEND_API_KEY (and optional MAIL_FROM) to send verification & reset emails.
+    resend-api-key: ${RESEND_API_KEY:}
+    from: ${MAIL_FROM:}
+  cloudinary:
+    # Optional Cloudinary direct signed uploads (see application.yml defaults):
+    # Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to enable file uploads.
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
 
 logging:
   level:

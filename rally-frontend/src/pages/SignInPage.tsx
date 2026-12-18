@@ -56,6 +56,16 @@ export function SignInPage() {
       await signIn({ email: email.trim(), password });
       navigate(getSafeAuthRedirectTarget(redirectState?.from), { replace: true });
     } catch (err) {
+      if (err instanceof ApiError && err.error === 'EMAIL_NOT_VERIFIED') {
+        navigate('/verify-email', {
+          state: {
+            ...redirectState,
+            email: email.trim(),
+            reason: err.message,
+          },
+        });
+        return;
+      }
       if (err instanceof ApiError) {
         const mapped: Record<string, string> = {};
         for (const v of err.violations) {
@@ -118,9 +128,17 @@ export function SignInPage() {
         </div>
 
         <div className="field">
-          <label className="field-label" htmlFor="signin-password">
-            Password
-          </label>
+          <div className="label-row">
+            <label className="field-label" htmlFor="signin-password">
+              Password
+            </label>
+            <Link
+              to="/forgot-password"
+              style={{ fontSize: 13, color: 'var(--brand-evergreen)', fontWeight: 600 }}
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="signin-password"
             type="password"

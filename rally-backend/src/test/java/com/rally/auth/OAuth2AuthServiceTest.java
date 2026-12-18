@@ -9,6 +9,7 @@ import com.rally.auth.repository.UserOAuthAccountRepository;
 import com.rally.auth.repository.UserRepository;
 import com.rally.auth.service.AuthService;
 import com.rally.auth.service.OAuth2AuthService;
+import com.rally.auth.service.RefreshTokenService;
 import com.rally.profile.domain.UserProfile;
 import com.rally.profile.service.ProfileService;
 import com.rally.shared.exception.ConflictException;
@@ -48,12 +49,15 @@ class OAuth2AuthServiceTest {
     @Mock
     private AuthService authService;
 
+    @Mock
+    private RefreshTokenService refreshTokenService;
+
     private OAuth2AuthService oauth2AuthService;
 
     @BeforeEach
     void setUp() {
         oauth2AuthService = new OAuth2AuthService(
-                userRepository, oauthAccountRepository, profileService, authService);
+                userRepository, oauthAccountRepository, profileService, authService, refreshTokenService);
     }
 
     @Test
@@ -98,10 +102,11 @@ class OAuth2AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Should auto-link verified Google login onto an existing active password account")
+    @DisplayName("Should auto-link verified Google login onto a verified password account without wiping password")
     void autoLinkExistingVerifiedAccount() {
         UUID userId = UUID.randomUUID();
         User existing = new User("alice@example.com", "$2a$12$hashed");
+        existing.markEmailVerified();
         ReflectionTestUtils.setField(existing, "id", userId);
         ReflectionTestUtils.setField(existing, "createdAt", Instant.now());
 
@@ -125,6 +130,42 @@ class OAuth2AuthServiceTest {
                 "google-sub-alice", "alice@example.com", true, "Alice", null);
 
         assertThat(session.response().user().id()).isEqualTo(userId);
+        assertThat(existing.getPasswordHash()).isEqualTo("$2a$12$hashed");
+        verify(refreshTokenService, org.mockito.Mockito.never()).revokeAllForUser(userId);
+        verify(oauthAccountRepository).saveAndFlush(any(UserOAuthAccount.class));
+    }
+
+    @Test
+    @DisplayName("Should wipe unverified password credentials and revoke sessions when verified Google OAuth claims an unverified email")
+    void preHijackProtectionClearsUnverifiedPassword() {
+        UUID userId = UUID.randomUUID();
+        User unverifiedStub = new User("target@example.com", "$2a$12$attackerHash");
+        ReflectionTestUtils.setField(unverifiedStub, "id", userId);
+
+        when(oauthAccountRepository.findByProviderAndProviderUserId(OAuthProvider.GOOGLE, "google-sub-target"))
+                .thenReturn(Optional.empty());
+        when(userRepository.findByEmail("target@example.com")).thenReturn(Optional.of(unverifiedStub));
+        when(oauthAccountRepository.existsByUserIdAndProvider(userId, OAuthProvider.GOOGLE)).thenReturn(false);
+        when(userRepository.saveAndFlush(unverifiedStub)).thenReturn(unverifiedStub);
+        when(profileService.getIdentitySummary(userId))
+                .thenReturn(new ProfileService.IdentityProfileSummary("Real Owner", "real-owner"));
+
+        AuthService.IssuedAuthSession expectedSession = new AuthService.IssuedAuthSession(
+                "jwt-access",
+                "opaque-refresh",
+                new AuthResponse(900L, new UserIdentityResponse(
+                        userId, "target@example.com", "Real Owner", "real-owner", Instant.now()))
+        );
+        when(authService.issueSessionForUser(unverifiedStub, "Real Owner", "real-owner"))
+                .thenReturn(expectedSession);
+
+        AuthService.IssuedAuthSession session = oauth2AuthService.authenticateGoogleUser(
+                "google-sub-target", "target@example.com", true, "Real Owner", null);
+
+        assertThat(session.response().user().id()).isEqualTo(userId);
+        assertThat(unverifiedStub.getPasswordHash()).isNull();
+        assertThat(unverifiedStub.isEmailVerified()).isTrue();
+        verify(refreshTokenService).revokeAllForUser(userId);
         verify(oauthAccountRepository).saveAndFlush(any(UserOAuthAccount.class));
     }
 

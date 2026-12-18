@@ -55,11 +55,22 @@ export function SignUpPage() {
 
     setIsSubmitting(true);
     try {
-      await signUp({
+      const auth = await signUp({
         displayName: displayName.trim(),
         email: email.trim(),
         password,
       });
+      if (auth.verificationRequired) {
+        navigate('/verify-email', {
+          replace: true,
+          state: {
+            ...redirectState,
+            email: email.trim(),
+            autoSent: true,
+          },
+        });
+        return;
+      }
       navigate(getSafeAuthRedirectTarget(redirectState?.from), { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {

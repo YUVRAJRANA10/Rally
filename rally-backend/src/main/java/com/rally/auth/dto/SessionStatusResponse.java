@@ -7,6 +7,9 @@ public record SessionStatusResponse(
         boolean canRefresh,
         UserIdentityResponse user,
         String csrfToken,
-        List<String> oauthProviders
+        List<String> oauthProviders,
+        boolean emailDeliveryConfigured,
+        boolean emailVerificationRequired,
+        boolean mediaUploadConfigured
 ) {
 }

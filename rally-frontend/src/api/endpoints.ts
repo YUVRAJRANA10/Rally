@@ -5,12 +5,14 @@ import type {
   ApplicationStatus,
   AuthResponse,
   BuilderSummaryResponse,
+  ChangePasswordRequest,
   ChatHistoryResponse,
   ChatMessageResponse,
   CreateMeetingRequest,
   CreateRallyRequest,
   CreateResourceRequest,
   CreateTaskRequest,
+  EmailRequest,
   InvitationResponse,
   InvitationStatus,
   JoinMeetingResponse,
@@ -18,6 +20,7 @@ import type {
   MarkAllReadResponse,
   MeetingResponse,
   MemberResponse,
+  MessageResponse,
   NotificationListParams,
   NotificationResponse,
   PagedResponse,
@@ -29,6 +32,7 @@ import type {
   RallySummaryResponse,
   RecruitmentStatus,
   RegisterRequest,
+  ResetPasswordRequest,
   ResourceResponse,
   SendInvitationRequest,
   SessionStatusResponse,
@@ -41,7 +45,10 @@ import type {
   UpdateProfileRequest,
   UpdateRallyRequest,
   UpdateTaskRequest,
+  UploadSignatureRequest,
+  UploadSignatureResponse,
   UserIdentityResponse,
+  VerifyEmailRequest,
   WorkspaceOverviewResponse,
 } from './types';
 
@@ -73,6 +80,56 @@ export function logoutAccount(): Promise<void> {
 
 export function fetchCurrentUser(): Promise<UserIdentityResponse> {
   return apiRequest<UserIdentityResponse>('/api/v1/auth/me', {
+    auth: 'required',
+  });
+}
+
+export function verifyEmailAccount(payload: VerifyEmailRequest): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/api/v1/auth/verify-email', {
+    method: 'POST',
+    body: payload,
+    auth: 'none',
+  });
+}
+
+export function resendVerificationEmail(payload: EmailRequest): Promise<MessageResponse> {
+  return apiRequest<MessageResponse>('/api/v1/auth/resend-verification', {
+    method: 'POST',
+    body: payload,
+    auth: 'none',
+  });
+}
+
+export function forgotPassword(payload: EmailRequest): Promise<MessageResponse> {
+  return apiRequest<MessageResponse>('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: payload,
+    auth: 'none',
+  });
+}
+
+export function resetPassword(payload: ResetPasswordRequest): Promise<MessageResponse> {
+  return apiRequest<MessageResponse>('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: payload,
+    auth: 'none',
+  });
+}
+
+export function changeAccountPassword(payload: ChangePasswordRequest): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/api/v1/auth/change-password', {
+    method: 'POST',
+    body: payload,
+    auth: 'required',
+  });
+}
+
+export function requestMediaUploadSignature(
+  payload: UploadSignatureRequest
+): Promise<UploadSignatureResponse> {
+  return apiRequest<UploadSignatureResponse>('/api/v1/media/upload-signature', {
+    method: 'POST',
+    body: payload,
     auth: 'required',
   });
 }

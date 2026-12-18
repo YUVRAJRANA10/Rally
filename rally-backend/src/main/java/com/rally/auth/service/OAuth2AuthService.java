@@ -8,6 +8,7 @@ import com.rally.auth.repository.UserRepository;
 import com.rally.profile.domain.UserProfile;
 import com.rally.profile.service.ProfileService;
 import com.rally.shared.exception.ConflictException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -25,21 +26,34 @@ public class OAuth2AuthService {
     private final UserOAuthAccountRepository userOAuthAccountRepository;
     private final ProfileService profileService;
     private final AuthService authService;
+    private final RefreshTokenService refreshTokenService;
 
     public OAuth2AuthService(
             UserRepository userRepository,
             UserOAuthAccountRepository userOAuthAccountRepository,
             ProfileService profileService,
             AuthService authService) {
+        this(userRepository, userOAuthAccountRepository, profileService, authService, null);
+    }
+
+    @Autowired
+    public OAuth2AuthService(
+            UserRepository userRepository,
+            UserOAuthAccountRepository userOAuthAccountRepository,
+            ProfileService profileService,
+            AuthService authService,
+            RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.userOAuthAccountRepository = userOAuthAccountRepository;
         this.profileService = profileService;
         this.authService = authService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     /**
-     * Signs in or registers a user authenticated via Google OAuth 2.0, auto-linking verified
-     * provider emails onto existing active Rally accounts while preserving unique @username generation.
+     * Signs in or registers a user authenticated via Google OAuth 2.0.
+     * Verified emails link safely onto verified Rally accounts, while unverified pre-existing
+     * password credentials are cleared so an unverified registration cannot pre-hijack OAuth login.
      */
     @Transactional(noRollbackFor = DisabledException.class)
     public AuthService.IssuedAuthSession authenticateGoogleUser(
@@ -64,6 +78,10 @@ public class OAuth2AuthService {
             if (!existingUser.isActive()) {
                 throw new DisabledException("Account is disabled");
             }
+            if (!existingUser.isEmailVerified() && emailVerified) {
+                existingUser.markEmailVerified();
+                userRepository.saveAndFlush(existingUser);
+            }
 
             ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(existingUser.getId());
             return authService.issueSessionForUser(existingUser, summary.displayName(), summary.username());
@@ -86,6 +104,14 @@ public class OAuth2AuthService {
             }
             if (userOAuthAccountRepository.existsByUserIdAndProvider(existingUser.getId(), OAuthProvider.GOOGLE)) {
                 throw new ConflictException("Another Google account is already linked to this Rally account");
+            }
+            if (!existingUser.isEmailVerified()) {
+                // Prevent pre-hijacking: wipe unverified password credentials and active sessions.
+                existingUser.clearPasswordForVerifiedOAuth();
+                userRepository.saveAndFlush(existingUser);
+                if (refreshTokenService != null) {
+                    refreshTokenService.revokeAllForUser(existingUser.getId());
+                }
             }
             saveOAuthLink(existingUser.getId(), subject, normalizedEmail);
             ProfileService.IdentityProfileSummary summary = profileService.getIdentitySummary(existingUser.getId());
@@ -118,11 +144,7 @@ public class OAuth2AuthService {
         if (candidate.length() < 2) {
             int atIndex = normalizedEmail.indexOf('@');
             String localPart = atIndex > 0 ? normalizedEmail.substring(0, atIndex) : normalizedEmail;
-            candidate = localPart.replaceAll("[^a-zA-Z0-9._-]+", " ").trim().replaceAll("\\s+", " ");
-        }
-
-        if (candidate.length() < 2) {
-            return "Rally Builder";
+            candidate = localPart.length() >= 2 ? localPart : "Builder";
         }
         return candidate.length() > 80 ? candidate.substring(0, 80).trim() : candidate;
     }
