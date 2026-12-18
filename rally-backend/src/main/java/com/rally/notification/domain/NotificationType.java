@@ -10,5 +10,6 @@ public enum NotificationType {
     MEMBER_JOINED,
     MEMBER_LEFT,
     MEMBER_REMOVED,
-    TASK_ASSIGNED
+    TASK_ASSIGNED,
+    MEETING_STARTED
 }

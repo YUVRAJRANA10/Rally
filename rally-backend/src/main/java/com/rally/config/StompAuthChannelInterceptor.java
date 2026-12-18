@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private static final Pattern RALLY_TOPIC_PATTERN =
-            Pattern.compile("^/topic/rally\\.([0-9a-fA-F-]+)\\.(chat|typing|presence|tasks)$");
+            Pattern.compile("^/topic/rally\\.([0-9a-fA-F-]+)\\.(chat|typing|presence|tasks|meetings)$");
     private static final Pattern RALLY_APP_PATTERN =
             Pattern.compile("^/app/rally\\.([0-9a-fA-F-]+)\\.(chat|typing)$");
     private static final Pattern USER_QUEUE_PATTERN =

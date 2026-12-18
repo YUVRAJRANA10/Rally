@@ -28,6 +28,12 @@ rally:
     # Optional Google OAuth 2.0 (see application.yml defaults):
     # Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET env vars to enable "Continue with Google".
     # Set OAUTH2_FRONTEND_BASE_URL (default http://localhost:5173) if frontend dev origin differs.
+  livekit:
+    # Optional LiveKit (see application.yml defaults):
+    # Set LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET env vars to enable live meetings.
+    url: ${LIVEKIT_URL:}
+    api-key: ${LIVEKIT_API_KEY:}
+    api-secret: ${LIVEKIT_API_SECRET:}
 
 logging:
   level:

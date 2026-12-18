@@ -177,6 +177,15 @@ public class RallyService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public RallyMeetingContext lockRallyForMeeting(UUID rallyId) {
+        Rally rally = lockRally(rallyId);
+        return new RallyMeetingContext(rally.getId(), rally.getOwnerId(), rally.getTitle(), rally.getStatus());
+    }
+
+    public record RallyMeetingContext(UUID id, UUID ownerId, String title, RallyStatus status) {
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public Rally lockAndValidateForRecruitment(UUID rallyId, UUID openRoleId) {
         Rally rally = lockRally(rallyId);
         validateRecruitmentOpenAndRole(rally, openRoleId);

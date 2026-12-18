@@ -39,9 +39,9 @@ public class SecurityConfig {
     private final AuthRateLimitFilter authRateLimitFilter;
     private final ObjectMapper objectMapper;
     private final ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider;
-    private final CookieOAuth2AuthorizationRequestRepository cookieAuthorizationRequestRepository;
-    private final AuthenticationSuccessHandler oauth2SuccessHandler;
-    private final AuthenticationFailureHandler oauth2FailureHandler;
+    private final ObjectProvider<CookieOAuth2AuthorizationRequestRepository> cookieAuthorizationRequestRepositoryProvider;
+    private final ObjectProvider<AuthenticationSuccessHandler> oauth2SuccessHandlerProvider;
+    private final ObjectProvider<AuthenticationFailureHandler> oauth2FailureHandlerProvider;
     private final boolean cookieSecure;
     private final String cookieSameSite;
     private final String cookieDomain;
@@ -51,9 +51,11 @@ public class SecurityConfig {
             AuthRateLimitFilter authRateLimitFilter,
             ObjectMapper objectMapper,
             ObjectProvider<ClientRegistrationRepository> clientRegistrationProvider,
-            CookieOAuth2AuthorizationRequestRepository cookieAuthorizationRequestRepository,
-            @Qualifier("oauth2AuthenticationSuccessHandler") AuthenticationSuccessHandler oauth2SuccessHandler,
-            @Qualifier("oauth2AuthenticationFailureHandler") AuthenticationFailureHandler oauth2FailureHandler,
+            ObjectProvider<CookieOAuth2AuthorizationRequestRepository> cookieAuthorizationRequestRepositoryProvider,
+            @Qualifier("oauth2AuthenticationSuccessHandler")
+            ObjectProvider<AuthenticationSuccessHandler> oauth2SuccessHandlerProvider,
+            @Qualifier("oauth2AuthenticationFailureHandler")
+            ObjectProvider<AuthenticationFailureHandler> oauth2FailureHandlerProvider,
             @Value("${rally.auth.cookie.secure:false}") boolean cookieSecure,
             @Value("${rally.auth.cookie.same-site:Lax}") String cookieSameSite,
             @Value("${rally.auth.cookie.domain:}") String cookieDomain) {
@@ -61,9 +63,9 @@ public class SecurityConfig {
         this.authRateLimitFilter = authRateLimitFilter;
         this.objectMapper = objectMapper;
         this.clientRegistrationProvider = clientRegistrationProvider;
-        this.cookieAuthorizationRequestRepository = cookieAuthorizationRequestRepository;
-        this.oauth2SuccessHandler = oauth2SuccessHandler;
-        this.oauth2FailureHandler = oauth2FailureHandler;
+        this.cookieAuthorizationRequestRepositoryProvider = cookieAuthorizationRequestRepositoryProvider;
+        this.oauth2SuccessHandlerProvider = oauth2SuccessHandlerProvider;
+        this.oauth2FailureHandlerProvider = oauth2FailureHandlerProvider;
         this.cookieSecure = cookieSecure;
         this.cookieSameSite = StringUtils.hasText(cookieSameSite) ? cookieSameSite.trim() : "Lax";
         this.cookieDomain = StringUtils.hasText(cookieDomain) ? cookieDomain.trim() : "";
@@ -148,11 +150,17 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             );
 
-        if (clientRegistrationProvider.getIfAvailable() != null) {
+        ClientRegistrationRepository clientRegistrations = clientRegistrationProvider.getIfAvailable();
+        CookieOAuth2AuthorizationRequestRepository authRequestRepository =
+                cookieAuthorizationRequestRepositoryProvider.getIfAvailable();
+        AuthenticationSuccessHandler successHandler = oauth2SuccessHandlerProvider.getIfAvailable();
+        AuthenticationFailureHandler failureHandler = oauth2FailureHandlerProvider.getIfAvailable();
+        if (clientRegistrations != null && authRequestRepository != null
+                && successHandler != null && failureHandler != null) {
             http.oauth2Login(oauth -> oauth
-                .authorizationEndpoint(ep -> ep.authorizationRequestRepository(cookieAuthorizationRequestRepository))
-                .successHandler(oauth2SuccessHandler)
-                .failureHandler(oauth2FailureHandler)
+                .authorizationEndpoint(ep -> ep.authorizationRequestRepository(authRequestRepository))
+                .successHandler(successHandler)
+                .failureHandler(failureHandler)
             );
         }
 

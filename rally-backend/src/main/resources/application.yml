@@ -48,3 +48,9 @@ rally:
       google:
         client-id: ${GOOGLE_CLIENT_ID:}
         client-secret: ${GOOGLE_CLIENT_SECRET:}
+  livekit:
+    url: ${LIVEKIT_URL:}
+    api-key: ${LIVEKIT_API_KEY:}
+    api-secret: ${LIVEKIT_API_SECRET:}
+    token-ttl-seconds: ${LIVEKIT_TOKEN_TTL_SECONDS:3600}
+    empty-timeout-seconds: ${LIVEKIT_EMPTY_TIMEOUT_SECONDS:300}

@@ -103,6 +103,18 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 - PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`, `*PostgresConcurrencyIT`): **9/9 passed** (`6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
 - Frontend Vitest (`npm test`): **5/5 files, 14/14 tests passed** (including `OAuthUI.test.tsx`); `tsc -b --noEmit` and `npm run build` passed
 
+### Phase 8 — Rally Meet (LiveKit WebRTC) (`V16`) ✅
+**Completed:** 2026-12-18
+**Verified:**
+- Architecture documented in [docs/architecture/meeting.md](../architecture/meeting.md) (Decision D9 approved: LiveKit Cloud via `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` env vars with graceful fallback when unset)
+- Flyway migration `V16__create_meetings.sql` creates `meetings` (`id`, `rally_id`, `created_by`, `ended_by`, `livekit_room`, `title`, `started_at`, `ended_at`, `is_active`) with partial unique index `uq_one_active_meeting_per_rally WHERE is_active = TRUE`; applied on local PostgreSQL 18.4 (`rally_test` `pgtest` profile, `now at version v16`) and validated by Hibernate `ddl-auto: validate`
+- `meeting` module (`Meeting`, `MeetingRepository`, `LiveKitConfigProperties`, `LiveKitTokenService`, `LiveKitRoomClient`, `HttpLiveKitRoomClient`, `MeetingRealtimePublisher`, `MeetingService`, `MeetingController`): member-only `GET/POST /api/v1/rallies/{rallyId}/meetings`, `POST /api/v1/meetings/{meetingId}/join`, `POST /api/v1/meetings/{meetingId}/end` (creator or owner), and `POST /api/v1/meetings/{meetingId}/participants/{userId}/remove`; short-lived HS256 LiveKit JWTs (<= 1 hour), Twirp `RoomService` calls, `MEETING_STARTED` / `MEETING_ENDED` activity events, `MEETING_STARTED` persistent + WebSocket notifications, and `/topic/rally.{rallyId}.meetings` live topic authorized in `StompAuthChannelInterceptor`
+- `SecurityConfig` updated with `ObjectProvider` wrapping for optional OAuth beans so `@WebMvcTest` slices (`GlobalExceptionHandlerTest`) pass alongside full integration tests
+- Frontend adds `@livekit/components-react`, `livekit-client`, `@livekit/components-styles`, [WorkspaceMeetingsPage.tsx](../../rally-frontend/src/pages/WorkspaceMeetingsPage.tsx), [LiveKitMeetingRoom.tsx](../../rally-frontend/src/components/LiveKitMeetingRoom.tsx), Workspace `Meetings` tab (`Live` badge), audio-only / camera / mic / screen-share controls, host/owner participant management, and meeting history
+- Automated H2 suite (`.\mvnw.cmd clean test`): **78/78 passed** (0 failures, 0 errors, 0 skipped), including `LiveKitTokenServiceTest`, `MeetingServiceTest`, `MeetingIntegrationTest`, `MeetingUnconfiguredIntegrationTest`, and `GlobalExceptionHandlerTest`
+- PostgreSQL 18.4 concurrency & schema suite (`pgtest` on `rally_test`): **10/10 passed** (`1` in `MeetingPostgresConcurrencyIT` + `6` in `ApplicationPostgresConcurrencyIT` + `3` in `InvitationAndMembershipPostgresConcurrencyIT`)
+- Frontend Vitest (`npm test`): **6/6 files, 17/17 tests passed** (including `MeetingsUI.test.tsx`); `tsc -b --noEmit` and `npm run build` passed
+
 ---
 
 ## Known Issues & Test Constraints
@@ -124,10 +136,11 @@ Backend Phases 0–5 + unique `@username` handles (`V1`–`V14`) verified; React
 | D4 | Rejoining after leaving/removal | **Approved** (Phase 3) | Allow former members to rejoin only through the normal application or invitation flow; preserve membership history and enforce one active membership per user per rally (`WHERE left_at IS NULL`). |
 | D5 | Auto-reopen recruitment on departure | **Approved for V1** (Phase 3) | **Do not** automatically reopen recruitment when a member leaves. The owner may reopen it manually while the rally is `ACTIVE` and below capacity. |
 | Private rallies (`isPublic = false`) | **Approved for V1** (Phase 3) | Invite-only: block non-member application submissions with `403` before role/capacity/title checks; allow previously submitted applications to remain reviewable/withdrawable if toggled private. |
-| D1, D9 | Redis timing & LiveKit hosting | Deferred (Phase 7 / 8) | Revisit when scaling or Rally Meet begins. |
+| D9 | LiveKit Cloud vs. self-hosted | **Approved (Phase 8)** | LiveKit Cloud configured via env vars (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) with graceful unconfigured fallback; compatible with self-hosted LiveKit using the same variables. |
+| D1 | Redis timing | Deferred (Phase 7) | Revisit if multi-instance deployment requires a STOMP broker relay or distributed rate limits. |
 
 ---
 
 ## Next Step
 
-Configure local `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars if testing Google Sign-In end-to-end, then proceed with Phase 6 (CI/CD & Production Deployment).
+Proceed with Phase 6 (CI/CD & Production Deployment), configuring `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `LIVEKIT_*` secrets in the deployment environment.
