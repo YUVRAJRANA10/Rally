@@ -7,8 +7,9 @@ spring:
   jpa:
     hibernate:
       # H2 rejects PostgreSQL column syntax in V1__create_users.sql (PRIMARY KEY DEFAULT ...).
-      # Use Hibernate DDL for local H2 tests without Docker; verify Flyway migrations against PostgreSQL/Testcontainers.
-      ddl-auto: create-drop
+      # Use Hibernate DDL (`create`, not `create-drop`) so @DirtiesContext / separate cached Spring contexts
+      # closing mid-suite never drop tables out from under sibling cached contexts sharing H2 memory.
+      ddl-auto: create
     properties:
       hibernate:
         format_sql: true

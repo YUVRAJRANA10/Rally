@@ -24,7 +24,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@TestPropertySource(properties = "rally.rate-limit.enabled=true")
+@TestPropertySource(properties = {
+        "rally.rate-limit.enabled=true",
+        "spring.datasource.url=jdbc:h2:mem:rally_ratelimit_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE"
+})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class AuthRateLimitIntegrationTest {
 
