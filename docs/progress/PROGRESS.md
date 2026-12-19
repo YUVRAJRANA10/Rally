@@ -161,6 +161,15 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 - Backend H2 suite (`.\mvnw.cmd test`): **94/94 passed** (0 failures, 0 errors, 0 skipped, including `MediaServiceTest`)
 - Frontend Vitest (`npm test`): **11/11 files, 39/39 tests passed** (including `FinalTouchesUX.test.tsx`); `npx tsc -b --noEmit; npm run build` passed (0 errors)
 
+### Production Deployment Config & CI/CD Workflows (`joinrally.dev`) ✅
+**Completed:** 2026-12-19
+**Verified:**
+- **Frontend SPA Routing (`rally-frontend/public/staticwebapp.config.json`):** Added Azure Static Web Apps fallback rewrite to `/index.html` (excluding `/assets/*`, `/brand/*`, `/images/*`) and response security headers
+- **Backend Prod Config (`rally-backend/src/main/resources/application-prod.yml`):** Tuned HikariCP defaults (`maximum-pool-size: 10`, `minimum-idle: 2`) for PostgreSQL `B1ms`, enabled graceful shutdown (`server.shutdown: graceful`, `server.port: ${PORT:8080}`), and aligned default CORS, `AUTH_COOKIE_DOMAIN`, and `OAUTH2_FRONTEND_BASE_URL` for `joinrally.dev`
+- **GitHub Actions & Guide (`.github/workflows/frontend-ci-cd.yml`, `.github/workflows/backend-ci-cd.yml`, `docs/DEPLOYMENT.md`):** Added gated CI/CD build/test/deploy workflows for Azure Static Web Apps (Node 24) and Azure App Service (Java 17) alongside full Azure + DNS setup instructions
+- Backend H2 suite (`.\mvnw.cmd -B test`): **94/94 passed** (0 failures, 0 errors, 0 skipped)
+- Frontend Vitest (`npm test`): **11/11 files, 39/39 tests passed**; `npx tsc -b --noEmit; npm run build` passed (0 errors)
+
 ---
 
 ## Known Issues & Test Constraints
