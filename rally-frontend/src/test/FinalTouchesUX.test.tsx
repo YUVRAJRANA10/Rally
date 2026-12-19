@@ -13,6 +13,7 @@ import { WorkspaceMeetingsPage } from '../pages/WorkspaceMeetingsPage';
 import { WorkspaceResourcesPage } from '../pages/WorkspaceResourcesPage';
 import { WorkspaceTasksPage } from '../pages/WorkspaceTasksPage';
 import { normalizeFlexibleHttpUrl } from '../utils/formatters';
+import { inferResourceServiceBadge } from '../utils/resourceLinks';
 
 beforeAll(() => {
   globalThis.ResizeObserver = class {
@@ -491,5 +492,110 @@ describe('Final UX touches: custom skills, flexible links, task filtering, and m
       'true'
     );
     expect(container.querySelector('.lk-room-body.is-theater')).not.toBeNull();
+  });
+
+  it('supports non-image workspace resource file uploads (PDF/docs/ZIP) and distinguishes resource badges', async () => {
+    expect(
+      inferResourceServiceBadge('https://res.cloudinary.com/demo/raw/upload/v1/rally/res/spec.pdf')
+    ).toMatchObject({ label: 'PDF' });
+    expect(
+      inferResourceServiceBadge('https://res.cloudinary.com/demo/raw/upload/v1/rally/res/pack.zip')
+    ).toMatchObject({ label: 'ZIP Archive' });
+    expect(
+      inferResourceServiceBadge('https://res.cloudinary.com/demo/raw/upload/v1/rally/res/notes.docx')
+    ).toMatchObject({ label: 'Document' });
+    expect(
+      inferResourceServiceBadge('https://res.cloudinary.com/demo/image/upload/v1/rally/res/pic.png')
+    ).toMatchObject({ label: 'Image Asset' });
+
+    const authSpy = mockAuthenticatedUser();
+    const authVal = authSpy.getMockImplementation()?.() ?? {
+      user: {
+        id: 'user-owner-1',
+        email: 'yuvraj@example.com',
+        displayName: 'Yuvraj Singh',
+        username: 'yuvraj-singh',
+        avatarUrl: null,
+        emailVerified: true,
+        hasPassword: true,
+        createdAt: '2026-12-18T00:00:00Z',
+      },
+      isAuthenticated: true,
+      isInitializing: false,
+      oauthProviders: [],
+      mediaUploadConfigured: true,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut: vi.fn(),
+      syncUserProfile: vi.fn(),
+    };
+    authSpy.mockReturnValue({ ...authVal, mediaUploadConfigured: true });
+
+    const overview = createOverview();
+    vi.spyOn(Endpoints, 'fetchWorkspaceResources').mockResolvedValue([]);
+    const sigSpy = vi.spyOn(Endpoints, 'requestMediaUploadSignature').mockResolvedValue({
+      uploadUrl: 'https://api.cloudinary.com/v1_1/demo/raw/upload',
+      cloudName: 'demo',
+      apiKey: 'key-1',
+      timestamp: 1700000000,
+      signature: 'sig-raw',
+      folder: `rally/resources/${overview.rally.id}`,
+      allowedFormats: '',
+      maxFileSizeBytes: 5_242_880,
+      useFilename: true,
+    });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        secure_url:
+          'https://res.cloudinary.com/demo/raw/upload/v1/rally/resources/architecture_spec.pdf',
+        public_id: 'rally/resources/architecture_spec.pdf',
+      }),
+    } as Response);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+    });
+
+    const { container } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/rallies/rally-final-1/workspace/resources']}>
+          <Routes>
+            <Route
+              path="/rallies/rally-final-1/workspace"
+              element={<Outlet context={{ overview }} />}
+            >
+              <Route path="resources" element={<WorkspaceResourcesPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    const fileInput = (await waitFor(() =>
+      container.querySelector('input[type="file"]')
+    )) as HTMLInputElement;
+
+    // Reject unsafe executables cleanly client-side
+    const exeFile = new File(['MZ'], 'installer.exe', { type: 'application/octet-stream' });
+    fireEvent.change(fileInput, { target: { files: [exeFile] } });
+    expect(await screen.findByText(/unsupported file type/i)).toBeInTheDocument();
+    expect(sigSpy).not.toHaveBeenCalled();
+
+    // Upload valid PDF document
+    const pdfFile = new File(['%PDF-1.4'], 'architecture_spec.pdf', { type: 'application/pdf' });
+    fireEvent.change(fileInput, { target: { files: [pdfFile] } });
+
+    await waitFor(() => {
+      expect(sigSpy).toHaveBeenCalledWith({
+        purpose: 'WORKSPACE_FILE',
+        rallyId: overview.rally.id,
+      });
+      expect(fetchSpy).toHaveBeenCalled();
+      expect(screen.getByLabelText(/^title$/i)).toHaveValue('architecture_spec.pdf');
+      expect(screen.getByLabelText(/^url$/i)).toHaveValue(
+        'https://res.cloudinary.com/demo/raw/upload/v1/rally/resources/architecture_spec.pdf'
+      );
+    });
   });
 });

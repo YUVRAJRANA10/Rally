@@ -11,7 +11,7 @@ import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
-import { ImageUploadButton } from '../components/ImageUploadControl';
+import { ResourceFileUploadButton } from '../components/ImageUploadControl';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import {
   formatDateShort,
@@ -32,7 +32,7 @@ interface ResourceFormErrors {
 
 export function WorkspaceResourcesPage() {
   const { overview } = useWorkspaceOverview();
-  const { user } = useAuth();
+  const { user, mediaUploadConfigured } = useAuth();
   const queryClient = useQueryClient();
 
   const { rally } = overview;
@@ -44,6 +44,7 @@ export function WorkspaceResourcesPage() {
   const [description, setDescription] = useState('');
   const [formErrors, setFormErrors] = useState<ResourceFormErrors>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadedFileNote, setUploadedFileNote] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
@@ -72,6 +73,7 @@ export function WorkspaceResourcesPage() {
       setUrl('');
       setDescription('');
       setFormErrors({});
+      setUploadedFileNote(null);
       setActionBanner(`Added resource "${created.title}".`);
       invalidateResourceQueries();
     },
@@ -327,23 +329,48 @@ export function WorkspaceResourcesPage() {
             </div>
           )}
 
-          {!isReadOnly && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-              <span className="field-hint">Upload diagram or asset directly:</span>
-              <ImageUploadButton
-                purpose="WORKSPACE_RESOURCE"
-                rallyId={rally.id}
-                label="Upload Image Asset"
-                onUploaded={(secureUrl) => {
-                  setUrl(secureUrl);
-                  if (!title.trim()) {
-                    setTitle('Uploaded workspace asset');
-                  }
-                  setUploadError(null);
-                  setFormErrors((prev) => ({ ...prev, url: undefined }));
-                }}
-                onError={(msg) => setUploadError(msg)}
-              />
+          {!isReadOnly && mediaUploadConfigured && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <span className="field-hint">Upload file or image:</span>
+                <ResourceFileUploadButton
+                  rallyId={rally.id}
+                  label="Upload File or Image"
+                  onUploaded={(secureUrl, fileName) => {
+                    setUrl(secureUrl);
+                    if (!title.trim()) {
+                      setTitle(fileName.slice(0, TITLE_MAX));
+                    }
+                    setUploadError(null);
+                    setUploadedFileNote(
+                      `Uploaded "${fileName}". Adjust title or notes if needed, then click Add Resource Link.`
+                    );
+                    setFormErrors((prev) => ({ ...prev, url: undefined }));
+                  }}
+                  onError={(msg) => {
+                    setUploadedFileNote(null);
+                    setUploadError(msg);
+                  }}
+                />
+              </div>
+              <span className="field-hint" style={{ fontSize: 12 }}>
+                PDF, Word, Slides, Excel, TXT/MD/CSV/JSON, ZIP, or images (max 5 MB).
+              </span>
+            </div>
+          )}
+
+          {uploadedFileNote && (
+            <div className="alert alert-success" role="status">
+              <span>{uploadedFileNote}</span>
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => setUploadedFileNote(null)}
+                aria-label="Dismiss upload notice"
+                style={{ color: 'var(--success-ink)' }}
+              >
+                Dismiss
+              </button>
             </div>
           )}
 

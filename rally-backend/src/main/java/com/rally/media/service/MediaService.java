@@ -39,21 +39,28 @@ public class MediaService {
             UUID rallyId) {
         if (!config.isConfigured()) {
             throw new ServiceUnavailableException(
-                    "Image uploads are not configured on this server yet",
+                    "File and image uploads are not configured on this server yet",
                     "MEDIA_UPLOAD_NOT_CONFIGURED"
             );
         }
 
         String folder = resolveAuthorizedFolder(currentUserId, purpose, rallyId);
         long timestamp = Instant.now().getEpochSecond();
+        boolean isRawFile = purpose == MediaPurpose.WORKSPACE_FILE;
 
         Map<String, String> paramsToSign = new TreeMap<>();
-        paramsToSign.put("allowed_formats", ALLOWED_IMAGE_FORMATS);
         paramsToSign.put("folder", folder);
         paramsToSign.put("timestamp", String.valueOf(timestamp));
 
+        if (isRawFile) {
+            paramsToSign.put("use_filename", "true");
+        } else {
+            paramsToSign.put("allowed_formats", ALLOWED_IMAGE_FORMATS);
+        }
+
         String signature = signCloudinaryParams(paramsToSign, config.getApiSecret());
-        String uploadUrl = "https://api.cloudinary.com/v1_1/" + config.getCloudName() + "/image/upload";
+        String resourceEndpoint = isRawFile ? "/raw/upload" : "/image/upload";
+        String uploadUrl = "https://api.cloudinary.com/v1_1/" + config.getCloudName() + resourceEndpoint;
 
         return new UploadSignatureResponse(
                 uploadUrl,
@@ -62,8 +69,9 @@ public class MediaService {
                 timestamp,
                 signature,
                 folder,
-                ALLOWED_IMAGE_FORMATS,
-                config.getMaxFileSizeBytes()
+                isRawFile ? "" : ALLOWED_IMAGE_FORMATS,
+                config.getMaxFileSizeBytes(),
+                isRawFile
         );
     }
 
@@ -79,12 +87,12 @@ public class MediaService {
                 }
                 yield "rally/rallies/" + rallyId;
             }
-            case WORKSPACE_RESOURCE -> {
+            case WORKSPACE_RESOURCE, WORKSPACE_FILE -> {
                 if (rallyId == null) {
-                    throw new BadRequestException("Rally ID is required to upload workspace resource media");
+                    throw new BadRequestException("Rally ID is required to upload workspace resources");
                 }
                 if (!rallyAuthorizationService.isActiveMember(rallyId, userId)) {
-                    throw new ForbiddenException("Only active rally members can upload workspace media");
+                    throw new ForbiddenException("Only active rally members can upload workspace resources");
                 }
                 yield "rally/resources/" + rallyId;
             }

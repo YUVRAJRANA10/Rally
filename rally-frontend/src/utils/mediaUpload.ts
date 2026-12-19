@@ -1,13 +1,32 @@
 import { requestMediaUploadSignature } from '../api/endpoints';
 import type { MediaPurpose } from '../api/types';
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
   'image/jpg',
   'image/png',
   'image/webp',
   'image/gif',
 ]);
+
+const ALLOWED_FILE_EXTENSIONS = new Set([
+  'pdf',
+  'txt',
+  'md',
+  'markdown',
+  'csv',
+  'json',
+  'doc',
+  'docx',
+  'ppt',
+  'pptx',
+  'xls',
+  'xlsx',
+  'zip',
+]);
+
+export const WORKSPACE_RESOURCE_ACCEPT =
+  'image/jpeg,image/png,image/webp,image/gif,.pdf,.txt,.md,.markdown,.csv,.json,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip';
 
 export interface UploadedImageResult {
   secureUrl: string;
@@ -16,20 +35,27 @@ export interface UploadedImageResult {
   height?: number;
 }
 
-export async function uploadImageToMediaStore(
+export interface UploadedResourceResult extends UploadedImageResult {
+  fileName: string;
+  isImage: boolean;
+}
+
+function getFileExtension(fileName: string): string {
+  const parts = fileName.trim().toLowerCase().split('.');
+  return parts.length > 1 ? parts[parts.length - 1] : '';
+}
+
+async function performSignedCloudinaryUpload(
   file: File,
   purpose: MediaPurpose,
-  rallyId?: string | null
+  rallyId: string | null | undefined,
+  label: string
 ): Promise<UploadedImageResult> {
-  if (!ALLOWED_MIME_TYPES.has(file.type.toLowerCase())) {
-    throw new Error('Please choose a JPG, PNG, WebP, or GIF image.');
-  }
-
   const sig = await requestMediaUploadSignature({ purpose, rallyId: rallyId ?? null });
 
   if (file.size > sig.maxFileSizeBytes) {
     const maxMb = (sig.maxFileSizeBytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '');
-    throw new Error(`Image is too large. Maximum allowed size is ${maxMb} MB.`);
+    throw new Error(`${label} is too large. Maximum allowed size is ${maxMb} MB.`);
   }
 
   const formData = new FormData();
@@ -38,7 +64,12 @@ export async function uploadImageToMediaStore(
   formData.append('timestamp', String(sig.timestamp));
   formData.append('signature', sig.signature);
   formData.append('folder', sig.folder);
-  formData.append('allowed_formats', sig.allowedFormats);
+  if (sig.allowedFormats) {
+    formData.append('allowed_formats', sig.allowedFormats);
+  }
+  if (sig.useFilename) {
+    formData.append('use_filename', 'true');
+  }
 
   const response = await fetch(sig.uploadUrl, {
     method: 'POST',
@@ -54,7 +85,7 @@ export async function uploadImageToMediaStore(
   } | null;
 
   if (!response.ok || !data?.secure_url) {
-    throw new Error(data?.error?.message || 'Image upload failed. Please try again.');
+    throw new Error(data?.error?.message || `${label} upload failed. Please try again.`);
   }
 
   return {
@@ -62,5 +93,38 @@ export async function uploadImageToMediaStore(
     publicId: data.public_id ?? '',
     width: data.width,
     height: data.height,
+  };
+}
+
+export async function uploadImageToMediaStore(
+  file: File,
+  purpose: MediaPurpose,
+  rallyId?: string | null
+): Promise<UploadedImageResult> {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+    throw new Error('Please choose a JPG, PNG, WebP, or GIF image.');
+  }
+  return performSignedCloudinaryUpload(file, purpose, rallyId, 'Image');
+}
+
+export async function uploadWorkspaceResourceToMediaStore(
+  file: File,
+  rallyId: string
+): Promise<UploadedResourceResult> {
+  const isImage = ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase());
+  const ext = getFileExtension(file.name);
+
+  if (!isImage && !ALLOWED_FILE_EXTENSIONS.has(ext)) {
+    throw new Error(
+      'Unsupported file type. Upload a PDF, Word/Slides/Excel doc, TXT/MD/CSV/JSON, ZIP, or JPG/PNG/WebP/GIF image.'
+    );
+  }
+
+  const purpose: MediaPurpose = isImage ? 'WORKSPACE_RESOURCE' : 'WORKSPACE_FILE';
+  const result = await performSignedCloudinaryUpload(file, purpose, rallyId, isImage ? 'Image' : 'File');
+  return {
+    ...result,
+    fileName: file.name,
+    isImage,
   };
 }

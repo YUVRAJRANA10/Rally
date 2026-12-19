@@ -153,6 +153,14 @@ Backend Phases 0–5, Phase 8 (Rally Meet), Auth Verification/Recovery, Cloudina
 - Backend H2 suite (`.\mvnw.cmd test`): **89/89 passed** (0 failures, 0 errors, 0 skipped), including `ProfileIntegrationTest` custom skill tests
 - Frontend Vitest (`npm test`): **11/11 files, 38/38 tests passed** (including `FinalTouchesUX.test.tsx`); `tsc -b && vite build` passed (0 errors)
 
+### Workspace Resource File Uploads (`WORKSPACE_FILE`) ✅
+**Completed:** 2026-12-19
+**Verified:**
+- **Cloudinary Raw Resource Uploads (`MediaPurpose.WORKSPACE_FILE`, `UploadSignatureResponse.useFilename`, `MediaService`, `MediaController`):** Signed member-only uploads to `/raw/upload` (`use_filename=true`, `rally/resources/{rallyId}`) for safe project files (`pdf`, `txt`, `md`/`markdown`, `csv`, `json`, `doc`/`docx`, `ppt`/`pptx`, `xls`/`xlsx`, `zip`) while keeping `AVATAR`, `RALLY_LOGO`, and `RALLY_MEDIA` image-only
+- **Workspace Resources UI (`ResourceFileUploadButton`, `WorkspaceResourcesPage.tsx`, `mediaUpload.ts`, `resourceLinks.ts`):** Added `Upload File or Image` uploader with client-side executable rejection, automatic Resource Title population from filename, and extension-aware service badges (`PDF`, `ZIP Archive`, `Document`, `Image Asset`)
+- Backend H2 suite (`.\mvnw.cmd test`): **94/94 passed** (0 failures, 0 errors, 0 skipped, including `MediaServiceTest`)
+- Frontend Vitest (`npm test`): **11/11 files, 39/39 tests passed** (including `FinalTouchesUX.test.tsx`); `npx tsc -b --noEmit; npm run build` passed (0 errors)
+
 ---
 
 ## Known Issues & Test Constraints

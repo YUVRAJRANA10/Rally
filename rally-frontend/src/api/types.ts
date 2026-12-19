@@ -139,7 +139,12 @@ export interface MessageResponse {
   message: string;
 }
 
-export type MediaPurpose = 'AVATAR' | 'RALLY_LOGO' | 'RALLY_MEDIA' | 'WORKSPACE_RESOURCE';
+export type MediaPurpose =
+  | 'AVATAR'
+  | 'RALLY_LOGO'
+  | 'RALLY_MEDIA'
+  | 'WORKSPACE_RESOURCE'
+  | 'WORKSPACE_FILE';
 
 export interface UploadSignatureRequest {
   purpose: MediaPurpose;
@@ -155,6 +160,7 @@ export interface UploadSignatureResponse {
   folder: string;
   allowedFormats: string;
   maxFileSizeBytes: number;
+  useFilename?: boolean;
 }
 
 export interface FieldViolation {

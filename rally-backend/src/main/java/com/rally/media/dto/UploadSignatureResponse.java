@@ -8,6 +8,7 @@ public record UploadSignatureResponse(
         String signature,
         String folder,
         String allowedFormats,
-        long maxFileSizeBytes
+        long maxFileSizeBytes,
+        boolean useFilename
 ) {
 }

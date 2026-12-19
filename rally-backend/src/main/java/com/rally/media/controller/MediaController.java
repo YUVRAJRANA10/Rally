@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/media")
-@Tag(name = "Media", description = "Signed direct image uploads via Cloudinary")
+@Tag(name = "Media", description = "Signed direct file and image uploads via Cloudinary")
 public class MediaController {
 
     private final MediaService mediaService;
@@ -27,7 +27,7 @@ public class MediaController {
     }
 
     @PostMapping("/upload-signature")
-    @Operation(summary = "Issue a short-lived signed Cloudinary upload payload for avatars, rally logos, mockups, or resources")
+    @Operation(summary = "Issue a short-lived signed Cloudinary upload payload for avatars, rally media, or workspace files")
     public ResponseEntity<UploadSignatureResponse> createUploadSignature(
             @Valid @RequestBody UploadSignatureRequest request) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
