@@ -387,7 +387,7 @@ export function LandingPage() {
               </span>
               <span className="hero-capability-pill">
                 <LayoutGrid size={15} aria-hidden="true" />
-                <span>Unified 6-Tab Workspace</span>
+                <span>Unified 7-Tab Workspace</span>
               </span>
               <span className="hero-capability-pill">
                 <Video size={15} aria-hidden="true" />

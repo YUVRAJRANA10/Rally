@@ -119,7 +119,7 @@ describe('Landing showcase and smooth route UX', () => {
     ).toBeInTheDocument();
     const capabilities = within(screen.getByLabelText('Core Rally capabilities'));
     expect(capabilities.getByText('Open Recruiting or Existing Squads')).toBeInTheDocument();
-    expect(capabilities.getByText('Unified 6-Tab Workspace')).toBeInTheDocument();
+    expect(capabilities.getByText('Unified 7-Tab Workspace')).toBeInTheDocument();
     expect(capabilities.getByText('Persistent Live Meetings')).toBeInTheDocument();
 
     expect(

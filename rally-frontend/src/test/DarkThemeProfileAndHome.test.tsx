@@ -83,6 +83,24 @@ describe('ThemePullLamp dark mode toggle, Profile depth, Hidden Cloudinary URLs,
     expect(window.localStorage.getItem('rally_theme')).toBe('light');
   });
 
+  it('keeps the hanging pull-chain lamp rendered even while auth session is initializing', () => {
+    vi.spyOn(AuthModule, 'useAuth').mockReturnValue(
+      makeAuthValue({ isAuthenticated: false, isInitializing: true, user: null })
+    );
+
+    render(
+      <QueryClientProvider client={makeQueryClient()}>
+        <ThemeProvider>
+          <MemoryRouter>
+            <AppHeader />
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByRole('button', { name: 'Switch to night dark mode' })).toBeInTheDocument();
+  });
+
   it('hides Cloudinary URLs and submits LinkedIn URL and weekday availability from ProfilePage', async () => {
     vi.spyOn(AuthModule, 'useAuth').mockReturnValue(makeAuthValue());
     const cloudinaryAvatar =

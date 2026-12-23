@@ -70,6 +70,7 @@ export function AppHeader() {
           <div className="header-actions" aria-hidden="true">
             <div className="skeleton desktop-only" style={{ width: 104, height: 32, borderRadius: 999 }} />
           </div>
+          <ThemePullLamp variant="header" />
         </div>
       </header>
     );
