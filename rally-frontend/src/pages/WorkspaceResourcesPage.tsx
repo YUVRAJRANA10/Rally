@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink } from 'lucide-react';
+import { Download, ExternalLink, Lock, Paperclip } from 'lucide-react';
 import { ApiError } from '../api/client';
 import {
   addWorkspaceResource,
   deleteWorkspaceResource,
+  downloadWorkspaceResource,
   fetchWorkspaceResources,
 } from '../api/endpoints';
+import type { ResourceResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { FigmaIcon, GitHubIcon, NotionIcon } from '../components/BrandIcons';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
@@ -18,11 +21,19 @@ import {
   isValidHttpUrl,
   normalizeFlexibleHttpUrl,
 } from '../utils/formatters';
+import type { UploadedResourceResult } from '../utils/mediaUpload';
 import { inferResourceServiceBadge } from '../utils/resourceLinks';
 
 const TITLE_MAX = 200;
 const URL_MAX = 2048;
 const DESCRIPTION_MAX = 2000;
+
+function formatFileSize(bytes: number | null | undefined): string | null {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return null;
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 interface ResourceFormErrors {
   title?: string;
@@ -45,6 +56,9 @@ export function WorkspaceResourcesPage() {
   const [formErrors, setFormErrors] = useState<ResourceFormErrors>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadedFileNote, setUploadedFileNote] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<UploadedResourceResult | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
@@ -60,11 +74,23 @@ export function WorkspaceResourcesPage() {
 
   const addMutation = useMutation({
     mutationFn: () =>
-      addWorkspaceResource(rally.id, {
-        title: title.trim(),
-        url: normalizeFlexibleHttpUrl(url),
-        description: description.trim() || null,
-      }),
+      pendingFile
+        ? addWorkspaceResource(rally.id, {
+            title: title.trim(),
+            url: null,
+            description: description.trim() || null,
+            filePublicId: pendingFile.publicId,
+            fileResourceType:
+              pendingFile.resourceType ?? (pendingFile.isImage ? 'image' : 'raw'),
+            fileFormat: pendingFile.format ?? null,
+            originalFilename: pendingFile.fileName,
+            fileSizeBytes: pendingFile.bytes ?? null,
+          })
+        : addWorkspaceResource(rally.id, {
+            title: title.trim(),
+            url: normalizeFlexibleHttpUrl(url),
+            description: description.trim() || null,
+          }),
     onMutate: () => {
       setActionBanner(null);
     },
@@ -73,8 +99,13 @@ export function WorkspaceResourcesPage() {
       setUrl('');
       setDescription('');
       setFormErrors({});
+      setPendingFile(null);
       setUploadedFileNote(null);
-      setActionBanner(`Added resource "${created.title}".`);
+      setActionBanner(
+        created.isFile
+          ? `Added private file "${created.title}". Team members can download it directly from this workspace.`
+          : `Added resource "${created.title}".`
+      );
       invalidateResourceQueries();
     },
     onError: (err) => {
@@ -117,14 +148,17 @@ export function WorkspaceResourcesPage() {
       errors.title = `Title must be at most ${TITLE_MAX} characters.`;
     }
 
-    if (!trimmedUrl) {
-      errors.url = 'Resource URL is required.';
-    } else {
-      const normalized = normalizeFlexibleHttpUrl(trimmedUrl);
-      if (normalized.length > URL_MAX) {
-        errors.url = `URL must be at most ${URL_MAX} characters.`;
-      } else if (!isValidHttpUrl(normalized)) {
-        errors.url = 'Enter a valid web link (e.g. https://figma.com/file/... or github.com/org/repo).';
+    if (!pendingFile) {
+      if (!trimmedUrl) {
+        errors.url = 'Resource URL is required.';
+      } else {
+        const normalized = normalizeFlexibleHttpUrl(trimmedUrl);
+        if (normalized.length > URL_MAX) {
+          errors.url = `URL must be at most ${URL_MAX} characters.`;
+        } else if (!isValidHttpUrl(normalized)) {
+          errors.url =
+            'Enter a valid web link (e.g. https://figma.com/file/... or github.com/org/repo).';
+        }
       }
     }
 
@@ -138,6 +172,20 @@ export function WorkspaceResourcesPage() {
     }
 
     addMutation.mutate();
+  };
+
+  const handleDownload = async (res: ResourceResponse) => {
+    setDownloadError(null);
+    setDownloadingId(res.id);
+    try {
+      await downloadWorkspaceResource(rally.id, res.id, res.fileName ?? res.title);
+    } catch (err) {
+      setDownloadError(
+        err instanceof Error ? err.message : 'Unable to download this file right now.'
+      );
+    } finally {
+      setDownloadingId((curr) => (curr === res.id ? null : curr));
+    }
   };
 
   const resources = resourcesQuery.data ?? [];
@@ -162,6 +210,20 @@ export function WorkspaceResourcesPage() {
 
       {mutationError && (
         <ErrorBanner title="Could not update resources" message={mutationError.message} />
+      )}
+
+      {downloadError && (
+        <div className="alert alert-error" role="alert">
+          <span>{downloadError}</span>
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => setDownloadError(null)}
+            aria-label="Dismiss download error"
+          >
+            Dismiss
+          </button>
+        </div>
       )}
 
       <div className="resources-layout">
@@ -197,8 +259,11 @@ export function WorkspaceResourcesPage() {
             resources.map((res) => {
               const canDelete = !isReadOnly && (isOwner || res.addedBy === user?.id);
               const isConfirming = confirmDeleteId === res.id;
-              const validHref = isValidHttpUrl(res.url);
-              const serviceBadge = inferResourceServiceBadge(res.url);
+              const isPrivateFile = Boolean(res.isFile);
+              const validHref = !isPrivateFile && Boolean(res.url) && isValidHttpUrl(res.url!);
+              const serviceBadge = inferResourceServiceBadge(res.url, res.fileName, isPrivateFile);
+              const sizeLabel = formatFileSize(res.fileSizeBytes);
+              const isDownloadingThis = downloadingId === res.id;
 
               return (
                 <article key={res.id} className="card">
@@ -206,13 +271,41 @@ export function WorkspaceResourcesPage() {
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span className={`chip ${serviceBadge.chipClass}`} style={{ fontSize: 11 }}>
-                          {serviceBadge.label}
+                          {serviceBadge.label === 'GitHub' ? (
+                            <GitHubIcon size={12} />
+                          ) : serviceBadge.label === 'Figma' ? (
+                            <FigmaIcon size={12} />
+                          ) : serviceBadge.label === 'Notion' ? (
+                            <NotionIcon size={12} />
+                          ) : isPrivateFile ? (
+                            <Paperclip size={11} aria-hidden="true" />
+                          ) : null}
+                          <span>{serviceBadge.label}</span>
                         </span>
-                        <h2 className="section-h2" style={{ fontSize: 21, overflowWrap: 'anywhere' }}>
+                        <h2 className="section-h2" style={{ fontSize: 20, overflowWrap: 'anywhere' }}>
                           {res.title}
                         </h2>
                       </div>
-                      {validHref ? (
+                      {isPrivateFile ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+                          <span className="mono-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <Lock size={12} aria-hidden="true" />
+                            <span>
+                              {res.fileName || 'Workspace file'}
+                              {sizeLabel ? ` · ${sizeLabel}` : ''} · Shared team file
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={isDownloadingThis}
+                            onClick={() => void handleDownload(res)}
+                          >
+                            <Download size={14} aria-hidden="true" />
+                            <span>{isDownloadingThis ? 'Downloading...' : 'Download File'}</span>
+                          </button>
+                        </div>
+                      ) : validHref && res.url ? (
                         <a
                           href={res.url}
                           target="_blank"
@@ -311,7 +404,7 @@ export function WorkspaceResourcesPage() {
             <p className="field-hint" style={{ marginTop: 4 }}>
               {isReadOnly
                 ? `This Rally is ${rally.status.toLowerCase()}. New resources cannot be added.`
-                : 'Share a helpful link or upload an image asset with everyone in this Rally workspace.'}
+                : 'Share a project web link or upload a private workspace file for download by team members.'}
             </p>
           </div>
 
@@ -332,18 +425,19 @@ export function WorkspaceResourcesPage() {
           {!isReadOnly && mediaUploadConfigured && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                <span className="field-hint">Upload file or image:</span>
+                <span className="field-hint">Upload private file:</span>
                 <ResourceFileUploadButton
                   rallyId={rally.id}
                   label="Upload File or Image"
-                  onUploaded={(secureUrl, fileName) => {
-                    setUrl(secureUrl);
+                  onFileUploaded={(uploaded) => {
+                    setPendingFile(uploaded);
+                    setUrl('');
                     if (!title.trim()) {
-                      setTitle(fileName.slice(0, TITLE_MAX));
+                      setTitle(uploaded.fileName.slice(0, TITLE_MAX));
                     }
                     setUploadError(null);
                     setUploadedFileNote(
-                      `Uploaded "${fileName}". Adjust title or notes if needed, then click Add Resource Link.`
+                      `Uploaded "${uploaded.fileName}" privately. Click Save Private File below to share it cleanly for member download only.`
                     );
                     setFormErrors((prev) => ({ ...prev, url: undefined }));
                   }}
@@ -354,7 +448,7 @@ export function WorkspaceResourcesPage() {
                 />
               </div>
               <span className="field-hint" style={{ fontSize: 12 }}>
-                PDF, Word, Slides, Excel, TXT/MD/CSV/JSON, ZIP, or images (max 5 MB).
+                PDF, Word, Slides, Excel, TXT/MD/CSV/JSON, ZIP, or images (max 5 MB, members-only download).
               </span>
             </div>
           )}
@@ -402,29 +496,57 @@ export function WorkspaceResourcesPage() {
               {formErrors.title && <span className="field-error">{formErrors.title}</span>}
             </div>
 
-            <div className="field">
-              <div className="label-row">
-                <label htmlFor="res-url" className="field-label">
-                  URL
-                </label>
-                <span className="mono-meta">max {URL_MAX}</span>
+            {pendingFile ? (
+              <div className="callout-inset" aria-label="Attached private file">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <Paperclip size={15} aria-hidden="true" style={{ color: 'var(--brand-evergreen)', flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ fontSize: 13.5, overflowWrap: 'anywhere' }}>
+                        {pendingFile.fileName}
+                      </strong>
+                      <div className="field-hint" style={{ fontSize: 12 }}>
+                        {formatFileSize(pendingFile.bytes) ?? 'Ready'} · Private download-only (raw URL hidden)
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-text"
+                    onClick={() => {
+                      setPendingFile(null);
+                      setUploadedFileNote(null);
+                    }}
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
-              <input
-                id="res-url"
-                type="text"
-                disabled={isReadOnly}
-                className={`control${formErrors.url ? ' is-error' : ''}`}
-                value={url}
-                onChange={(e) => {
-                  setUrl(e.target.value);
-                  setFormErrors((prev) => ({ ...prev, url: undefined }));
-                }}
-                placeholder="https://figma.com/... or figma.com/..."
-                aria-invalid={Boolean(formErrors.url)}
-                required
-              />
-              {formErrors.url && <span className="field-error">{formErrors.url}</span>}
-            </div>
+            ) : (
+              <div className="field">
+                <div className="label-row">
+                  <label htmlFor="res-url" className="field-label">
+                    URL
+                  </label>
+                  <span className="mono-meta">max {URL_MAX}</span>
+                </div>
+                <input
+                  id="res-url"
+                  type="text"
+                  disabled={isReadOnly}
+                  className={`control${formErrors.url ? ' is-error' : ''}`}
+                  value={url}
+                  onChange={(e) => {
+                    setUrl(e.target.value);
+                    setFormErrors((prev) => ({ ...prev, url: undefined }));
+                  }}
+                  placeholder="https://figma.com/... or figma.com/..."
+                  aria-invalid={Boolean(formErrors.url)}
+                  required
+                />
+                {formErrors.url && <span className="field-error">{formErrors.url}</span>}
+              </div>
+            )}
 
             <div className="field">
               <div className="label-row">
@@ -461,8 +583,12 @@ export function WorkspaceResourcesPage() {
               {isReadOnly
                 ? 'Workspace Read-Only'
                 : addMutation.isPending
-                  ? 'Adding Resource...'
-                  : 'Add Resource Link'}
+                  ? pendingFile
+                    ? 'Saving File...'
+                    : 'Adding Resource...'
+                  : pendingFile
+                    ? 'Save Private File'
+                    : 'Add Resource Link'}
             </button>
           </form>
         </aside>

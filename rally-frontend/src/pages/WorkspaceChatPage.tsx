@@ -429,13 +429,14 @@ export function WorkspaceChatPage() {
     <section className="chat-card" aria-label="Team chat">
       <div className="chat-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: 15, color: 'var(--ink-primary)' }}>Team Chat</strong>
           {connectionStatus === 'connected' ? (
-            <span className="status-inline-live">
+            <span className="chat-live-indicator">
               <span className="live-pulse-dot" aria-hidden="true" />
-              <span>Team Chat</span>
+              <span>Live</span>
             </span>
           ) : connectionStatus === 'connecting' ? (
-            <span className="chip chip-neutral">Joining chat...</span>
+            <span className="chip chip-neutral">Connecting…</span>
           ) : (
             <span className="chip chip-marigold">Reconnecting… messages still send</span>
           )}

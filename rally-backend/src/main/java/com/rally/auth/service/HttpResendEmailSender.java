@@ -41,6 +41,16 @@ public class HttpResendEmailSender implements EmailSender {
 
     @Override
     public void sendEmail(String toEmail, String subject, String textBody, String htmlBody) {
+        sendEmail(toEmail, subject, textBody, htmlBody, List.of());
+    }
+
+    @Override
+    public void sendEmail(
+            String toEmail,
+            String subject,
+            String textBody,
+            String htmlBody,
+            List<EmailAttachment> attachments) {
         if (!config.isConfigured()) {
             log.debug("Email delivery unconfigured (set RESEND_API_KEY). Dev preview -> to={}, subject={}\n{}",
                     toEmail, subject, textBody);
@@ -54,6 +64,15 @@ public class HttpResendEmailSender implements EmailSender {
             payload.put("subject", subject);
             payload.put("text", textBody);
             payload.put("html", htmlBody);
+            if (attachments != null && !attachments.isEmpty()) {
+                List<Map<String, String>> attachmentList = attachments.stream()
+                        .map(att -> Map.of(
+                                "filename", att.filename(),
+                                "content", att.base64Content()
+                        ))
+                        .toList();
+                payload.put("attachments", attachmentList);
+            }
 
             String json = objectMapper.writeValueAsString(payload);
             HttpRequest request = HttpRequest.newBuilder(RESEND_EMAILS_URI)

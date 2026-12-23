@@ -6,6 +6,7 @@ import { RealtimeNotifications } from './components/RealtimeNotifications';
 import { MeetingSessionProvider, useMeetingSession } from './meeting/MeetingSessionContext';
 import { AppRoutes } from './router';
 import { RouteUXHelper } from './components/RouteUXHelper';
+import { ThemeProvider } from './theme/ThemeContext';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,17 +36,19 @@ function PersistentCallHostGate() {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <RouteUXHelper />
-          <MeetingSessionProvider>
-            <AppRoutes />
-            <RealtimeNotifications />
-            <PersistentCallHostGate />
-          </MeetingSessionProvider>
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <RouteUXHelper />
+            <MeetingSessionProvider>
+              <AppRoutes />
+              <RealtimeNotifications />
+              <PersistentCallHostGate />
+            </MeetingSessionProvider>
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

@@ -35,6 +35,24 @@ public class Resource {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "storage_provider", length = 30)
+    private String storageProvider;
+
+    @Column(name = "storage_public_id", length = 512)
+    private String storagePublicId;
+
+    @Column(name = "storage_resource_type", length = 20)
+    private String storageResourceType;
+
+    @Column(name = "storage_delivery_type", length = 20)
+    private String storageDeliveryType;
+
+    @Column(name = "original_filename", length = 255)
+    private String originalFilename;
+
+    @Column(name = "file_size_bytes")
+    private Long fileSizeBytes;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -78,6 +96,45 @@ public class Resource {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getStorageProvider() {
+        return storageProvider;
+    }
+
+    public String getStoragePublicId() {
+        return storagePublicId;
+    }
+
+    public String getStorageResourceType() {
+        return storageResourceType;
+    }
+
+    public String getStorageDeliveryType() {
+        return storageDeliveryType;
+    }
+
+    public String getOriginalFilename() {
+        return originalFilename;
+    }
+
+    public Long getFileSizeBytes() {
+        return fileSizeBytes;
+    }
+
+    public void attachStoredFile(
+            String storageProvider,
+            String storagePublicId,
+            String storageResourceType,
+            String storageDeliveryType,
+            String originalFilename,
+            Long fileSizeBytes) {
+        this.storageProvider = storageProvider;
+        this.storagePublicId = storagePublicId;
+        this.storageResourceType = storageResourceType;
+        this.storageDeliveryType = storageDeliveryType;
+        this.originalFilename = originalFilename;
+        this.fileSizeBytes = fileSizeBytes;
     }
 
     public Instant getCreatedAt() {

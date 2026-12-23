@@ -19,6 +19,7 @@ function lazyPage<TModule extends Record<string, unknown>, TKey extends keyof TM
 
 const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'), 'DiscoverPage');
 const RallyDetailPage = lazyPage(() => import('./pages/RallyDetailPage'), 'RallyDetailPage');
+const InviteJoinPage = lazyPage(() => import('./pages/InviteJoinPage'), 'InviteJoinPage');
 const BuilderProfilePage = lazyPage(
   () => import('./pages/BuilderProfilePage'),
   'BuilderProfilePage'
@@ -75,6 +76,10 @@ const WorkspaceGitHubPage = lazyPage(
   () => import('./pages/WorkspaceGitHubPage'),
   'WorkspaceGitHubPage'
 );
+const WorkspaceDiscordPage = lazyPage(
+  () => import('./pages/WorkspaceDiscordPage'),
+  'WorkspaceDiscordPage'
+);
 const WorkspaceChatPage = lazyPage(
   () => import('./pages/WorkspaceChatPage'),
   'WorkspaceChatPage'
@@ -106,6 +111,7 @@ export function AppRoutes() {
           <Route index element={<LandingPage />} />
           <Route path="discover" element={<DiscoverPage />} />
           <Route path="rallies/:rallyId" element={<RallyDetailPage />} />
+          <Route path="join/:token" element={<InviteJoinPage />} />
           <Route path="builders/:userId" element={<BuilderProfilePage />} />
           <Route path="u/:username" element={<BuilderProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
@@ -145,6 +151,7 @@ export function AppRoutes() {
               <Route path="tasks" element={<WorkspaceTasksPage />} />
               <Route path="resources" element={<WorkspaceResourcesPage />} />
               <Route path="github" element={<WorkspaceGitHubPage />} />
+              <Route path="discord" element={<WorkspaceDiscordPage />} />
               <Route path="chat" element={<WorkspaceChatPage />} />
               <Route path="meetings" element={<WorkspaceMeetingsPage />} />
             </Route>

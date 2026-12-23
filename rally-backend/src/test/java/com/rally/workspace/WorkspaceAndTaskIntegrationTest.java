@@ -289,6 +289,48 @@ class WorkspaceAndTaskIntegrationTest {
                 .andExpect(jsonPath("$.content[*].eventType", hasItem("TASK_COMPLETED")))
                 .andExpect(jsonPath("$.content[*].eventType", hasItem("RESOURCE_ADDED")));
 
+        // Private uploaded workspace file masks external URL and requires active membership to download
+        CreateResourceRequest privateFileReq = new CreateResourceRequest(
+                "Confidential Design PDF",
+                null,
+                "Uploaded via workspace",
+                "rally/resources/" + rallyId + "/spec.pdf",
+                "raw",
+                "pdf",
+                "spec.pdf",
+                2048L
+        );
+        MvcResult fileRes = mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
+                        .with(csrf())
+                        .cookie(member.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(privateFileReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.isFile", is(true)))
+                .andExpect(jsonPath("$.url").doesNotExist())
+                .andExpect(jsonPath("$.fileName", is("spec.pdf")))
+                .andReturn();
+        JsonNode fileJson = objectMapper.readTree(fileRes.getResponse().getContentAsString());
+        String fileResourceId = fileJson.get("id").asText();
+        org.assertj.core.api.Assertions.assertThat(fileJson.get("downloadPath").asText())
+                .isEqualTo("/api/v1/rallies/" + rallyId + "/resources/" + fileResourceId + "/download");
+
+        // Cross-rally publicId spoofing is rejected with 400
+        mockMvc.perform(post("/api/v1/rallies/" + rallyId + "/resources")
+                        .with(csrf())
+                        .cookie(member.accessCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateResourceRequest(
+                                "Spoofed File", null, null,
+                                "rally/resources/" + UUID.randomUUID() + "/leak.pdf",
+                                "raw", "pdf", "leak.pdf", 100L))))
+                .andExpect(status().isBadRequest());
+
+        // Outsider cannot hit resource download proxy -> 403
+        mockMvc.perform(get("/api/v1/rallies/" + rallyId + "/resources/" + fileResourceId + "/download")
+                        .cookie(outsider.accessCookie()))
+                .andExpect(status().isForbidden());
+
         // Creator deletes resource and owner deletes task -> 204
         mockMvc.perform(delete("/api/v1/rallies/" + rallyId + "/resources/" + resourceId)
                         .with(csrf())

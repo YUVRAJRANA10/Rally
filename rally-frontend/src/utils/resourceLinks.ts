@@ -3,7 +3,38 @@ export interface ResourceServiceBadge {
   chipClass: string;
 }
 
-export function inferResourceServiceBadge(rawUrl: string): ResourceServiceBadge {
+function inferBadgeByExtension(pathOrFilename: string): ResourceServiceBadge | null {
+  if (/\.pdf$/i.test(pathOrFilename)) {
+    return { label: 'PDF', chipClass: 'chip-coral' };
+  }
+  if (/\.zip$/i.test(pathOrFilename)) {
+    return { label: 'ZIP Archive', chipClass: 'chip-neutral' };
+  }
+  if (/\.(docx?|pptx?|xlsx?|csv|txt|md|markdown|json)$/i.test(pathOrFilename)) {
+    return { label: 'Document', chipClass: 'chip-neutral' };
+  }
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(pathOrFilename)) {
+    return { label: 'Image Asset', chipClass: 'chip-success' };
+  }
+  return null;
+}
+
+export function inferResourceServiceBadge(
+  rawUrl: string | null | undefined,
+  fileName?: string | null,
+  isFile?: boolean
+): ResourceServiceBadge {
+  if (fileName) {
+    const extBadge = inferBadgeByExtension(fileName.trim().toLowerCase());
+    if (extBadge) return extBadge;
+  }
+  if (isFile) {
+    return { label: 'Private File', chipClass: 'chip-evergreen' };
+  }
+  if (!rawUrl) {
+    return { label: 'Link', chipClass: 'chip-neutral' };
+  }
+
   try {
     const parsed = new URL(rawUrl);
     const host = parsed.hostname.toLowerCase();
@@ -25,21 +56,12 @@ export function inferResourceServiceBadge(rawUrl: string): ResourceServiceBadge 
       return { label: 'Linear', chipClass: 'chip-neutral' };
     }
 
-    if (/\.pdf$/i.test(path)) {
-      return { label: 'PDF', chipClass: 'chip-coral' };
-    }
-    if (/\.zip$/i.test(path)) {
-      return { label: 'ZIP Archive', chipClass: 'chip-neutral' };
-    }
-    if (/\.(docx?|pptx?|xlsx?|csv|txt|md|markdown|json)$/i.test(path)) {
-      return { label: 'Document', chipClass: 'chip-neutral' };
-    }
-    if (/\.(png|jpe?g|webp|gif|svg)$/i.test(path)) {
-      return { label: 'Image Asset', chipClass: 'chip-success' };
-    }
+    const extBadge = inferBadgeByExtension(path);
+    if (extBadge) return extBadge;
+
     if (host === 'res.cloudinary.com') {
-      return path.includes('/raw/upload/')
-        ? { label: 'Uploaded File', chipClass: 'chip-neutral' }
+      return path.includes('/raw/')
+        ? { label: 'Private File', chipClass: 'chip-neutral' }
         : { label: 'Image Asset', chipClass: 'chip-success' };
     }
   } catch {

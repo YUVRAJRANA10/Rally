@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CircleDot,
   ExternalLink,
-  FolderGit2,
   GitBranch,
   GitCommitHorizontal,
   GitFork,
@@ -14,13 +13,26 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { ApiError } from '../api/client';
-import { createWorkspaceTask, fetchRallyGithub, updateRallyGithub } from '../api/endpoints';
-import type { GitHubIssueItem, RallyResponse } from '../api/types';
+import {
+  createWorkspaceTask,
+  fetchRallyGithub,
+  fetchWorkspaceTasks,
+  updateRallyGithub,
+} from '../api/endpoints';
+import type {
+  GitHubIssueItem,
+  MemberResponse,
+  RallyResponse,
+  TaskPriority,
+  TaskResponse,
+} from '../api/types';
+import { GitHubIcon } from './BrandIcons';
 import { EmptyState, ErrorBanner } from './Feedback';
 import { formatDateTimeShort, isValidHttpUrl } from '../utils/formatters';
 
 interface WorkspaceGitHubPanelProps {
   rally: RallyResponse;
+  members?: MemberResponse[];
   isOwner: boolean;
   isReadOnly: boolean;
 }
@@ -30,6 +42,7 @@ const GITHUB_INPUT_RE =
 
 export function WorkspaceGitHubPanel({
   rally,
+  members = [],
   isOwner,
   isReadOnly,
 }: WorkspaceGitHubPanelProps) {
@@ -39,7 +52,9 @@ export function WorkspaceGitHubPanel({
   const [showLinkEditor, setShowLinkEditor] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
-  const [createdIssueNumbers, setCreatedIssueNumbers] = useState<number[]>([]);
+  const [issueDrafts, setIssueDrafts] = useState<
+    Record<number, { priority: TaskPriority; assigneeId: string }>
+  >({});
   const [creatingIssueNumber, setCreatingIssueNumber] = useState<number | null>(null);
 
   useEffect(() => {
@@ -58,11 +73,18 @@ export function WorkspaceGitHubPanel({
     },
   });
 
+  const tasksQuery = useQuery({
+    queryKey: ['workspace-tasks', rally.id],
+    queryFn: ({ signal }) => fetchWorkspaceTasks(rally.id, undefined, signal),
+    staleTime: 30_000,
+  });
+
   const refreshMutation = useMutation({
     mutationFn: () => fetchRallyGithub(rally.id, true),
     onSuccess: (fresh) => {
       queryClient.setQueryData(['workspace-github', rally.id], fresh);
-      setActionBanner('GitHub repository feed refreshed.');
+      queryClient.invalidateQueries({ queryKey: ['workspace-tasks', rally.id] });
+      setActionBanner('GitHub repository feed and linked issue states refreshed.');
     },
   });
 
@@ -91,7 +113,15 @@ export function WorkspaceGitHubPanel({
   });
 
   const importIssueMutation = useMutation({
-    mutationFn: async (issue: GitHubIssueItem) => {
+    mutationFn: async ({
+      issue,
+      priority,
+      assigneeId,
+    }: {
+      issue: GitHubIssueItem;
+      priority: TaskPriority;
+      assigneeId: string | null;
+    }) => {
       setCreatingIssueNumber(issue.number);
       const rawTitle = `#${issue.number}: ${issue.title}`.trim();
       const title = rawTitle.length > 200 ? `${rawTitle.slice(0, 197)}...` : rawTitle;
@@ -100,16 +130,24 @@ export function WorkspaceGitHubPanel({
       return createWorkspaceTask(rally.id, {
         title,
         description,
-        priority: 'MEDIUM',
-        assigneeId: null,
+        priority,
+        assigneeId,
         dueDate: null,
+        githubRepo: githubQuery.data?.repoSlug ?? null,
+        githubIssueNumber: issue.number,
+        githubUrl: issue.htmlUrl,
+        githubState: issue.state || 'open',
       });
     },
     onMutate: () => {
       setActionBanner(null);
     },
-    onSuccess: (_, issue) => {
-      setCreatedIssueNumbers((prev) => (prev.includes(issue.number) ? prev : [...prev, issue.number]));
+    onSuccess: (_createdTask, { issue }) => {
+      setIssueDrafts((prev) => {
+        const next = { ...prev };
+        delete next[issue.number];
+        return next;
+      });
       setActionBanner(`Created Rally task from GitHub issue #${issue.number}.`);
       queryClient.invalidateQueries({ queryKey: ['workspace-tasks', rally.id] });
       queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
@@ -117,6 +155,18 @@ export function WorkspaceGitHubPanel({
     onSettled: () => {
       setCreatingIssueNumber(null);
     },
+  });
+
+  const linkedTaskByIssueNumber = new Map<number, TaskResponse>();
+  (tasksQuery.data ?? []).forEach((task) => {
+    if (
+      task.githubIssueNumber != null &&
+      (!task.githubRepo ||
+        !githubQuery.data?.repoSlug ||
+        task.githubRepo.toLowerCase() === githubQuery.data.repoSlug.toLowerCase())
+    ) {
+      linkedTaskByIssueNumber.set(task.githubIssueNumber, task);
+    }
   });
 
   const handleLinkSubmit = (e: FormEvent) => {
@@ -163,7 +213,7 @@ export function WorkspaceGitHubPanel({
         <div className="alert alert-success" role="status">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <span>{actionBanner}</span>
-            {createdIssueNumbers.length > 0 && (
+            {linkedTaskByIssueNumber.size > 0 && (
               <Link to={`/rallies/${rally.id}/workspace/tasks`} className="btn btn-secondary btn-sm">
                 Open Tasks Board
               </Link>
@@ -224,7 +274,7 @@ export function WorkspaceGitHubPanel({
                 disabled={linkMutation.isPending}
                 style={{ alignSelf: 'flex-end' }}
               >
-                <FolderGit2 size={15} aria-hidden="true" />
+                <GitHubIcon size={15} />
                 <span>{linkMutation.isPending ? 'Linking...' : 'Link Repository'}</span>
               </button>
             </form>
@@ -235,8 +285,10 @@ export function WorkspaceGitHubPanel({
           <section className="card" aria-label="Linked GitHub repository summary">
             <div className="gh-hero-head">
               <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <FolderGit2 size={18} aria-hidden="true" style={{ color: 'var(--brand-evergreen)' }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span className="brand-icon-well is-github">
+                    <GitHubIcon size={18} />
+                  </span>
                   <h2 className="section-h2" style={{ overflowWrap: 'anywhere' }}>
                     {data.fullName ?? data.repoSlug}
                   </h2>
@@ -333,8 +385,8 @@ export function WorkspaceGitHubPanel({
                   </p>
                   {!data.tokenConfigured && (
                     <p style={{ marginTop: 4, fontSize: 13 }}>
-                      Public GitHub repositories sync automatically. Private or rate-limited
-                      repositories require an access token configured by your workspace host.
+                      Make sure the repository is public and the URL is spelled correctly. Private
+                      repositories sync when enabled by your workspace administrator.
                     </p>
                   )}
                 </div>
@@ -395,7 +447,7 @@ export function WorkspaceGitHubPanel({
                       <CircleDot size={17} aria-hidden="true" />
                       <span>Open Issues</span>
                     </h3>
-                    <span className="mono-meta">{data.openIssues.length} SHOWN</span>
+                    <span className="mono-meta">{data.openIssues.length} open</span>
                   </div>
 
                   {data.openIssues.length === 0 ? (
@@ -403,55 +455,122 @@ export function WorkspaceGitHubPanel({
                   ) : (
                     <div className="gh-list">
                       {data.openIssues.map((issue) => {
-                        const imported = createdIssueNumbers.includes(issue.number);
+                        const linkedTask = linkedTaskByIssueNumber.get(issue.number);
                         const creatingThis =
                           importIssueMutation.isPending && creatingIssueNumber === issue.number;
+                        const draft = issueDrafts[issue.number] ?? {
+                          priority: 'MEDIUM' as TaskPriority,
+                          assigneeId: '',
+                        };
                         return (
-                          <article key={issue.number} className="gh-item-row">
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                <span className="mono-meta">#{issue.number}</span>
-                                <a
-                                  href={issue.htmlUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="gh-item-title"
-                                >
-                                  {issue.title}
-                                </a>
-                              </div>
-                              <div className="mono-meta" style={{ marginTop: 4 }}>
-                                by @{issue.authorLogin}
-                                {issue.createdAt ? ` · ${formatDateTimeShort(issue.createdAt)}` : ''}
-                              </div>
-                              {issue.labels.length > 0 && (
-                                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-                                  {issue.labels.map((label) => (
-                                    <span key={label} className="chip chip-neutral" style={{ fontSize: 11 }}>
-                                      {label}
+                          <article key={issue.number} className="gh-item-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                  <span className="mono-meta">#{issue.number}</span>
+                                  <a
+                                    href={issue.htmlUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="gh-item-title"
+                                  >
+                                    {issue.title}
+                                  </a>
+                                  {linkedTask && (
+                                    <span className="chip chip-evergreen" style={{ fontSize: 11 }}>
+                                      Linked · {linkedTask.status.replace('_', ' ')}
                                     </span>
-                                  ))}
+                                  )}
                                 </div>
+                                <div className="mono-meta" style={{ marginTop: 4 }}>
+                                  by @{issue.authorLogin}
+                                  {issue.createdAt ? ` · ${formatDateTimeShort(issue.createdAt)}` : ''}
+                                  {linkedTask?.assigneeDisplayName
+                                    ? ` · Assigned to ${linkedTask.assigneeDisplayName}`
+                                    : ''}
+                                </div>
+                                {issue.labels.length > 0 && (
+                                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                                    {issue.labels.map((label) => (
+                                      <span key={label} className="chip chip-neutral" style={{ fontSize: 11 }}>
+                                        {label}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              {linkedTask && (
+                                <Link
+                                  to={`/rallies/${rally.id}/workspace/tasks`}
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ flexShrink: 0 }}
+                                >
+                                  View Task
+                                </Link>
                               )}
                             </div>
 
-                            {!isReadOnly && (
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-sm"
-                                disabled={creatingThis || imported}
-                                onClick={() => importIssueMutation.mutate(issue)}
-                                style={{ flexShrink: 0 }}
-                              >
-                                <Plus size={13} aria-hidden="true" />
-                                <span>
-                                  {imported
-                                    ? 'Task Created'
-                                    : creatingThis
-                                      ? 'Creating...'
-                                      : 'Create Task'}
-                                </span>
-                              </button>
+                            {!linkedTask && !isReadOnly && (
+                              <div className="gh-import-inline">
+                                <select
+                                  className="status-select"
+                                  aria-label={`Priority for issue #${issue.number}`}
+                                  value={draft.priority}
+                                  disabled={creatingThis}
+                                  onChange={(e) =>
+                                    setIssueDrafts((prev) => ({
+                                      ...prev,
+                                      [issue.number]: {
+                                        ...draft,
+                                        priority: e.target.value as TaskPriority,
+                                      },
+                                    }))
+                                  }
+                                >
+                                  <option value="HIGH">High priority</option>
+                                  <option value="MEDIUM">Medium priority</option>
+                                  <option value="LOW">Low priority</option>
+                                </select>
+                                <select
+                                  className="status-select"
+                                  aria-label={`Assignee for issue #${issue.number}`}
+                                  value={draft.assigneeId}
+                                  disabled={creatingThis}
+                                  onChange={(e) =>
+                                    setIssueDrafts((prev) => ({
+                                      ...prev,
+                                      [issue.number]: {
+                                        ...draft,
+                                        assigneeId: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                >
+                                  <option value="">Unassigned</option>
+                                  {members.map((m) => (
+                                    <option key={m.userId} value={m.userId}>
+                                      {m.displayName}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  disabled={creatingThis}
+                                  onClick={() =>
+                                    importIssueMutation.mutate({
+                                      issue,
+                                      priority: draft.priority,
+                                      assigneeId: draft.assigneeId || null,
+                                    })
+                                  }
+                                  style={{ flexShrink: 0 }}
+                                >
+                                  <Plus size={13} aria-hidden="true" />
+                                  <span>{creatingThis ? 'Creating...' : 'Create Task'}</span>
+                                </button>
+                              </div>
                             )}
                           </article>
                         );
@@ -466,7 +585,7 @@ export function WorkspaceGitHubPanel({
                       <GitPullRequest size={17} aria-hidden="true" />
                       <span>Open Pull Requests</span>
                     </h3>
-                    <span className="mono-meta">{data.openPullRequests.length} SHOWN</span>
+                    <span className="mono-meta">{data.openPullRequests.length} open</span>
                   </div>
 
                   {data.openPullRequests.length === 0 ? (
@@ -520,7 +639,7 @@ export function WorkspaceGitHubPanel({
                       <GitCommitHorizontal size={17} aria-hidden="true" />
                       <span>Recent Commits</span>
                     </h3>
-                    <span className="mono-meta">{data.recentCommits.length} SHOWN</span>
+                    <span className="mono-meta">Latest {data.recentCommits.length}</span>
                   </div>
 
                   {data.recentCommits.length === 0 ? (

@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { isPublicRallyDetailPath, type AuthRedirectState } from '../auth/pendingIntent';
 import { BrandLogo } from '../components/BrandLogo';
+import { ThemePullLamp } from '../components/ThemePullLamp';
 
 export function AuthLayout() {
   const location = useLocation();
@@ -20,6 +21,7 @@ export function AuthLayout() {
           <ArrowLeft size={16} aria-hidden="true" />
           {backLabel}
         </Link>
+        <ThemePullLamp variant="auth" />
       </header>
 
       <main className="auth-main">

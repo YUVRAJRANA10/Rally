@@ -415,3 +415,61 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   return (await response.json()) as T;
 }
+
+function parseFilenameFromContentDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const starMatch = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (starMatch?.[1]) {
+    try {
+      return decodeURIComponent(starMatch[1].trim().replace(/^"|"$/g, ''));
+    } catch {
+      return starMatch[1].trim();
+    }
+  }
+  const plainMatch = header.match(/filename\s*=\s*"?([^";]+)"?/i);
+  return plainMatch?.[1]?.trim() || null;
+}
+
+export async function apiDownloadBlob(
+  path: string,
+  fallbackFilename?: string | null
+): Promise<{ blob: Blob; filename: string }> {
+  const execute = () =>
+    fetch(buildUrl(path), {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+  let response: Response;
+  try {
+    response = await execute();
+  } catch {
+    throw new ApiError({
+      status: 0,
+      error: 'NetworkError',
+      message: import.meta.env.DEV
+        ? 'Could not reach the Rally server to download this file.'
+        : 'Unable to download the file right now. Please check your connection and try again.',
+    });
+  }
+
+  if (response.status === 401) {
+    const refreshOutcome = await refreshSessionCookies();
+    if (refreshOutcome.status === 'refreshed') {
+      response = await execute();
+    }
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  const blob = await response.blob();
+  const headerName = parseFilenameFromContentDisposition(
+    response.headers.get('content-disposition')
+  );
+  return {
+    blob,
+    filename: headerName || fallbackFilename?.trim() || 'rally-file',
+  };
+}

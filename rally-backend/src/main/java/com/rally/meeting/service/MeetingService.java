@@ -1,5 +1,6 @@
 package com.rally.meeting.service;
 
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
@@ -59,6 +60,7 @@ public class MeetingService {
     private final LiveKitTokenService liveKitTokenService;
     private final LiveKitRoomClient liveKitRoomClient;
     private final MeetingRealtimePublisher realtimePublisher;
+    private final DiscordWebhookService discordWebhookService;
 
     public MeetingService(
             MeetingRepository meetingRepository,
@@ -71,7 +73,8 @@ public class MeetingService {
             LiveKitConfigProperties liveKitConfig,
             LiveKitTokenService liveKitTokenService,
             LiveKitRoomClient liveKitRoomClient,
-            MeetingRealtimePublisher realtimePublisher) {
+            MeetingRealtimePublisher realtimePublisher,
+            DiscordWebhookService discordWebhookService) {
         this.meetingRepository = meetingRepository;
         this.rallyService = rallyService;
         this.membershipService = membershipService;
@@ -83,6 +86,7 @@ public class MeetingService {
         this.liveKitTokenService = liveKitTokenService;
         this.liveKitRoomClient = liveKitRoomClient;
         this.realtimePublisher = realtimePublisher;
+        this.discordWebhookService = discordWebhookService;
     }
 
     @Transactional
@@ -198,6 +202,12 @@ public class MeetingService {
 
         MeetingResponse response = toSingleResponse(saved, creatorId, isOwner);
         publishAfterCommit(rallyId, new MeetingStatusEvent(EVENT_STARTED, rallyId, response));
+        discordWebhookService.notifyMeetingStarted(
+                rallyId,
+                rally.title(),
+                normalizedTitle,
+                creatorIdentity.displayName()
+        );
 
         LiveKitTokenService.IssuedParticipantToken issued = liveKitTokenService.createParticipantToken(
                 saved.getLivekitRoom(),

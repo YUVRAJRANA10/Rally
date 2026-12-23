@@ -582,7 +582,7 @@ describe('Final UX touches: custom skills, flexible links, task filtering, and m
     expect(await screen.findByText(/unsupported file type/i)).toBeInTheDocument();
     expect(sigSpy).not.toHaveBeenCalled();
 
-    // Upload valid PDF document
+    // Upload valid PDF document privately (no raw Cloudinary URL exposed in UI or form)
     const pdfFile = new File(['%PDF-1.4'], 'architecture_spec.pdf', { type: 'application/pdf' });
     fireEvent.change(fileInput, { target: { files: [pdfFile] } });
 
@@ -593,9 +593,9 @@ describe('Final UX touches: custom skills, flexible links, task filtering, and m
       });
       expect(fetchSpy).toHaveBeenCalled();
       expect(screen.getByLabelText(/^title$/i)).toHaveValue('architecture_spec.pdf');
-      expect(screen.getByLabelText(/^url$/i)).toHaveValue(
-        'https://res.cloudinary.com/demo/raw/upload/v1/rally/resources/architecture_spec.pdf'
-      );
+      expect(screen.getByLabelText('Attached private file')).toBeInTheDocument();
+      expect(screen.queryByLabelText(/^url$/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Save Private File' })).toBeInTheDocument();
     });
   });
 });

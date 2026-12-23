@@ -9,7 +9,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  CarouselLayout,
   ControlBar,
+  FocusLayout,
+  FocusLayoutContainer,
   GridLayout,
   LayoutContextProvider,
   LiveKitRoom,
@@ -17,10 +20,16 @@ import {
   RoomAudioRenderer,
   useConnectionState,
   useLocalParticipant,
+  useMaybeLayoutContext,
   useParticipants,
+  usePinnedTracks,
   useRoomContext,
   useTracks,
 } from '@livekit/components-react';
+import {
+  isEqualTrackRef,
+  isTrackReference,
+} from '@livekit/components-core';
 import '@livekit/components-styles';
 import { ConnectionState, DisconnectReason, Track } from 'livekit-client';
 import {
@@ -40,6 +49,7 @@ import {
   Users,
   Video,
   VideoOff,
+  Minimize2,
 } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router';
 import type { JoinMeetingResponse } from '../api/types';
@@ -105,6 +115,59 @@ export function LiveKitStageContent({
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [theaterMode, setTheaterMode] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const isNativeFsActiveRef = useRef(false);
+  const lastAutoScreenShareSidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const el = shellRef.current;
+      const inNativeFs = Boolean(el && document.fullscreenElement === el);
+      if (inNativeFs) {
+        isNativeFsActiveRef.current = true;
+        setIsMaximized(true);
+      } else if (isNativeFsActiveRef.current) {
+        isNativeFsActiveRef.current = false;
+        setIsMaximized(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      if (shellRef.current && document.fullscreenElement === shellRef.current) {
+        void document.exitFullscreen?.().catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMaximized) return undefined;
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMaximized(false);
+        if (shellRef.current && document.fullscreenElement === shellRef.current) {
+          void document.exitFullscreen?.().catch(() => {});
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMaximized]);
+
+  const handleToggleMaximize = async () => {
+    if (isMaximized) {
+      setIsMaximized(false);
+      if (shellRef.current && document.fullscreenElement === shellRef.current) {
+        await document.exitFullscreen?.().catch(() => {});
+      }
+      return;
+    }
+    setIsMaximized(true);
+    if (shellRef.current && typeof shellRef.current.requestFullscreen === 'function') {
+      await shellRef.current.requestFullscreen().catch(() => {});
+    }
+  };
 
   useEffect(() => {
     if (audioOnlyMode && room?.localParticipant) {
@@ -144,14 +207,50 @@ export function LiveKitStageContent({
         ? 'Reconnecting'
         : 'Connecting';
 
+  const layoutContext = useMaybeLayoutContext();
+  const pinnedTracks = usePinnedTracks(layoutContext);
+  const rawFocusTrack = pinnedTracks[0];
+  const activeFocusTrack = rawFocusTrack
+    ? tracks.find((t) => isEqualTrackRef(t, rawFocusTrack)) ?? null
+    : null;
+  const carouselTracks = activeFocusTrack
+    ? tracks.filter((track) => !isEqualTrackRef(track, activeFocusTrack))
+    : [];
+
+  const activeScreenShare = tracks
+    .filter(isTrackReference)
+    .find((t) => t.publication.source === Track.Source.ScreenShare && t.publication.isSubscribed);
+
+  useEffect(() => {
+    if (!layoutContext?.pin.dispatch) return;
+    if (rawFocusTrack && !activeFocusTrack) {
+      layoutContext.pin.dispatch({ msg: 'clear_pin' });
+    }
+  }, [rawFocusTrack, activeFocusTrack, layoutContext]);
+
+  useEffect(() => {
+    if (!layoutContext?.pin.dispatch) return;
+    const shareSid = activeScreenShare?.publication.trackSid ?? null;
+    if (shareSid && lastAutoScreenShareSidRef.current !== shareSid) {
+      lastAutoScreenShareSidRef.current = shareSid;
+      layoutContext.pin.dispatch({ msg: 'set_pin', trackReference: activeScreenShare! });
+    } else if (!shareSid && lastAutoScreenShareSidRef.current) {
+      lastAutoScreenShareSidRef.current = null;
+      layoutContext.pin.dispatch({ msg: 'clear_pin' });
+    }
+  }, [activeScreenShare, layoutContext]);
+
   const hasScreenShare = tracks.some((t) => t.source === Track.Source.ScreenShare);
-  const isSoloStage = !audioOnlyMode && !hasScreenShare && participants.length <= 1;
+  const isSoloStage = !audioOnlyMode && !hasScreenShare && !activeFocusTrack && participants.length <= 1;
   const rallyId = joinData.meeting.rallyId;
   const inRouter = useInRouterContext();
 
   return (
     <section className="card" aria-label="Live meeting room">
-      <div className="lk-rally-shell">
+      <div
+        ref={shellRef}
+        className={`lk-rally-shell${isMaximized ? ' is-maximized' : ''}`}
+      >
         <div className="lk-rally-topbar">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -197,8 +296,27 @@ export function LiveKitStageContent({
                 </>
               ) : (
                 <>
-                  <Maximize2 size={15} aria-hidden="true" />
+                  <Columns2 size={15} aria-hidden="true" />
                   <span>Theater View</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm lk-maximize-toggle"
+              onClick={() => void handleToggleMaximize()}
+              aria-pressed={isMaximized}
+              title={isMaximized ? 'Exit maximized view (Esc)' : 'Maximize meeting view'}
+            >
+              {isMaximized ? (
+                <>
+                  <Minimize2 size={15} aria-hidden="true" />
+                  <span>Exit Maximize</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 size={15} aria-hidden="true" />
+                  <span>Maximize</span>
                 </>
               )}
             </button>
@@ -301,12 +419,25 @@ export function LiveKitStageContent({
               <div
                 className={`lk-video-stage${isSoloStage ? ' is-solo' : ''}${
                   hasScreenShare ? ' is-presenting' : ''
-                }`}
+                }${activeFocusTrack ? ' is-focused' : ''}`}
                 data-lk-theme="default"
               >
-                <GridLayout tracks={tracks}>
-                  <ParticipantTile />
-                </GridLayout>
+                {activeFocusTrack ? (
+                  carouselTracks.length > 0 ? (
+                    <FocusLayoutContainer>
+                      <CarouselLayout tracks={carouselTracks}>
+                        <ParticipantTile />
+                      </CarouselLayout>
+                      <FocusLayout trackRef={activeFocusTrack} />
+                    </FocusLayoutContainer>
+                  ) : (
+                    <FocusLayout trackRef={activeFocusTrack} />
+                  )
+                ) : (
+                  <GridLayout tracks={tracks}>
+                    <ParticipantTile />
+                  </GridLayout>
+                )}
               </div>
             )}
 

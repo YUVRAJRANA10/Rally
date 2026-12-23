@@ -1,16 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Lock, Menu } from 'lucide-react';
+import { Client } from '@stomp/stompjs';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CheckSquare,
+  FolderOpen,
+  LayoutGrid,
+  Lock,
+  Menu,
+  MessageSquare,
+  Video,
+} from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router';
-import { ApiError } from '../api/client';
-import { fetchChatUnreadCount, fetchRallyMeetings, fetchWorkspaceOverview } from '../api/endpoints';
-import type { WorkspaceOverviewResponse } from '../api/types';
+import { API_BASE_URL, ApiError, refreshSessionCookies } from '../api/client';
+import {
+  fetchChatUnreadCount,
+  fetchDiscordStatus,
+  fetchRallyMeetings,
+  fetchWorkspaceOverview,
+} from '../api/endpoints';
+import type { MeetingStatusEvent, WorkspaceOverviewResponse } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { DiscordIcon, GitHubIcon } from '../components/BrandIcons';
 import { CategoryChip, RallyStatusChip, RecruitmentChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { MobileDrawer, type NavItem } from '../components/MobileDrawer';
 import { RallyLogo } from '../components/RallyLogo';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
+import { buildStompWebSocketUrl } from '../utils/websocket';
 
 interface WorkspaceLocationState {
   flashNotice?: string;
@@ -29,6 +47,7 @@ export function WorkspaceLayout() {
   const { isAuthenticated, isInitializing } = useAuth();
   const { activeCall } = useMeetingSession();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
@@ -64,32 +83,111 @@ export function WorkspaceLayout() {
     queryFn: ({ signal }) => fetchRallyMeetings(rallyId, signal),
     enabled: Boolean(rallyId) && overviewQuery.isSuccess,
     staleTime: 10_000,
-    refetchInterval: (query) => (query.state.data?.activeMeeting ? 15_000 : false),
+    refetchInterval: (query) => (query.state.data?.activeMeeting ? 15_000 : 30_000),
     retry: false,
   });
 
+  const discordStatusQuery = useQuery({
+    queryKey: ['discord-status', rallyId],
+    queryFn: ({ signal }) => fetchDiscordStatus(rallyId, signal),
+    enabled: Boolean(rallyId) && overviewQuery.isSuccess,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (!rallyId || !overviewQuery.isSuccess) return undefined;
+    let active = true;
+    const client = new Client({
+      brokerURL: buildStompWebSocketUrl(API_BASE_URL),
+      reconnectDelay: 5000,
+      heartbeatIncoming: 15000,
+      heartbeatOutgoing: 15000,
+      beforeConnect: async () => {
+        try {
+          await refreshSessionCookies();
+        } catch {
+          // Handshake/REST guards handle expired sessions
+        }
+      },
+      onConnect: () => {
+        if (!active) return;
+        client.subscribe(`/topic/rally.${rallyId}.meetings`, (frame) => {
+          if (!active) return;
+          try {
+            JSON.parse(frame.body) as MeetingStatusEvent;
+            queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rallyId] });
+            queryClient.invalidateQueries({ queryKey: ['workspace-overview', rallyId] });
+          } catch {
+            // Ignore malformed event
+          }
+        });
+      },
+    });
+    client.activate();
+
+    return () => {
+      active = false;
+      void client.deactivate();
+    };
+  }, [rallyId, overviewQuery.isSuccess, queryClient]);
+
   const unreadChatCount = unreadChatQuery.data?.unreadCount ?? 0;
-  const hasLiveMeeting = activeCall?.rallyId === rallyId || Boolean(meetingsQuery.data?.activeMeeting);
+  const activeWorkspaceMeeting = meetingsQuery.data?.activeMeeting ?? null;
+  const hasLiveMeeting = activeCall?.rallyId === rallyId || Boolean(activeWorkspaceMeeting);
+  const showLiveMeetingBanner =
+    Boolean(activeWorkspaceMeeting) &&
+    activeCall?.rallyId !== rallyId &&
+    !location.pathname.endsWith('/meetings');
   const hasGithubRepo = Boolean(overviewQuery.data?.rally.githubRepoUrl);
+  const hasDiscordSync = Boolean(
+    discordStatusQuery.data?.configured && discordStatusQuery.data?.enabled
+  );
 
   const workspaceTabs: NavItem[] = useMemo(
     () => [
-      { to: `/rallies/${rallyId}/workspace`, label: 'Overview', end: true },
-      { to: `/rallies/${rallyId}/workspace/tasks`, label: 'Tasks' },
-      { to: `/rallies/${rallyId}/workspace/resources`, label: 'Resources' },
+      {
+        to: `/rallies/${rallyId}/workspace`,
+        label: 'Overview',
+        end: true,
+        icon: <LayoutGrid size={15} aria-hidden="true" />,
+      },
+      {
+        to: `/rallies/${rallyId}/workspace/tasks`,
+        label: 'Tasks',
+        icon: <CheckSquare size={15} aria-hidden="true" />,
+      },
+      {
+        to: `/rallies/${rallyId}/workspace/resources`,
+        label: 'Resources',
+        icon: <FolderOpen size={15} aria-hidden="true" />,
+      },
       {
         to: `/rallies/${rallyId}/workspace/github`,
         label: 'GitHub',
-        badgeLabel: hasGithubRepo ? 'Repo' : undefined,
+        icon: <GitHubIcon size={15} />,
+        badgeLabel: hasGithubRepo ? 'Linked' : undefined,
       },
-      { to: `/rallies/${rallyId}/workspace/chat`, label: 'Chat', badge: unreadChatCount },
+      {
+        to: `/rallies/${rallyId}/workspace/discord`,
+        label: 'Discord',
+        icon: <DiscordIcon size={15} />,
+        badgeLabel: hasDiscordSync ? 'On' : undefined,
+      },
+      {
+        to: `/rallies/${rallyId}/workspace/chat`,
+        label: 'Chat',
+        icon: <MessageSquare size={15} aria-hidden="true" />,
+        badge: unreadChatCount,
+      },
       {
         to: `/rallies/${rallyId}/workspace/meetings`,
         label: 'Meetings',
+        icon: <Video size={15} aria-hidden="true" />,
         badgeLabel: hasLiveMeeting ? 'Live' : undefined,
       },
     ],
-    [rallyId, unreadChatCount, hasLiveMeeting, hasGithubRepo]
+    [rallyId, unreadChatCount, hasLiveMeeting, hasGithubRepo, hasDiscordSync]
   );
 
   if (isInitializing || overviewQuery.isPending) {
@@ -225,7 +323,8 @@ export function WorkspaceLayout() {
             end={tab.end}
             className={({ isActive }) => (isActive ? 'ws-tab active' : 'ws-tab')}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+              {tab.icon}
               <span>{tab.label}</span>
               {typeof tab.badge === 'number' && tab.badge > 0 && (
                 <span className="nav-badge" aria-label={`${tab.badge} unread messages`}>
@@ -233,9 +332,11 @@ export function WorkspaceLayout() {
                 </span>
               )}
               {tab.badgeLabel && (
-                <span className="chip chip-success" style={{ padding: '2px 8px', fontSize: 11 }}>
-                  {tab.badgeLabel}
-                </span>
+                <span
+                  className={`ws-tab-dot${tab.badgeLabel === 'Live' ? ' is-live' : ''}`}
+                  aria-label={tab.badgeLabel}
+                  title={tab.badgeLabel}
+                />
               )}
             </span>
           </NavLink>
@@ -273,6 +374,25 @@ export function WorkspaceLayout() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {showLiveMeetingBanner && activeWorkspaceMeeting && (
+        <div className="alert alert-info ws-live-meeting-banner" role="status" style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span className="status-inline-live">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              Live Meeting
+            </span>
+            <span>
+              <strong>{activeWorkspaceMeeting.title || 'Team Sync'}</strong> started by{' '}
+              {activeWorkspaceMeeting.createdByDisplayName}.
+            </span>
+          </div>
+          <Link to={`/rallies/${rally.id}/workspace/meetings`} className="btn btn-primary btn-sm">
+            <Video size={14} aria-hidden="true" />
+            <span>Join Meeting</span>
+          </Link>
         </div>
       )}
 

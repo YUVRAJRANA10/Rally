@@ -288,3 +288,55 @@ export function localDateTimeInputToIso(localValue: string): string | null {
   if (Number.isNaN(parsed.getTime())) return null;
   return parsed.toISOString();
 }
+
+export type WeekdayCode = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
+
+export const WEEKDAY_OPTIONS: Array<{ value: WeekdayCode; shortLabel: string; label: string }> = [
+  { value: 'MON', shortLabel: 'Mon', label: 'Monday' },
+  { value: 'TUE', shortLabel: 'Tue', label: 'Tuesday' },
+  { value: 'WED', shortLabel: 'Wed', label: 'Wednesday' },
+  { value: 'THU', shortLabel: 'Thu', label: 'Thursday' },
+  { value: 'FRI', shortLabel: 'Fri', label: 'Friday' },
+  { value: 'SAT', shortLabel: 'Sat', label: 'Saturday' },
+  { value: 'SUN', shortLabel: 'Sun', label: 'Sunday' },
+];
+
+export const WEEKDAY_PRESETS: Array<{ label: string; days: WeekdayCode[] }> = [
+  { label: 'Weekdays', days: ['MON', 'TUE', 'WED', 'THU', 'FRI'] },
+  { label: 'Weekends', days: ['SAT', 'SUN'] },
+  { label: 'Every day', days: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] },
+  { label: 'Clear', days: [] },
+];
+
+export function sortWeekdays(days: string[] | null | undefined): WeekdayCode[] {
+  if (!days || days.length === 0) return [];
+  const normalized = new Set(days.map((d) => d.trim().toUpperCase()));
+  return WEEKDAY_OPTIONS.map((w) => w.value).filter((code) => normalized.has(code));
+}
+
+export function formatWeekdaySummary(days: string[] | null | undefined): string {
+  const sorted = sortWeekdays(days);
+  if (sorted.length === 0) return 'No specific days set';
+  if (sorted.length === 7) return 'Available every day';
+  if (
+    sorted.length === 5 &&
+    sorted.every((d, i) => d === WEEKDAY_OPTIONS[i].value)
+  ) {
+    return 'Mon – Fri (Weekdays)';
+  }
+  if (sorted.length === 2 && sorted[0] === 'SAT' && sorted[1] === 'SUN') {
+    return 'Sat & Sun (Weekends)';
+  }
+  return sorted
+    .map((code) => WEEKDAY_OPTIONS.find((w) => w.value === code)?.shortLabel ?? code)
+    .join(', ');
+}
+
+/**
+ * Identifies Rally's managed Cloudinary upload URLs so the UI never prints raw
+ * storage paths or bucket credentials in visible text fields.
+ */
+export function isCloudinaryUrl(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  return /^https?:\/\/res\.cloudinary\.com\//i.test(raw.trim());
+}

@@ -1,22 +1,47 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Client } from '@stomp/stompjs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Headphones, Mic, PhoneOff, Video } from 'lucide-react';
+import {
+  Calendar,
+  CalendarPlus,
+  Clock,
+  Download,
+  ExternalLink,
+  Headphones,
+  Mail,
+  Mic,
+  PhoneOff,
+  Play,
+  Trash2,
+  Video,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { API_BASE_URL, refreshSessionCookies } from '../api/client';
 import {
+  cancelScheduledMeeting,
+  createScheduledMeeting,
   endRallyMeeting,
   fetchRallyMeetings,
+  fetchScheduledMeetings,
   joinRallyMeeting,
   startRallyMeeting,
+  startScheduledMeetingNow,
 } from '../api/endpoints';
 import type { JoinMeetingResponse, MeetingStatusEvent } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
+import { GoogleCalendarIcon } from '../components/BrandIcons';
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { useWorkspaceOverview } from '../layouts/WorkspaceLayout';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
-import { MEETING_TOPIC_PRESETS, formatDateTimeShort } from '../utils/formatters';
+import { buildGoogleCalendarUrl, downloadCalendarIcs } from '../utils/calendarLinks';
+import {
+  MEETING_TOPIC_PRESETS,
+  formatDateTimeShort,
+  isoToLocalDateTimeInput,
+  localDateTimeInputToIso,
+} from '../utils/formatters';
 import { buildStompWebSocketUrl } from '../utils/websocket';
 
 function formatDuration(startedAt: string, endedAt: string | null): string {
@@ -37,6 +62,7 @@ export function WorkspaceMeetingsPage() {
   const { overview } = useWorkspaceOverview();
   const queryClient = useQueryClient();
   const { rally } = overview;
+  const { emailDeliveryConfigured } = useAuth();
   const {
     activeCall,
     callNotice,
@@ -51,10 +77,22 @@ export function WorkspaceMeetingsPage() {
   const [micOnPref, setMicOnPref] = useState(true);
   const [cameraOnPref, setCameraOnPref] = useState(false);
 
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [schedTitle, setSchedTitle] = useState('');
+  const [schedAtInput, setSchedAtInput] = useState('');
+  const [schedDuration, setSchedDuration] = useState('30');
+  const [schedNotes, setSchedNotes] = useState('');
+  const [schedNotifyEmail, setSchedNotifyEmail] = useState(true);
+  const [schedFormError, setSchedFormError] = useState<string | null>(null);
+  const [confirmCancelScheduledId, setConfirmCancelScheduledId] = useState<string | null>(null);
+
   const [localNotice, setLocalNotice] = useState<string | null>(null);
   const [confirmEndLobby, setConfirmEndLobby] = useState(false);
   const [pendingSwitchAction, setPendingSwitchAction] = useState<
-    { kind: 'start' } | { kind: 'join'; meetingId: string } | null
+    | { kind: 'start' }
+    | { kind: 'join'; meetingId: string }
+    | { kind: 'scheduled'; scheduledId: string }
+    | null
   >(null);
   const [stageSlotEl, setStageSlotEl] = useState<HTMLDivElement | null>(null);
 
@@ -76,6 +114,11 @@ export function WorkspaceMeetingsPage() {
     queryFn: ({ signal }) => fetchRallyMeetings(rally.id, signal),
     refetchInterval: (query) =>
       query.state.data?.activeMeeting && !isInThisRallyCall ? 10_000 : false,
+  });
+
+  const scheduledQuery = useQuery({
+    queryKey: ['workspace-scheduled-meetings', rally.id],
+    queryFn: ({ signal }) => fetchScheduledMeetings(rally.id, signal),
   });
 
   useEffect(() => {
@@ -123,6 +166,7 @@ export function WorkspaceMeetingsPage() {
 
   const invalidateMeetingQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['workspace-meetings', rally.id] });
+    queryClient.invalidateQueries({ queryKey: ['workspace-scheduled-meetings', rally.id] });
     queryClient.invalidateQueries({ queryKey: ['workspace-overview', rally.id] });
   };
 
@@ -175,6 +219,100 @@ export function WorkspaceMeetingsPage() {
     },
   });
 
+  const scheduleMutation = useMutation({
+    mutationFn: () => {
+      const iso = localDateTimeInputToIso(schedAtInput);
+      if (!iso) {
+        throw new Error('Choose a valid meeting date and time.');
+      }
+      return createScheduledMeeting(rally.id, {
+        title: schedTitle.trim(),
+        notes: schedNotes.trim() || null,
+        scheduledAt: iso,
+        durationMinutes: Number(schedDuration) || 30,
+        notifyByEmail: schedNotifyEmail,
+      });
+    },
+    onMutate: () => {
+      setLocalNotice(null);
+      setSchedFormError(null);
+    },
+    onSuccess: (created) => {
+      setSchedTitle('');
+      setSchedAtInput('');
+      setSchedNotes('');
+      setSchedDuration('30');
+      setShowScheduleForm(false);
+      setLocalNotice(
+        `Scheduled "${created.title}" for ${formatDateTimeShort(created.scheduledAt)}. Calendar links are ready below.`
+      );
+      invalidateMeetingQueries();
+    },
+    onError: (err) => {
+      setSchedFormError(err instanceof Error ? err.message : 'Could not schedule meeting.');
+    },
+  });
+
+  const startScheduledMutation = useMutation({
+    mutationFn: (scheduledId: string) => startScheduledMeetingNow(rally.id, scheduledId),
+    onMutate: () => {
+      setLocalNotice(null);
+      clearCallNotice();
+    },
+    onSuccess: (joined) => {
+      setPendingSwitchAction(null);
+      enterCall(joined);
+    },
+  });
+
+  const cancelScheduledMutation = useMutation({
+    mutationFn: (scheduledId: string) => cancelScheduledMeeting(rally.id, scheduledId),
+    onMutate: () => {
+      setLocalNotice(null);
+    },
+    onSuccess: () => {
+      setConfirmCancelScheduledId(null);
+      setLocalNotice('Scheduled meeting cancelled.');
+      invalidateMeetingQueries();
+    },
+  });
+
+  const applySchedulePresetTime = (offsetHours: number, fixedHourLocal?: number) => {
+    const target = new Date();
+    if (fixedHourLocal !== undefined) {
+      target.setDate(target.getDate() + 1);
+      target.setHours(fixedHourLocal, 0, 0, 0);
+    } else {
+      target.setTime(target.getTime() + offsetHours * 3600_000);
+      target.setMinutes(Math.ceil(target.getMinutes() / 15) * 15, 0, 0);
+    }
+    setSchedAtInput(isoToLocalDateTimeInput(target.toISOString()));
+    setSchedFormError(null);
+  };
+
+  const handleScheduleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = schedTitle.trim();
+    if (trimmed.length < 2 || trimmed.length > 140) {
+      setSchedFormError('Enter a meeting title between 2 and 140 characters.');
+      return;
+    }
+    const iso = localDateTimeInputToIso(schedAtInput);
+    if (!iso || new Date(iso).getTime() <= Date.now() - 60_000) {
+      setSchedFormError('Pick a future date and time for this scheduled meeting.');
+      return;
+    }
+    scheduleMutation.mutate();
+  };
+
+  const handleStartScheduledClick = (scheduledId: string) => {
+    if (isInOtherRallyCall) {
+      setPendingSwitchAction({ kind: 'scheduled', scheduledId });
+      return;
+    }
+    startScheduledMutation.mutate(scheduledId);
+  };
+
   const handleStartSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (isInOtherRallyCall) {
@@ -197,6 +335,8 @@ export function WorkspaceMeetingsPage() {
     leaveCall();
     if (pendingSwitchAction.kind === 'start') {
       startMutation.mutate();
+    } else if (pendingSwitchAction.kind === 'scheduled') {
+      startScheduledMutation.mutate(pendingSwitchAction.scheduledId);
     } else {
       joinMutation.mutate(pendingSwitchAction.meetingId);
     }
@@ -206,9 +346,15 @@ export function WorkspaceMeetingsPage() {
   const activeMeeting = data?.activeMeeting ?? null;
   const livekitConfigured = data?.livekitConfigured ?? false;
   const history = data?.history ?? [];
+  const scheduledMeetings = scheduledQuery.data ?? [];
   const liveParticipants = data?.liveParticipants ?? [];
   const isReadOnlyRally = rally.status === 'CANCELLED' || rally.status === 'ARCHIVED';
-  const mutationError = startMutation.error || joinMutation.error || endMutation.error;
+  const mutationError =
+    startMutation.error ||
+    joinMutation.error ||
+    endMutation.error ||
+    startScheduledMutation.error ||
+    cancelScheduledMutation.error;
   const visibleNotice = localNotice ?? callNotice;
 
   const autoCloseMs =
@@ -484,7 +630,7 @@ export function WorkspaceMeetingsPage() {
         <section className="card" aria-label="Start a team meeting">
           <div className="card-head">
             <h2 className="section-h2">Start a Team Meeting</h2>
-            <span className="mono-meta">HD AUDIO &amp; VIDEO · STAYS ACTIVE ACROSS TABS</span>
+            <span className="mono-meta">Audio &amp; video · Stays active across tabs</span>
           </div>
 
           {isReadOnlyRally ? (
@@ -570,6 +716,313 @@ export function WorkspaceMeetingsPage() {
           )}
         </section>
       )}
+
+      <section className="card" aria-label="Upcoming scheduled meetings">
+        <div className="card-head">
+          <div>
+            <h2 className="section-h2" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+              <Calendar size={17} aria-hidden="true" />
+              <span>Upcoming Scheduled Meetings</span>
+            </h2>
+            <p className="field-hint">
+              Plan calls ahead, notify teammates by email + in-app alert, and add sessions straight to Google Calendar or Apple/Outlook via <code>.ics</code>.
+            </p>
+          </div>
+          {!isReadOnlyRally && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setShowScheduleForm((prev) => !prev);
+                setSchedFormError(null);
+              }}
+            >
+              <CalendarPlus size={14} aria-hidden="true" />
+              <span>{showScheduleForm ? 'Close Scheduler' : 'Schedule Meeting'}</span>
+            </button>
+          )}
+        </div>
+
+        {showScheduleForm && !isReadOnlyRally && (
+          <form
+            onSubmit={handleScheduleSubmit}
+            noValidate
+            className="callout-inset"
+            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          >
+            {schedFormError && (
+              <ErrorBanner title="Could not schedule meeting" message={schedFormError} />
+            )}
+
+            <div className="field">
+              <label className="field-label" htmlFor="sched-meeting-title">
+                Scheduled Meeting Topic
+              </label>
+              <div className="preset-chips-row" aria-label="Topic suggestions">
+                {MEETING_TOPIC_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={`preset-chip-btn${schedTitle.trim() === preset ? ' is-selected' : ''}`}
+                    onClick={() => setSchedTitle(preset)}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <input
+                id="sched-meeting-title"
+                type="text"
+                maxLength={140}
+                className="control"
+                placeholder="e.g., Architecture Review & Milestone Planning"
+                value={schedTitle}
+                onChange={(e) => setSchedTitle(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid-2">
+              <div className="field">
+                <label className="field-label" htmlFor="sched-meeting-time">
+                  Date &amp; Time (Your Local Time)
+                </label>
+                <div className="preset-chips-row" style={{ marginBottom: 4 }}>
+                  <button
+                    type="button"
+                    className="preset-chip-btn"
+                    onClick={() => applySchedulePresetTime(1)}
+                  >
+                    In 1 hour
+                  </button>
+                  <button
+                    type="button"
+                    className="preset-chip-btn"
+                    onClick={() => applySchedulePresetTime(0, 10)}
+                  >
+                    Tomorrow 10:00 AM
+                  </button>
+                  <button
+                    type="button"
+                    className="preset-chip-btn"
+                    onClick={() => applySchedulePresetTime(0, 19)}
+                  >
+                    Tomorrow 7:00 PM
+                  </button>
+                </div>
+                <input
+                  id="sched-meeting-time"
+                  type="datetime-local"
+                  className="control"
+                  value={schedAtInput}
+                  onChange={(e) => setSchedAtInput(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="sched-meeting-duration">
+                  Duration
+                </label>
+                <select
+                  id="sched-meeting-duration"
+                  className="control"
+                  value={schedDuration}
+                  onChange={(e) => setSchedDuration(e.target.value)}
+                >
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">60 minutes</option>
+                  <option value="90">90 minutes</option>
+                  <option value="120">2 hours</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="sched-meeting-notes">
+                Agenda / Notes (optional)
+              </label>
+              <textarea
+                id="sched-meeting-notes"
+                rows={2}
+                maxLength={1000}
+                className="control"
+                placeholder="Topics to cover, links to review beforehand..."
+                value={schedNotes}
+                onChange={(e) => setSchedNotes(e.target.value)}
+              />
+            </div>
+
+            <label className="meet-pref-check">
+              <input
+                type="checkbox"
+                checked={schedNotifyEmail}
+                onChange={(e) => setSchedNotifyEmail(e.target.checked)}
+              />
+              <Mail size={14} aria-hidden="true" />
+              <span>
+                Send calendar email invites (.ics) to active teammates
+              </span>
+            </label>
+            {emailDeliveryConfigured === false && (
+              <span className="field-hint" style={{ fontSize: 12.5 }}>
+                In-app and Discord alerts will be delivered; email invites apply once mail delivery is active.
+              </span>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={scheduleMutation.isPending}
+              >
+                <CalendarPlus size={14} aria-hidden="true" />
+                <span>{scheduleMutation.isPending ? 'Scheduling...' : 'Confirm & Notify Team'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowScheduleForm(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {scheduledQuery.isPending ? (
+          <div className="skeleton" style={{ width: '100%', height: 64 }} />
+        ) : scheduledMeetings.length === 0 ? (
+          <EmptyState
+            title="No upcoming meetings scheduled"
+            description="Schedule your next team sync so builders receive email invites and one-click calendar links."
+          />
+        ) : (
+          <div className="scheduled-meeting-list">
+            {scheduledMeetings.map((item) => {
+              const meetingsPageUrl = `${window.location.origin}/rallies/${rally.id}/workspace/meetings`;
+              const calendarSpec = {
+                uid: item.id,
+                title: `${rally.title}: ${item.title}`,
+                description: item.notes
+                  ? `${item.notes}\n\nJoin Rally Meeting Room: ${meetingsPageUrl}`
+                  : `Join Rally Meeting Room: ${meetingsPageUrl}`,
+                location: meetingsPageUrl,
+                startAt: item.scheduledAt,
+                durationMinutes: item.durationMinutes,
+              };
+              const gcalUrl = buildGoogleCalendarUrl(calendarSpec);
+              const isConfirmingCancel = confirmCancelScheduledId === item.id;
+              const isStartingThis =
+                startScheduledMutation.isPending && startScheduledMutation.variables === item.id;
+
+              return (
+                <article key={item.id} className="scheduled-meeting-card">
+                  <div className="scheduled-meeting-head">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <strong style={{ fontSize: 15.5 }}>{item.title}</strong>
+                        <span className="chip chip-evergreen" style={{ fontSize: 11 }}>
+                          {item.durationMinutes} min
+                        </span>
+                      </div>
+                      <div className="mono-meta" style={{ marginTop: 4 }}>
+                        {formatDateTimeShort(item.scheduledAt)} · Organized by{' '}
+                        <BuilderIdentityLink
+                          userId={item.createdBy}
+                          displayName={item.createdByDisplayName}
+                          username={item.createdByUsername}
+                        />
+                      </div>
+                    </div>
+
+                    {!isReadOnlyRally && !activeMeeting && livekitConfigured && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={isStartingThis}
+                        onClick={() => handleStartScheduledClick(item.id)}
+                      >
+                        <Play size={13} aria-hidden="true" />
+                        <span>{isStartingThis ? 'Starting...' : 'Start Now'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {item.notes && (
+                    <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', whiteSpace: 'pre-line' }}>
+                      {item.notes}
+                    </p>
+                  )}
+
+                  <div className="scheduled-meeting-actions">
+                    <a
+                      href={gcalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-sm"
+                    >
+                      <GoogleCalendarIcon size={14} />
+                      <span>Add to Google Calendar</span>
+                      <ExternalLink size={11} aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() =>
+                        downloadCalendarIcs(
+                          calendarSpec,
+                          `rally-meeting-${item.id.slice(0, 8)}.ics`
+                        )
+                      }
+                    >
+                      <Download size={13} aria-hidden="true" />
+                      <span>Download .ics</span>
+                    </button>
+                    {item.canManage && !isReadOnlyRally && !isConfirmingCancel && (
+                      <button
+                        type="button"
+                        className="btn-text"
+                        style={{ color: 'var(--destructive)' }}
+                        onClick={() => setConfirmCancelScheduledId(item.id)}
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                        <span>Cancel</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {isConfirmingCancel && (
+                    <div className="confirm-box" role="alert">
+                      <span className="confirm-text">Cancel this scheduled meeting?</span>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={cancelScheduledMutation.isPending}
+                          onClick={() => setConfirmCancelScheduledId(null)}
+                        >
+                          Keep
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-destructive-outline btn-sm"
+                          disabled={cancelScheduledMutation.isPending}
+                          onClick={() => cancelScheduledMutation.mutate(item.id)}
+                        >
+                          {cancelScheduledMutation.isPending ? 'Cancelling...' : 'Confirm Cancel'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="card" aria-label="Meeting history">
         <div className="card-head">

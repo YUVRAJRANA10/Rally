@@ -1,5 +1,6 @@
 package com.rally.recruitment.service;
 
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.service.MembershipService;
 import com.rally.notification.domain.NotificationType;
 import com.rally.notification.service.NotificationService;
@@ -43,6 +44,7 @@ public class InvitationService {
     private final ProfileService profileService;
     private final NotificationService notificationService;
     private final ActivityService activityService;
+    private final DiscordWebhookService discordWebhookService;
 
     public InvitationService(
             InvitationRepository invitationRepository,
@@ -51,7 +53,8 @@ public class InvitationService {
             MembershipService membershipService,
             ProfileService profileService,
             NotificationService notificationService,
-            ActivityService activityService) {
+            ActivityService activityService,
+            DiscordWebhookService discordWebhookService) {
         this.invitationRepository = invitationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
@@ -59,6 +62,7 @@ public class InvitationService {
         this.profileService = profileService;
         this.notificationService = notificationService;
         this.activityService = activityService;
+        this.discordWebhookService = discordWebhookService;
     }
 
     @Transactional
@@ -173,6 +177,7 @@ public class InvitationService {
                 memberName + " joined the rally",
                 Map.of("source", "INVITATION", "invitationId", saved.getId().toString())
         );
+        discordWebhookService.notifyMemberJoined(rallyId, rally.getTitle(), memberName, "Direct invitation");
 
         return toResponse(saved);
     }

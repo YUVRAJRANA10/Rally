@@ -31,6 +31,9 @@ export const WORKSPACE_RESOURCE_ACCEPT =
 export interface UploadedImageResult {
   secureUrl: string;
   publicId: string;
+  resourceType?: string;
+  format?: string;
+  bytes?: number;
   width?: number;
   height?: number;
 }
@@ -70,6 +73,9 @@ async function performSignedCloudinaryUpload(
   if (sig.useFilename) {
     formData.append('use_filename', 'true');
   }
+  if (sig.deliveryType) {
+    formData.append('type', sig.deliveryType);
+  }
 
   const response = await fetch(sig.uploadUrl, {
     method: 'POST',
@@ -79,18 +85,24 @@ async function performSignedCloudinaryUpload(
   const data = (await response.json().catch(() => null)) as {
     secure_url?: string;
     public_id?: string;
+    resource_type?: string;
+    format?: string;
+    bytes?: number;
     width?: number;
     height?: number;
     error?: { message?: string };
   } | null;
 
-  if (!response.ok || !data?.secure_url) {
+  if (!response.ok || (!data?.secure_url && !data?.public_id)) {
     throw new Error(data?.error?.message || `${label} upload failed. Please try again.`);
   }
 
   return {
-    secureUrl: data.secure_url,
+    secureUrl: data.secure_url ?? '',
     publicId: data.public_id ?? '',
+    resourceType: data.resource_type,
+    format: data.format,
+    bytes: typeof data.bytes === 'number' ? data.bytes : file.size,
     width: data.width,
     height: data.height,
   };

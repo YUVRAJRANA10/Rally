@@ -13,6 +13,10 @@ public record ResourceResponse(
         String title,
         String url,
         String description,
-        Instant createdAt
+        Instant createdAt,
+        boolean isFile,
+        String fileName,
+        Long fileSizeBytes,
+        String downloadPath
 ) {
 }

@@ -1,18 +1,37 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { FolderGit2, Image as ImageIcon, Plus, Trash2, X } from 'lucide-react';
+import {
+  CheckSquare,
+  FolderGit2,
+  GitPullRequest,
+  GraduationCap,
+  Image as ImageIcon,
+  Plus,
+  Rocket,
+  Sparkles,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { ApiError } from '../api/client';
 import { createSkill } from '../api/endpoints';
-import type { CreateRallyRequest, RallyCategory, SkillResponse } from '../api/types';
+import type {
+  CreateRallyRequest,
+  RallyCategory,
+  SkillResponse,
+  TaskPriority,
+} from '../api/types';
 import { ErrorBanner } from './Feedback';
 import { ImageUploadButton } from './ImageUploadControl';
 import {
   CATEGORY_OPTIONS,
   ROLE_TITLE_PRESETS,
+  isCloudinaryUrl,
   isValidHttpUrl,
   isValidSkillKeyword,
   localDateTimeInputToIso,
   normalizeSkillKeyword,
 } from '../utils/formatters';
+import { KICKOFF_TEMPLATES, type KickoffTemplate } from '../utils/kickoffTemplates';
 
 export interface EditableOpenRole {
   clientId: string;
@@ -27,6 +46,13 @@ export interface EditableRallyMedia {
   clientId: string;
   imageUrl: string;
   caption: string;
+}
+
+export interface EditableStarterTask {
+  clientId: string;
+  title: string;
+  description: string;
+  priority: TaskPriority;
 }
 
 export interface RallyFormValues {
@@ -63,6 +89,7 @@ interface RallyFormProps {
 
 const MAX_ROLES = 15;
 const MAX_MEDIA_ITEMS = 5;
+const MAX_STARTER_TASKS = 10;
 const GITHUB_URL_OR_SLUG_RE =
   /^(?:https?:\/\/(?:www\.)?github\.com\/)?[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+(?:\.git)?\/?$/i;
 
@@ -101,8 +128,15 @@ export function RallyForm({
   const [githubRepoUrl, setGithubRepoUrl] = useState(initialValues.githubRepoUrl);
   const [mediaItems, setMediaItems] = useState<EditableRallyMedia[]>(initialValues.mediaItems);
   const [openRoles, setOpenRoles] = useState<EditableOpenRole[]>(initialValues.openRoles);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<KickoffTemplate['id']>('custom');
+  const [starterTasks, setStarterTasks] = useState<EditableStarterTask[]>([]);
+  const [templateNotice, setTemplateNotice] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [logoPreviewError, setLogoPreviewError] = useState(false);
+  const [showExternalLogoUrl, setShowExternalLogoUrl] = useState(() =>
+    Boolean(initialValues.logoUrl.trim() && !isCloudinaryUrl(initialValues.logoUrl))
+  );
+  const [expandedMediaUrlIds, setExpandedMediaUrlIds] = useState<Record<string, boolean>>({});
   const [localCreatedSkills, setLocalCreatedSkills] = useState<SkillResponse[]>([]);
   const [roleCustomSkillDrafts, setRoleCustomSkillDrafts] = useState<Record<string, string>>({});
   const [roleCustomSkillErrors, setRoleCustomSkillErrors] = useState<Record<string, string>>({});
@@ -123,9 +157,16 @@ export function RallyForm({
     setGithubRepoUrl(initialValues.githubRepoUrl);
     setMediaItems(initialValues.mediaItems);
     setOpenRoles(initialValues.openRoles);
+    setSelectedTemplateId('custom');
+    setStarterTasks([]);
+    setTemplateNotice(null);
     setFieldErrors({});
     setUploadError(null);
     setLogoPreviewError(false);
+    setShowExternalLogoUrl(
+      Boolean(initialValues.logoUrl.trim() && !isCloudinaryUrl(initialValues.logoUrl))
+    );
+    setExpandedMediaUrlIds({});
   }, [initialValues]);
 
   // Compute dirty state for Edit header indicator
@@ -318,6 +359,26 @@ export function RallyForm({
       }
     });
 
+    if (mode === 'create' && starterTasks.length > MAX_STARTER_TASKS) {
+      errors.starterTasks = `Cannot seed more than ${MAX_STARTER_TASKS} starter tasks.`;
+    }
+
+    if (mode === 'create') {
+      starterTasks.forEach((task, index) => {
+        const tTitle = task.title.trim();
+        const tDesc = task.description.trim();
+        if (!tTitle) {
+          errors[`starterTasks[${index}].title`] = 'Starter task title is required.';
+        } else if (tTitle.length < 2 || tTitle.length > 200) {
+          errors[`starterTasks[${index}].title`] = 'Starter task title must be 2–200 characters.';
+        }
+        if (tDesc.length > 5000) {
+          errors[`starterTasks[${index}].description`] =
+            'Starter task notes must not exceed 5000 characters.';
+        }
+      });
+    }
+
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -346,7 +407,98 @@ export function RallyForm({
         slotsTotal: Number(role.slotsTotal),
         requiredSkillIds: role.requiredSkillIds,
       })),
+      ...(mode === 'create'
+        ? {
+            starterTasks: starterTasks
+              .filter((t) => t.title.trim().length > 0)
+              .map((t) => ({
+                title: t.title.trim(),
+                description: t.description.trim() || null,
+                priority: t.priority,
+              })),
+          }
+        : {}),
     });
+  };
+
+  const applyKickoffTemplate = (template: KickoffTemplate) => {
+    if (mode !== 'create') return;
+    setSelectedTemplateId(template.id);
+    setCategory(template.category);
+    setMaxMembers(template.maxMembers);
+
+    const skillIdByLowerName = new Map<string, number>();
+    [...skills, ...localCreatedSkills].forEach((skill) => {
+      skillIdByLowerName.set(skill.name.toLowerCase(), skill.id);
+    });
+
+    const isDefaultOrEmptyDesc =
+      !description.trim() ||
+      KICKOFF_TEMPLATES.some((t) => t.descriptionTemplate.trim() === description.trim());
+    let preservedCustomDesc = false;
+    if (isDefaultOrEmptyDesc) {
+      setDescription(template.descriptionTemplate);
+    } else if (template.id !== 'custom') {
+      preservedCustomDesc = true;
+    }
+
+    setOpenRoles(
+      template.openRoles.map((role) => ({
+        clientId: makeClientRoleId(),
+        title: role.title,
+        description: role.description,
+        slotsTotal: role.slotsTotal,
+        slotsFilled: 0,
+        requiredSkillIds: role.suggestedSkills
+          .map((name) => skillIdByLowerName.get(name.toLowerCase()))
+          .filter((id): id is number => id !== undefined),
+      }))
+    );
+
+    setStarterTasks(
+      template.starterTasks.map((task) => ({
+        clientId: makeClientRoleId(),
+        title: task.title,
+        description: task.description,
+        priority: task.priority,
+      }))
+    );
+
+    setFieldErrors({});
+    if (template.id === 'custom') {
+      setTemplateNotice('Blank canvas selected — configure roles and starter tasks manually below.');
+    } else if (preservedCustomDesc) {
+      setTemplateNotice(
+        `Applied ${template.name} roles & ${template.starterTasks.length} starter tasks while keeping your custom description.`
+      );
+    } else {
+      setTemplateNotice(
+        `Applied ${template.name} kickoff template (${template.openRoles.length} roles, ${template.starterTasks.length} starter tasks). Edit anything below.`
+      );
+    }
+  };
+
+  const addStarterTask = () => {
+    if (mode !== 'create' || starterTasks.length >= MAX_STARTER_TASKS) return;
+    setStarterTasks((prev) => [
+      ...prev,
+      {
+        clientId: makeClientRoleId(),
+        title: '',
+        description: '',
+        priority: 'MEDIUM',
+      },
+    ]);
+  };
+
+  const removeStarterTask = (clientId: string) => {
+    setStarterTasks((prev) => prev.filter((t) => t.clientId !== clientId));
+  };
+
+  const updateStarterTask = (clientId: string, patch: Partial<EditableStarterTask>) => {
+    setStarterTasks((prev) =>
+      prev.map((t) => (t.clientId === clientId ? { ...t, ...patch } : t))
+    );
   };
 
   const addMediaUrlField = (presetUrl = '') => {
@@ -483,6 +635,73 @@ export function RallyForm({
           title={mode === 'create' ? 'Could not create Rally' : 'Could not save Rally changes'}
           message={serverError.message}
         />
+      )}
+
+      {mode === 'create' && (
+        <section className="card kickoff-template-card" aria-label="Kickoff template">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <h2 className="section-h2">Kickoff Template (optional)</h2>
+              <p className="field-hint">
+                Pick a starting playbook to prefill your description outline, open roles, and workspace starter tasks.
+              </p>
+            </div>
+            <span className="mono-meta">EDIT EVERYTHING BELOW</span>
+          </div>
+
+          <div className="kickoff-template-grid" role="group" aria-label="Kickoff templates">
+            {KICKOFF_TEMPLATES.map((tpl) => {
+              const selected = selectedTemplateId === tpl.id;
+              const Icon =
+                tpl.id === 'hackathon'
+                  ? Zap
+                  : tpl.id === 'startup'
+                    ? Rocket
+                    : tpl.id === 'academic'
+                      ? GraduationCap
+                      : tpl.id === 'open_source'
+                        ? GitPullRequest
+                        : Sparkles;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  aria-pressed={selected}
+                  className={`kickoff-template-btn${selected ? ' is-selected' : ''}`}
+                  onClick={() => applyKickoffTemplate(tpl)}
+                >
+                  <div className="kickoff-template-top">
+                    <span className="kickoff-template-icon">
+                      <Icon size={15} aria-hidden="true" />
+                    </span>
+                    <span className="kickoff-template-badge">{tpl.badge}</span>
+                  </div>
+                  <span className="kickoff-template-name">{tpl.name}</span>
+                  <span className="kickoff-template-blurb">{tpl.blurb}</span>
+                  <span className="kickoff-template-meta">
+                    {tpl.id === 'custom'
+                      ? 'Manual setup'
+                      : `${tpl.openRoles.length} roles · ${tpl.starterTasks.length} starter tasks`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {templateNotice && (
+            <div className="callout-inset" role="status">
+              <strong style={{ fontSize: 13 }}>{templateNotice}</strong>
+            </div>
+          )}
+        </section>
       )}
 
       {/* 1. Basics */}
@@ -718,53 +937,92 @@ export function RallyForm({
                 Project Logo
               </label>
               {!isArchived && (
-                <ImageUploadButton
-                  purpose="RALLY_LOGO"
-                  rallyId={rallyId}
-                  label="Upload Logo"
-                  onUploaded={(secureUrl) => {
-                    setLogoUrl(secureUrl);
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <ImageUploadButton
+                    purpose="RALLY_LOGO"
+                    rallyId={rallyId}
+                    label={logoUrl.trim() ? 'Change Logo' : 'Upload Logo'}
+                    onUploaded={(secureUrl) => {
+                      setLogoUrl(secureUrl);
+                      setLogoPreviewError(false);
+                      setShowExternalLogoUrl(false);
+                      setUploadError(null);
+                    }}
+                    onError={(msg) => setUploadError(msg)}
+                  />
+                  {logoUrl.trim() && (
+                    <button
+                      type="button"
+                      className="btn-text"
+                      style={{ color: 'var(--destructive-ink)', fontSize: 12.5 }}
+                      onClick={() => {
+                        setLogoUrl('');
+                        setLogoPreviewError(false);
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="photo-upload-surface">
+              <div className="photo-upload-main">
+                <div className="photo-upload-identity">
+                  {logoUrl.trim() && isValidHttpUrl(logoUrl.trim()) && !logoPreviewError ? (
+                    <img
+                      src={logoUrl.trim()}
+                      alt="Rally logo preview"
+                      className="rally-logo-thumb rally-logo-thumb-lg"
+                      onError={() => setLogoPreviewError(true)}
+                    />
+                  ) : (
+                    <span className="rally-logo-fallback rally-logo-thumb-lg" aria-hidden="true">
+                      <ImageIcon size={18} />
+                    </span>
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong style={{ fontSize: 13.5 }}>
+                      {logoUrl.trim()
+                        ? isCloudinaryUrl(logoUrl)
+                          ? 'Custom project logo uploaded'
+                          : 'External logo linked'
+                        : 'No logo uploaded yet'}
+                    </strong>
+                    <span className="field-hint">
+                      Shown on Discover cards, Rally Detail, and the Workspace header.
+                    </span>
+                  </div>
+                </div>
+                {!isArchived && (
+                  <button
+                    type="button"
+                    className="btn-text"
+                    style={{ fontSize: 12.5 }}
+                    aria-expanded={showExternalLogoUrl}
+                    onClick={() => setShowExternalLogoUrl((open) => !open)}
+                  >
+                    {showExternalLogoUrl ? 'Hide external URL' : 'Use external link'}
+                  </button>
+                )}
+              </div>
+              {(showExternalLogoUrl || Boolean(fieldErrors.logoUrl)) && (
+                <input
+                  id="rally-logo-url"
+                  type="url"
+                  maxLength={2048}
+                  disabled={isArchived}
+                  className={`control${fieldErrors.logoUrl ? ' is-error' : ''}`}
+                  placeholder="https://... external logo URL"
+                  value={isCloudinaryUrl(logoUrl) && !showExternalLogoUrl ? '' : logoUrl}
+                  onChange={(e) => {
+                    setLogoUrl(e.target.value);
                     setLogoPreviewError(false);
-                    setUploadError(null);
                   }}
-                  onError={(msg) => setUploadError(msg)}
                 />
               )}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              {logoUrl.trim() && isValidHttpUrl(logoUrl.trim()) && !logoPreviewError ? (
-                <img
-                  src={logoUrl.trim()}
-                  alt="Rally logo preview"
-                  className="rally-logo-thumb rally-logo-thumb-lg"
-                  onError={() => setLogoPreviewError(true)}
-                />
-              ) : (
-                <span className="rally-logo-fallback rally-logo-thumb-lg" aria-hidden="true">
-                  <ImageIcon size={18} />
-                </span>
-              )}
-              <input
-                id="rally-logo-url"
-                type="url"
-                maxLength={2048}
-                disabled={isArchived}
-                className={`control${fieldErrors.logoUrl ? ' is-error' : ''}`}
-                placeholder="https://... or click Upload Logo"
-                value={logoUrl}
-                onChange={(e) => {
-                  setLogoUrl(e.target.value);
-                  setLogoPreviewError(false);
-                }}
-              />
-            </div>
-            {fieldErrors.logoUrl ? (
-              <span className="field-error">{fieldErrors.logoUrl}</span>
-            ) : (
-              <span className="field-hint">
-                Shown on Discover cards, Rally Detail, and the Workspace header.
-              </span>
-            )}
+            {fieldErrors.logoUrl && <span className="field-error">{fieldErrors.logoUrl}</span>}
           </div>
 
           <div className="field">
@@ -864,32 +1122,58 @@ export function RallyForm({
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                        <span className="mono-meta">IMAGE #{idx + 1}</span>
-                        {!isArchived && (
-                          <button
-                            type="button"
-                            className="btn-text"
-                            style={{ color: 'var(--destructive-ink)' }}
-                            onClick={() => removeMediaItem(item.clientId)}
-                          >
-                            <Trash2 size={13} aria-hidden="true" />
-                            <span>Remove</span>
-                          </button>
-                        )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span className="mono-meta">IMAGE #{idx + 1}</span>
+                          {isCloudinaryUrl(item.imageUrl) && (
+                            <span className="chip chip-success">Uploaded image</span>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          {isCloudinaryUrl(item.imageUrl) && !isArchived && (
+                            <button
+                              type="button"
+                              className="btn-text"
+                              style={{ fontSize: 12 }}
+                              onClick={() =>
+                                setExpandedMediaUrlIds((prev) => ({
+                                  ...prev,
+                                  [item.clientId]: !prev[item.clientId],
+                                }))
+                              }
+                            >
+                              {expandedMediaUrlIds[item.clientId] ? 'Hide link' : 'Use external link'}
+                            </button>
+                          )}
+                          {!isArchived && (
+                            <button
+                              type="button"
+                              className="btn-text"
+                              style={{ color: 'var(--destructive-ink)' }}
+                              onClick={() => removeMediaItem(item.clientId)}
+                            >
+                              <Trash2 size={13} aria-hidden="true" />
+                              <span>Remove</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <input
-                        type="url"
-                        maxLength={2048}
-                        disabled={isArchived}
-                        className={`control${imgErr ? ' is-error' : ''}`}
-                        placeholder="https://... image URL"
-                        aria-label={`Showcase image ${idx + 1} URL`}
-                        value={item.imageUrl}
-                        onChange={(e) =>
-                          updateMediaItem(item.clientId, { imageUrl: e.target.value })
-                        }
-                      />
+                      {(!isCloudinaryUrl(item.imageUrl) ||
+                        Boolean(expandedMediaUrlIds[item.clientId]) ||
+                        Boolean(imgErr)) && (
+                        <input
+                          type="url"
+                          maxLength={2048}
+                          disabled={isArchived}
+                          className={`control${imgErr ? ' is-error' : ''}`}
+                          placeholder="https://... image URL"
+                          aria-label={`Showcase image ${idx + 1} URL`}
+                          value={item.imageUrl}
+                          onChange={(e) =>
+                            updateMediaItem(item.clientId, { imageUrl: e.target.value })
+                          }
+                        />
+                      )}
                       {imgErr && <span className="field-error">{imgErr}</span>}
                       <input
                         type="text"
@@ -1177,6 +1461,116 @@ export function RallyForm({
           </div>
         )}
       </section>
+
+      {mode === 'create' && (
+        <section className="card" aria-label="Workspace starter tasks">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <h2 className="section-h2">5. Workspace Starter Tasks (optional)</h2>
+              <p className="field-hint">
+                Pre-populate your Workspace Tasks board so your team sees immediate Day-1 milestones.
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="mono-meta">
+                {starterTasks.length} / {MAX_STARTER_TASKS} TASKS
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={starterTasks.length >= MAX_STARTER_TASKS}
+                onClick={addStarterTask}
+              >
+                <Plus size={15} aria-hidden="true" />
+                <span>Add Starter Task</span>
+              </button>
+            </div>
+          </div>
+
+          {fieldErrors.starterTasks && (
+            <span className="field-error">{fieldErrors.starterTasks}</span>
+          )}
+
+          {starterTasks.length === 0 ? (
+            <div className="callout-inset">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CheckSquare size={15} aria-hidden="true" style={{ color: 'var(--brand-evergreen)' }} />
+                <strong>No starter tasks queued yet</strong>
+              </div>
+              <p style={{ color: 'var(--ink-muted)' }}>
+                Pick a Kickoff Template above or click Add Starter Task to seed tasks into your new workspace.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {starterTasks.map((task, idx) => {
+                const tTitleErr = fieldErrors[`starterTasks[${idx}].title`];
+                const tDescErr = fieldErrors[`starterTasks[${idx}].description`];
+                return (
+                  <div key={task.clientId} className="starter-task-row">
+                    <div className="starter-task-top">
+                      <input
+                        type="text"
+                        maxLength={200}
+                        className={`control${tTitleErr ? ' is-error' : ''}`}
+                        aria-label={`Starter task ${idx + 1} title`}
+                        placeholder={`Starter task #${idx + 1} title`}
+                        value={task.title}
+                        onChange={(e) => updateStarterTask(task.clientId, { title: e.target.value })}
+                      />
+                      <select
+                        className="control"
+                        aria-label={`Starter task ${idx + 1} priority`}
+                        value={task.priority}
+                        onChange={(e) =>
+                          updateStarterTask(task.clientId, {
+                            priority: e.target.value as TaskPriority,
+                          })
+                        }
+                      >
+                        <option value="HIGH">High priority</option>
+                        <option value="MEDIUM">Medium priority</option>
+                        <option value="LOW">Low priority</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="btn-text"
+                        style={{ color: 'var(--destructive-ink)' }}
+                        onClick={() => removeStarterTask(task.clientId)}
+                        aria-label={`Remove starter task ${idx + 1}`}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                    {tTitleErr && <span className="field-error">{tTitleErr}</span>}
+                    <input
+                      type="text"
+                      maxLength={5000}
+                      className={`control${tDescErr ? ' is-error' : ''}`}
+                      aria-label={`Starter task ${idx + 1} notes`}
+                      placeholder="Optional context or definition of done..."
+                      value={task.description}
+                      onChange={(e) =>
+                        updateStarterTask(task.clientId, { description: e.target.value })
+                      }
+                    />
+                    {tDescErr && <span className="field-error">{tDescErr}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="form-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>

@@ -24,6 +24,7 @@ import com.rally.rally.repository.RallyRepository;
 import com.rally.rally.service.RallyService;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
+import com.rally.task.repository.TaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,9 @@ class RallyServiceTest {
     @Mock
     private ActivityService activityService;
 
+    @Mock
+    private TaskRepository taskRepository;
+
     private RallyService rallyService;
 
     @BeforeEach
@@ -77,7 +81,7 @@ class RallyServiceTest {
 
         var serviceCtor = RallyService.class.getDeclaredConstructors()[0];
         rallyService = (RallyService) serviceCtor.newInstance(
-                rallyRepository, openRoleRepository, membershipService, profileService, notificationService, activityService, mapper);
+                rallyRepository, openRoleRepository, membershipService, profileService, notificationService, activityService, mapper, taskRepository);
     }
 
     @Test

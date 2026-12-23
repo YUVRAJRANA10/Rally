@@ -108,14 +108,16 @@ class ProfileIntegrationTest {
         Cookie accessCookie = registerResult.getResponse().getCookie("rally_access_token");
         UUID userId = UUID.fromString(json.get("user").get("id").asText());
 
-        // 4. Update own profile with bio, links, availability, username, and skills
+        // 4. Update own profile with bio, links, LinkedIn, availability, weekdays, username, and skills
         UpdateProfileRequest updateRequest = new UpdateProfileRequest(
                 "Yuvraj Builder",
                 "Backend & full-stack engineer learning Spring Boot",
                 "https://example.com/avatar.png",
                 "https://github.com/YUVRAJRANA10",
                 "https://rally.example.com",
+                "https://www.linkedin.com/in/yuvraj-builder",
                 Availability.FULL_TIME,
+                java.util.List.of("MON", "WED", "FRI"),
                 Set.of(javaSkill.getId(), reactSkill.getId()),
                 "yuvraj-builder-08"
         );
@@ -131,7 +133,11 @@ class ProfileIntegrationTest {
                 .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
                 .andExpect(jsonPath("$.bio", is("Backend & full-stack engineer learning Spring Boot")))
                 .andExpect(jsonPath("$.githubUrl", is("https://github.com/YUVRAJRANA10")))
+                .andExpect(jsonPath("$.linkedinUrl", is("https://www.linkedin.com/in/yuvraj-builder")))
                 .andExpect(jsonPath("$.availability", is("FULL_TIME")))
+                .andExpect(jsonPath("$.availableDays[0]", is("MON")))
+                .andExpect(jsonPath("$.availableDays[1]", is("WED")))
+                .andExpect(jsonPath("$.availableDays[2]", is("FRI")))
                 .andExpect(jsonPath("$.skills", hasSize(2)))
                 .andExpect(jsonPath("$.skills[0].name", is("java")))
                 .andExpect(jsonPath("$.skills[1].name", is("react")));
@@ -149,6 +155,8 @@ class ProfileIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName", is("Yuvraj Builder")))
                 .andExpect(jsonPath("$.username", is("yuvraj-builder-08")))
+                .andExpect(jsonPath("$.linkedinUrl", is("https://www.linkedin.com/in/yuvraj-builder")))
+                .andExpect(jsonPath("$.availableDays", hasSize(3)))
                 .andExpect(jsonPath("$.skills", hasSize(2)));
 
         mockMvc.perform(get("/api/v1/users/by-username/{username}/profile", "YUVRAJ-BUILDER-08"))
@@ -202,6 +210,27 @@ class ProfileIntegrationTest {
                         .content(objectMapper.writeValueAsString(missingSkill)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error", is("NOT_FOUND")));
+
+        UpdateProfileRequest badLinkedinAndDay = new UpdateProfileRequest(
+                "Tester",
+                null,
+                null,
+                null,
+                null,
+                "ftp://linkedin.com/in/nope",
+                Availability.WEEKENDS,
+                java.util.List.of("FUNDAY"),
+                Set.of(),
+                null
+        );
+
+        mockMvc.perform(put("/api/v1/users/me/profile")
+                        .with(csrf())
+                        .cookie(accessCookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(badLinkedinAndDay)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", is("VALIDATION_FAILED")));
 
         mockMvc.perform(get("/api/v1/users/{id}/profile", UUID.randomUUID()))
                 .andExpect(status().isNotFound())

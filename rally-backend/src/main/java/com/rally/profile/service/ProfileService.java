@@ -143,7 +143,11 @@ public class ProfileService {
         profile.setAvatarUrl(normalizeOptional(request.avatarUrl()));
         profile.setGithubUrl(normalizeOptional(request.githubUrl()));
         profile.setPortfolioUrl(normalizeOptional(request.portfolioUrl()));
+        profile.setLinkedinUrl(normalizeOptional(request.linkedinUrl()));
         profile.setAvailability(request.availability());
+        profile.setAvailableDays(
+                com.rally.profile.domain.ProfileAvailabilityDays.serialize(request.availableDays())
+        );
 
         Set<Skill> resolvedSkills = resolveSkills(request.skillIds());
         profile.setSkills(resolvedSkills);
@@ -287,7 +291,9 @@ public class ProfileService {
                 profile.getAvatarUrl(),
                 profile.getGithubUrl(),
                 profile.getPortfolioUrl(),
+                profile.getLinkedinUrl(),
                 profile.getAvailability(),
+                com.rally.profile.domain.ProfileAvailabilityDays.parse(profile.getAvailableDays()),
                 skillResponses,
                 profile.getUpdatedAt()
         );

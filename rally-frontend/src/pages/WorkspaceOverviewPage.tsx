@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ExternalLink, FolderGit2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowRight, Download, ExternalLink } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import {
+  downloadWorkspaceResource,
+  fetchDiscordStatus,
   fetchWorkspaceActivity,
   leaveRally,
   removeRallyMember,
@@ -12,6 +14,7 @@ import {
 } from '../api/endpoints';
 import type { ActivityEventResponse, RallyStatus, RecruitmentStatus } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { DiscordIcon, GitHubIcon } from '../components/BrandIcons';
 import { ErrorBanner } from '../components/Feedback';
 import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
@@ -34,6 +37,13 @@ export function WorkspaceOverviewPage() {
   const { rally, members, taskCounts, resources, recentActivity } = overview;
   const isOwner = rally.currentUserRole === 'OWNER';
   const isAtCapacity = rally.currentMemberCount >= rally.maxMembers;
+
+  const discordStatusQuery = useQuery({
+    queryKey: ['discord-status', rally.id],
+    queryFn: ({ signal }) => fetchDiscordStatus(rally.id, signal),
+    staleTime: 30_000,
+    retry: false,
+  });
 
   const [extraActivity, setExtraActivity] = useState<ActivityEventResponse[]>([]);
   const [activityPage, setActivityPage] = useState(0);
@@ -222,7 +232,25 @@ export function WorkspaceOverviewPage() {
             ) : (
               <div className="resource-list">
                 {resources.slice(0, 5).map((res) =>
-                  isValidHttpUrl(res.url) ? (
+                  res.isFile ? (
+                    <div key={res.id} className="resource-row">
+                      <strong style={{ overflowWrap: 'anywhere' }}>{res.title}</strong>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                          void downloadWorkspaceResource(
+                            rally.id,
+                            res.id,
+                            res.fileName ?? res.title
+                          )
+                        }
+                      >
+                        <Download size={13} aria-hidden="true" />
+                        <span>Download file</span>
+                      </button>
+                    </div>
+                  ) : res.url && isValidHttpUrl(res.url) ? (
                     <a
                       key={res.id}
                       href={res.url}
@@ -250,44 +278,65 @@ export function WorkspaceOverviewPage() {
             )}
           </section>
 
-          <section className="card" aria-label="GitHub repository summary">
+          <section className="card" aria-label="Workspace integrations">
             <div className="card-head">
-              <h2 className="section-h2" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                <FolderGit2 size={17} aria-hidden="true" />
-                <span>GitHub Repository</span>
-              </h2>
-              <Link to={`/rallies/${rally.id}/workspace/github`} className="btn-text">
-                {rally.githubRepoUrl ? 'Open GitHub Feed →' : 'Link Repo →'}
+              <h2 className="section-h2">Connected Apps</h2>
+              <span className="mono-meta">TEAM WORKFLOWS</span>
+            </div>
+
+            <div className="integration-row-list">
+              <Link to={`/rallies/${rally.id}/workspace/github`} className="integration-summary-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                  <span className="brand-icon-well is-github">
+                    <GitHubIcon size={17} />
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>GitHub</div>
+                    <div className="field-hint" style={{ overflowWrap: 'anywhere' }}>
+                      {rally.githubRepoUrl
+                        ? rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')
+                        : isOwner
+                          ? 'Link your repository for commits, PRs & issues'
+                          : 'No repository linked yet'}
+                    </div>
+                  </div>
+                </div>
+                <span className={`chip ${rally.githubRepoUrl ? 'chip-evergreen' : 'chip-neutral'}`}>
+                  {rally.githubRepoUrl ? 'Linked' : 'Set up'}
+                </span>
+              </Link>
+
+              <Link to={`/rallies/${rally.id}/workspace/discord`} className="integration-summary-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                  <span className="brand-icon-well is-discord">
+                    <DiscordIcon size={17} />
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>Discord</div>
+                    <div className="field-hint">
+                      {discordStatusQuery.data?.configured && discordStatusQuery.data?.enabled
+                        ? 'Channel updates active for tasks & meetings'
+                        : isOwner
+                          ? 'Stream applications, tasks & meeting alerts'
+                          : 'Not configured by owner yet'}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className={`chip ${
+                    discordStatusQuery.data?.configured && discordStatusQuery.data?.enabled
+                      ? 'chip-evergreen'
+                      : 'chip-neutral'
+                  }`}
+                >
+                  {discordStatusQuery.data?.configured
+                    ? discordStatusQuery.data?.enabled
+                      ? 'Connected'
+                      : 'Paused'
+                    : 'Set up'}
+                </span>
               </Link>
             </div>
-            {rally.githubRepoUrl && isValidHttpUrl(rally.githubRepoUrl) ? (
-              <div className="resource-row">
-                <span style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-                  {rally.githubRepoUrl.replace(/^https?:\/\/github\.com\//i, '')}
-                </span>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <Link to={`/rallies/${rally.id}/workspace/github`} className="btn btn-secondary btn-sm">
-                    Commits, PRs &amp; Issues
-                  </Link>
-                  <a
-                    href={rally.githubRepoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="resource-url"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                  >
-                    <span>GitHub</span>
-                    <ExternalLink size={12} aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <p className="field-hint">
-                {isOwner
-                  ? 'Connect your Rally’s GitHub repository to surface recent commits, PRs, and import issues into tasks.'
-                  : 'No GitHub repository linked yet.'}
-              </p>
-            )}
           </section>
 
           <RallyShowcaseGallery title="Project Showcase" mediaItems={rally.mediaItems} compact />
@@ -658,7 +707,17 @@ export function WorkspaceOverviewPage() {
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link to={`/rallies/${rally.id}/workspace/github`} className="quick-link-card">
-                <span>GitHub Repository</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <GitHubIcon size={15} />
+                  <span>GitHub Repository</span>
+                </span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link to={`/rallies/${rally.id}/workspace/discord`} className="quick-link-card">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <DiscordIcon size={15} />
+                  <span>Discord Channel</span>
+                </span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link to={`/rallies/${rally.id}/workspace/chat`} className="quick-link-card">

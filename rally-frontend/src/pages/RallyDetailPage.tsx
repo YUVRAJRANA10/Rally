@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, ExternalLink, FolderGit2, Lock } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, CheckCircle2, Download, ExternalLink, FolderGit2, Lock } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchMyApplications, fetchRallyDetail, submitRallyApplication } from '../api/endpoints';
@@ -22,6 +22,7 @@ import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
 import { RallyLogo } from '../components/RallyLogo';
 import { RallyShowcaseGallery } from '../components/RallyShowcaseGallery';
+import { buildGoogleCalendarUrl, downloadCalendarIcs } from '../utils/calendarLinks';
 import { formatDateShort, isValidHttpUrl } from '../utils/formatters';
 
 export function RallyDetailPage() {
@@ -549,11 +550,95 @@ export function RallyDetailPage() {
               </div>
               <div className="kv-row">
                 <span style={{ color: 'var(--ink-muted)' }}>Application deadline</span>
-                <strong>{formatDateShort(rally.recruitmentDeadline)}</strong>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                  <strong>{formatDateShort(rally.recruitmentDeadline)}</strong>
+                  {rally.recruitmentDeadline && (
+                    <div className="calendar-mini-links">
+                      <a
+                        href={buildGoogleCalendarUrl({
+                          uid: `${rally.id}-recruit`,
+                          title: `${rally.title} — Application Deadline`,
+                          description: `Final date to apply to ${rally.title} on Rally.`,
+                          location: `${window.location.origin}/rallies/${rally.id}`,
+                          startAt: rally.recruitmentDeadline,
+                          durationMinutes: 60,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="calendar-mini-link"
+                      >
+                        <CalendarPlus size={11} aria-hidden="true" />
+                        <span>Google Cal</span>
+                      </a>
+                      <button
+                        type="button"
+                        className="calendar-mini-link"
+                        onClick={() =>
+                          downloadCalendarIcs(
+                            {
+                              uid: `${rally.id}-recruit`,
+                              title: `${rally.title} — Application Deadline`,
+                              description: `Final date to apply to ${rally.title} on Rally.`,
+                              location: `${window.location.origin}/rallies/${rally.id}`,
+                              startAt: rally.recruitmentDeadline!,
+                              durationMinutes: 60,
+                            },
+                            `rally-application-deadline-${rally.id.slice(0, 8)}.ics`
+                          )
+                        }
+                      >
+                        <Download size={11} aria-hidden="true" />
+                        <span>.ics</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
               <div className="kv-row">
                 <span style={{ color: 'var(--ink-muted)' }}>Project milestone</span>
-                <strong>{formatDateShort(rally.projectDeadline)}</strong>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                  <strong>{formatDateShort(rally.projectDeadline)}</strong>
+                  {rally.projectDeadline && (
+                    <div className="calendar-mini-links">
+                      <a
+                        href={buildGoogleCalendarUrl({
+                          uid: `${rally.id}-milestone`,
+                          title: `${rally.title} — Project Milestone`,
+                          description: `Target project milestone for ${rally.title} on Rally.`,
+                          location: `${window.location.origin}/rallies/${rally.id}`,
+                          startAt: rally.projectDeadline,
+                          durationMinutes: 60,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="calendar-mini-link"
+                      >
+                        <CalendarPlus size={11} aria-hidden="true" />
+                        <span>Google Cal</span>
+                      </a>
+                      <button
+                        type="button"
+                        className="calendar-mini-link"
+                        onClick={() =>
+                          downloadCalendarIcs(
+                            {
+                              uid: `${rally.id}-milestone`,
+                              title: `${rally.title} — Project Milestone`,
+                              description: `Target project milestone for ${rally.title} on Rally.`,
+                              location: `${window.location.origin}/rallies/${rally.id}`,
+                              startAt: rally.projectDeadline!,
+                              durationMinutes: 60,
+                            },
+                            `rally-milestone-${rally.id.slice(0, 8)}.ics`
+                          )
+                        }
+                      >
+                        <Download size={11} aria-hidden="true" />
+                        <span>.ics</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
               <div className="kv-row">
                 <span style={{ color: 'var(--ink-muted)' }}>Visibility</span>

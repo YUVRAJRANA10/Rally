@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { ArrowUp } from 'lucide-react';
+import { useOptionalAuth } from '../auth/AuthContext';
 
 function prefersReducedMotion(): boolean {
   return (
@@ -16,6 +17,7 @@ function prefersReducedMotion(): boolean {
  */
 export function RouteUXHelper() {
   const { pathname, hash } = useLocation();
+  const isAuthenticated = Boolean(useOptionalAuth()?.isAuthenticated);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function RouteUXHelper() {
   return (
     <button
       type="button"
-      className="back-to-top-btn"
+      className={`back-to-top-btn${isAuthenticated ? ' has-notif-bell' : ''}`}
       onClick={() => {
         if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
           window.scrollTo({

@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { LogOut, Menu } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router';
-import { fetchUnreadNotificationCount } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { BrandLogo } from './BrandLogo';
 import { BuilderAvatar } from './BuilderAvatar';
 import { ErrorBanner } from './Feedback';
+import { HeaderNotificationBell } from './HeaderNotificationBell';
 import { MobileDrawer, type NavItem } from './MobileDrawer';
+import { ThemePullLamp } from './ThemePullLamp';
 
 export function AppHeader() {
   const { user, isAuthenticated, isInitializing, signOut } = useAuth();
@@ -15,26 +15,15 @@ export function AppHeader() {
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const unreadQuery = useQuery({
-    queryKey: ['notifications-unread-count', user?.id ?? 'anon'],
-    queryFn: ({ signal }) => fetchUnreadNotificationCount(signal),
-    enabled: !isInitializing && isAuthenticated,
-    staleTime: 30_000,
-    retry: false,
-  });
-
-  const unreadCount = unreadQuery.data?.unreadCount ?? 0;
-
   const signedInNavItems: NavItem[] = useMemo(
     () => [
       { to: '/discover', label: 'Discover' },
       { to: '/my-rallies', label: 'My Rallies' },
       { to: '/applications', label: 'Applications' },
       { to: '/invitations', label: 'Invitations' },
-      { to: '/notifications', label: 'Notifications', badge: unreadCount },
       { to: '/profile', label: 'Profile' },
     ],
-    [unreadCount]
+    []
   );
 
   const signedInDrawerItems: NavItem[] = useMemo(
@@ -136,6 +125,7 @@ export function AppHeader() {
                 <Link to="/rallies/new" className="btn btn-primary btn-sm desktop-only">
                   Start a Rally
                 </Link>
+                <HeaderNotificationBell />
                 <Link
                   to="/profile"
                   className="header-avatar-link desktop-only"
@@ -183,6 +173,7 @@ export function AppHeader() {
               <Menu size={20} aria-hidden="true" />
             </button>
           </div>
+          <ThemePullLamp variant="header" />
         </div>
       </header>
 

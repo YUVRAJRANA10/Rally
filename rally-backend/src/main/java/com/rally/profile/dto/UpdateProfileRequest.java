@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -28,7 +29,21 @@ public record UpdateProfileRequest(
         @Pattern(regexp = "^$|https?://.*", message = "Portfolio URL must start with http:// or https://")
         String portfolioUrl,
 
+        @Size(max = 2048, message = "LinkedIn URL must not exceed 2048 characters")
+        @Pattern(regexp = "^$|https?://.*", message = "LinkedIn URL must start with http:// or https://")
+        String linkedinUrl,
+
         Availability availability,
+
+        @Size(max = 7, message = "You can select at most 7 available weekdays")
+        List<
+                @NotBlank(message = "Available weekday must not be blank")
+                @Pattern(
+                        regexp = "^(?i)(MON|TUE|WED|THU|FRI|SAT|SUN)$",
+                        message = "Available weekdays must use valid 3-letter codes (MON-SUN)"
+                )
+                String
+        > availableDays,
 
         @Size(max = 20, message = "You can select at most 20 skills")
         Set<Integer> skillIds,
@@ -45,5 +60,29 @@ public record UpdateProfileRequest(
             String trimmed = username.trim().toLowerCase(Locale.ROOT);
             username = trimmed.startsWith("@") ? trimmed.substring(1) : trimmed;
         }
+    }
+
+    public UpdateProfileRequest(
+            String displayName,
+            String bio,
+            String avatarUrl,
+            String githubUrl,
+            String portfolioUrl,
+            Availability availability,
+            Set<Integer> skillIds,
+            String username
+    ) {
+        this(
+                displayName,
+                bio,
+                avatarUrl,
+                githubUrl,
+                portfolioUrl,
+                null,
+                availability,
+                null,
+                skillIds,
+                username
+        );
     }
 }

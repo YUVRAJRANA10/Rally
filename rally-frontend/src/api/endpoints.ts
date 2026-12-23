@@ -1,4 +1,4 @@
-import { apiRequest, performLogoutRequest } from './client';
+import { apiDownloadBlob, apiRequest, performLogoutRequest } from './client';
 import type {
   ActivityEventResponse,
   ApplicationResponse,
@@ -11,11 +11,16 @@ import type {
   CreateMeetingRequest,
   CreateRallyRequest,
   CreateResourceRequest,
+  CreateScheduledMeetingRequest,
   CreateTaskRequest,
+  DiscordStatusResponse,
+  DiscordWebhookResponse,
   EmailRequest,
   GitHubRepoOverviewResponse,
   InvitationResponse,
   InvitationStatus,
+  InviteLinkPreviewResponse,
+  InviteLinkResponse,
   JoinMeetingResponse,
   LoginRequest,
   MarkAllReadResponse,
@@ -35,6 +40,7 @@ import type {
   RegisterRequest,
   ResetPasswordRequest,
   ResourceResponse,
+  ScheduledMeetingResponse,
   SendInvitationRequest,
   SessionStatusResponse,
   SkillResponse,
@@ -50,6 +56,7 @@ import type {
   UpdateTaskRequest,
   UploadSignatureRequest,
   UploadSignatureResponse,
+  UpsertDiscordWebhookRequest,
   UserIdentityResponse,
   VerifyEmailRequest,
   WorkspaceOverviewResponse,
@@ -534,6 +541,27 @@ export function deleteWorkspaceResource(rallyId: string, resourceId: string): Pr
   );
 }
 
+export async function downloadWorkspaceResource(
+  rallyId: string,
+  resourceId: string,
+  fallbackFilename?: string | null
+): Promise<string> {
+  const { blob, filename } = await apiDownloadBlob(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/resources/${encodeURIComponent(resourceId)}/download`,
+    fallbackFilename
+  );
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  return filename;
+}
+
 export function fetchWorkspaceTasks(
   rallyId: string,
   params: { status?: TaskStatus; assigneeId?: string } = {},
@@ -771,6 +799,179 @@ export function updateRallyGithub(
     {
       method: 'PATCH',
       body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchRallyInviteLink(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<InviteLinkResponse> {
+  return apiRequest<InviteLinkResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invite-link`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function createRallyInviteLink(rallyId: string): Promise<InviteLinkResponse> {
+  return apiRequest<InviteLinkResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invite-link`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function revokeRallyInviteLink(rallyId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/invite-link`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchInviteLinkPreview(
+  token: string,
+  signal?: AbortSignal
+): Promise<InviteLinkPreviewResponse> {
+  return apiRequest<InviteLinkPreviewResponse>(
+    `/api/v1/invite-links/${encodeURIComponent(token)}`,
+    {
+      auth: 'optional',
+      signal,
+    }
+  );
+}
+
+export function applyViaInviteLink(
+  token: string,
+  payload: SubmitApplicationRequest
+): Promise<ApplicationResponse> {
+  return apiRequest<ApplicationResponse>(
+    `/api/v1/invite-links/${encodeURIComponent(token)}/apply`,
+    {
+      method: 'POST',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchDiscordWebhook(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<DiscordWebhookResponse> {
+  return apiRequest<DiscordWebhookResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/integrations/discord`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function fetchDiscordStatus(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<DiscordStatusResponse> {
+  return apiRequest<DiscordStatusResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/integrations/discord/status`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function saveDiscordWebhook(
+  rallyId: string,
+  payload: UpsertDiscordWebhookRequest
+): Promise<DiscordWebhookResponse> {
+  return apiRequest<DiscordWebhookResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/integrations/discord`,
+    {
+      method: 'PUT',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function testDiscordWebhook(rallyId: string): Promise<MessageResponse> {
+  return apiRequest<MessageResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/integrations/discord/test`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function deleteDiscordWebhook(rallyId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/integrations/discord`,
+    {
+      method: 'DELETE',
+      auth: 'required',
+    }
+  );
+}
+
+export function fetchScheduledMeetings(
+  rallyId: string,
+  signal?: AbortSignal
+): Promise<ScheduledMeetingResponse[]> {
+  return apiRequest<ScheduledMeetingResponse[]>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/scheduled-meetings`,
+    {
+      auth: 'required',
+      signal,
+    }
+  );
+}
+
+export function createScheduledMeeting(
+  rallyId: string,
+  payload: CreateScheduledMeetingRequest
+): Promise<ScheduledMeetingResponse> {
+  return apiRequest<ScheduledMeetingResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/scheduled-meetings`,
+    {
+      method: 'POST',
+      body: payload,
+      auth: 'required',
+    }
+  );
+}
+
+export function startScheduledMeetingNow(
+  rallyId: string,
+  scheduledId: string
+): Promise<JoinMeetingResponse> {
+  return apiRequest<JoinMeetingResponse>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/scheduled-meetings/${encodeURIComponent(scheduledId)}/start`,
+    {
+      method: 'POST',
+      auth: 'required',
+    }
+  );
+}
+
+export function cancelScheduledMeeting(
+  rallyId: string,
+  scheduledId: string
+): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/rallies/${encodeURIComponent(rallyId)}/scheduled-meetings/${encodeURIComponent(scheduledId)}`,
+    {
+      method: 'DELETE',
       auth: 'required',
     }
   );

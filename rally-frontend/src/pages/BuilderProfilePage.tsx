@@ -5,15 +5,19 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchPublicProfile, fetchPublicProfileByUsername } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import { GitHubIcon, LinkedInIcon } from '../components/BrandIcons';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { HandleBadge } from '../components/HandleBadge';
 import {
   formatAvailability,
   formatDateShort,
+  formatWeekdaySummary,
   getInitials,
   isValidHttpUrl,
   normalizeHttpUrl,
+  sortWeekdays,
+  WEEKDAY_OPTIONS,
 } from '../utils/formatters';
 
 function formatLinkLabel(url: string): string {
@@ -103,8 +107,11 @@ export function BuilderProfilePage() {
   const showAvatar = Boolean(normalizedAvatar && isValidHttpUrl(normalizedAvatar) && !avatarLoadError);
   const normalizedGithub = profile.githubUrl ? normalizeHttpUrl(profile.githubUrl) : '';
   const hasGithub = Boolean(normalizedGithub && isValidHttpUrl(normalizedGithub));
+  const normalizedLinkedin = profile.linkedinUrl ? normalizeHttpUrl(profile.linkedinUrl) : '';
+  const hasLinkedin = Boolean(normalizedLinkedin && isValidHttpUrl(normalizedLinkedin));
   const normalizedPortfolio = profile.portfolioUrl ? normalizeHttpUrl(profile.portfolioUrl) : '';
   const hasPortfolio = Boolean(normalizedPortfolio && isValidHttpUrl(normalizedPortfolio));
+  const availableDays = sortWeekdays(profile.availableDays);
 
   return (
     <div className="container" style={{ maxWidth: 820, paddingTop: 28, paddingBottom: 56 }}>
@@ -174,7 +181,21 @@ export function BuilderProfilePage() {
             {profile.username && <HandleBadge username={profile.username} />}
             <p style={{ fontSize: 14, color: 'var(--ink-muted)', marginTop: 6 }}>
               Availability: <strong>{formatAvailability(profile.availability)}</strong>
+              {availableDays.length > 0 && ` · ${formatWeekdaySummary(availableDays)}`}
             </p>
+            {availableDays.length > 0 && (
+              <div className="profile-days-strip" style={{ marginTop: 10 }} aria-label="Available weekdays">
+                {WEEKDAY_OPTIONS.map((day) => (
+                  <span
+                    key={day.value}
+                    className={`profile-day-dot${availableDays.includes(day.value) ? ' is-active' : ''}`}
+                    title={`${day.label}: ${availableDays.includes(day.value) ? 'Available' : 'Unavailable'}`}
+                  >
+                    {day.shortLabel}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -189,36 +210,46 @@ export function BuilderProfilePage() {
         )}
 
         <div className="profile-links">
-          <div>
-            <strong>GitHub: </strong>
-            {hasGithub ? (
+          <div className="profile-link-chips">
+            {hasGithub && (
               <a
                 href={normalizedGithub}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-ext-link"
+                className="profile-link-pill"
               >
-                {formatLinkLabel(normalizedGithub)}{' '}
-                <ExternalLink size={12} aria-hidden="true" style={{ display: 'inline' }} />
+                <GitHubIcon size={14} />
+                <span>{formatLinkLabel(normalizedGithub)}</span>
+                <ExternalLink size={12} aria-hidden="true" />
               </a>
-            ) : (
-              <span style={{ color: 'var(--ink-subtle)' }}>Not shared</span>
             )}
-          </div>
-          <div>
-            <strong>Portfolio: </strong>
-            {hasPortfolio ? (
+            {hasLinkedin && (
+              <a
+                href={normalizedLinkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="profile-link-pill is-linkedin"
+              >
+                <LinkedInIcon size={14} />
+                <span>{formatLinkLabel(normalizedLinkedin)}</span>
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            )}
+            {hasPortfolio && (
               <a
                 href={normalizedPortfolio}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-ext-link"
+                className="profile-link-pill"
               >
-                {formatLinkLabel(normalizedPortfolio)}{' '}
-                <ExternalLink size={12} aria-hidden="true" style={{ display: 'inline' }} />
+                <span>{formatLinkLabel(normalizedPortfolio)}</span>
+                <ExternalLink size={12} aria-hidden="true" />
               </a>
-            ) : (
-              <span style={{ color: 'var(--ink-subtle)' }}>Not shared</span>
+            )}
+            {!hasGithub && !hasLinkedin && !hasPortfolio && (
+              <span style={{ color: 'var(--ink-subtle)', fontSize: 14 }}>
+                No external links shared yet.
+              </span>
             )}
           </div>
         </div>

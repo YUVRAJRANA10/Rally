@@ -16,6 +16,7 @@ import com.rally.rally.dto.CreateRallyRequest;
 import com.rally.rally.dto.OpenRoleRequest;
 import com.rally.rally.dto.RallyMediaRequest;
 import com.rally.rally.dto.RallyResponse;
+import com.rally.rally.dto.StarterTaskRequest;
 import com.rally.rally.dto.UpdateRallyGithubRequest;
 import com.rally.rally.dto.UpdateRallyRequest;
 import com.rally.rally.dto.UpdateRallyStatusRequest;
@@ -25,6 +26,9 @@ import com.rally.rally.repository.RallyRepository;
 import com.rally.shared.exception.BadRequestException;
 import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.NotFoundException;
+import com.rally.task.domain.Task;
+import com.rally.task.domain.TaskPriority;
+import com.rally.task.repository.TaskRepository;
 import com.rally.workspace.service.ActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -56,6 +60,7 @@ public class RallyService {
     private final NotificationService notificationService;
     private final ActivityService activityService;
     private final RallyMapper rallyMapper;
+    private final TaskRepository taskRepository;
 
     public RallyService(
             RallyRepository rallyRepository,
@@ -64,7 +69,8 @@ public class RallyService {
             ProfileService profileService,
             NotificationService notificationService,
             ActivityService activityService,
-            RallyMapper rallyMapper) {
+            RallyMapper rallyMapper,
+            TaskRepository taskRepository) {
         this.rallyRepository = rallyRepository;
         this.openRoleRepository = openRoleRepository;
         this.membershipService = membershipService;
@@ -72,6 +78,7 @@ public class RallyService {
         this.notificationService = notificationService;
         this.activityService = activityService;
         this.rallyMapper = rallyMapper;
+        this.taskRepository = taskRepository;
     }
 
     @Transactional
@@ -98,8 +105,44 @@ public class RallyService {
         Rally saved = rallyRepository.saveAndFlush(rally);
 
         membershipService.createOwnerMembership(saved.getId(), ownerId);
+        seedStarterTasks(saved.getId(), ownerId, request.starterTasks());
         List<MemberResponse> members = membershipService.getActiveMembers(saved.getId());
         return rallyMapper.toDetailResponse(saved, ownerId, members);
+    }
+
+    private void seedStarterTasks(UUID rallyId, UUID ownerId, List<StarterTaskRequest> starterTasks) {
+        if (starterTasks == null || starterTasks.isEmpty()) {
+            return;
+        }
+        int seededCount = 0;
+        for (StarterTaskRequest req : starterTasks) {
+            if (req == null || !StringUtils.hasText(req.title())) {
+                continue;
+            }
+            String title = req.title().trim();
+            String description = StringUtils.hasText(req.description()) ? req.description().trim() : null;
+            TaskPriority priority = req.priority() != null ? req.priority() : TaskPriority.MEDIUM;
+            taskRepository.save(new Task(
+                    rallyId,
+                    title,
+                    description,
+                    priority,
+                    null,
+                    ownerId,
+                    null
+            ));
+            seededCount++;
+        }
+        if (seededCount > 0) {
+            String actorName = profileService.getDisplayName(ownerId);
+            activityService.recordEvent(
+                    rallyId,
+                    ownerId,
+                    "STARTER_TASKS_SEEDED",
+                    actorName + " initialized the workspace with " + seededCount + " starter task" + (seededCount == 1 ? "" : "s"),
+                    Map.of("count", seededCount)
+            );
+        }
     }
 
     @Transactional

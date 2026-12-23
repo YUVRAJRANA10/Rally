@@ -67,7 +67,9 @@ class ProfileServiceTest {
                 "",
                 "https://github.com/yuvraj",
                 "   ",
+                "  https://linkedin.com/in/yuvraj  ",
                 Availability.PART_TIME,
+                java.util.List.of("fri", "MON", "fri", "WED"),
                 Set.of(1, 2),
                 "  @New-Name "
         );
@@ -81,7 +83,9 @@ class ProfileServiceTest {
         assertThat(response.avatarUrl()).isNull();
         assertThat(response.githubUrl()).isEqualTo("https://github.com/yuvraj");
         assertThat(response.portfolioUrl()).isNull();
+        assertThat(response.linkedinUrl()).isEqualTo("https://linkedin.com/in/yuvraj");
         assertThat(response.availability()).isEqualTo(Availability.PART_TIME);
+        assertThat(response.availableDays()).containsExactly("MON", "WED", "FRI");
         assertThat(response.skills()).extracting(SkillResponse::name).containsExactlyInAnyOrder("java", "spring-boot");
     }
 

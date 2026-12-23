@@ -49,6 +49,21 @@ public class Task {
     @Column(name = "due_date")
     private Instant dueDate;
 
+    @Column(name = "github_repo", length = 150)
+    private String githubRepo;
+
+    @Column(name = "github_issue_number")
+    private Integer githubIssueNumber;
+
+    @Column(name = "github_pr_number")
+    private Integer githubPrNumber;
+
+    @Column(name = "github_url", length = 500)
+    private String githubUrl;
+
+    @Column(name = "github_state", length = 20)
+    private String githubState;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -107,6 +122,23 @@ public class Task {
         this.status = status;
     }
 
+    public void attachGitHubLink(
+            String githubRepo,
+            Integer githubIssueNumber,
+            Integer githubPrNumber,
+            String githubUrl,
+            String githubState) {
+        this.githubRepo = githubRepo;
+        this.githubIssueNumber = githubIssueNumber;
+        this.githubPrNumber = githubPrNumber;
+        this.githubUrl = githubUrl;
+        this.githubState = githubState;
+    }
+
+    public void setGithubState(String githubState) {
+        this.githubState = githubState;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -141,6 +173,26 @@ public class Task {
 
     public Instant getDueDate() {
         return dueDate;
+    }
+
+    public String getGithubRepo() {
+        return githubRepo;
+    }
+
+    public Integer getGithubIssueNumber() {
+        return githubIssueNumber;
+    }
+
+    public Integer getGithubPrNumber() {
+        return githubPrNumber;
+    }
+
+    public String getGithubUrl() {
+        return githubUrl;
+    }
+
+    public String getGithubState() {
+        return githubState;
     }
 
     public Instant getCreatedAt() {

@@ -4,6 +4,7 @@ import type { MediaPurpose } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import {
   WORKSPACE_RESOURCE_ACCEPT,
+  type UploadedResourceResult,
   uploadImageToMediaStore,
   uploadWorkspaceResourceToMediaStore,
 } from '../utils/mediaUpload';
@@ -78,7 +79,8 @@ export function ImageUploadButton({
 interface ResourceFileUploadButtonProps {
   rallyId: string;
   label?: string;
-  onUploaded: (secureUrl: string, fileName: string) => void;
+  onUploaded?: (secureUrl: string, fileName: string) => void;
+  onFileUploaded?: (uploaded: UploadedResourceResult) => void;
   onError?: (message: string) => void;
   disabled?: boolean;
 }
@@ -87,6 +89,7 @@ export function ResourceFileUploadButton({
   rallyId,
   label = 'Upload File or Image',
   onUploaded,
+  onFileUploaded,
   onError,
   disabled = false,
 }: ResourceFileUploadButtonProps) {
@@ -106,7 +109,8 @@ export function ResourceFileUploadButton({
     setIsUploading(true);
     try {
       const uploaded = await uploadWorkspaceResourceToMediaStore(file, rallyId);
-      onUploaded(uploaded.secureUrl, uploaded.fileName);
+      onFileUploaded?.(uploaded);
+      onUploaded?.(uploaded.secureUrl, uploaded.fileName);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to upload file right now.';
       onError?.(message);

@@ -18,19 +18,25 @@ import type {
   UpdateProfileRequest,
 } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { GitHubIcon, LinkedInIcon } from '../components/BrandIcons';
 import { SkillChip } from '../components/Chips';
 import { ErrorBanner } from '../components/Feedback';
 import { HandleBadge } from '../components/HandleBadge';
 import { ImageUploadButton } from '../components/ImageUploadControl';
 import {
   AVAILABILITY_OPTIONS,
+  WEEKDAY_OPTIONS,
+  WEEKDAY_PRESETS,
   formatAvailability,
   formatDateShort,
+  formatWeekdaySummary,
   getInitials,
+  isCloudinaryUrl,
   isValidHttpUrl,
   isValidSkillKeyword,
   normalizeHttpUrl,
   normalizeSkillKeyword,
+  sortWeekdays,
 } from '../utils/formatters';
 
 const DISPLAY_NAME_MIN = 2;
@@ -46,9 +52,11 @@ interface ProfileFormState {
   displayName: string;
   username: string;
   availability: Availability | '';
+  availableDays: string[];
   bio: string;
   avatarUrl: string;
   githubUrl: string;
+  linkedinUrl: string;
   portfolioUrl: string;
   selectedSkills: SkillResponse[];
 }
@@ -57,9 +65,11 @@ type ProfileFieldKey =
   | 'displayName'
   | 'username'
   | 'availability'
+  | 'availableDays'
   | 'bio'
   | 'avatarUrl'
   | 'githubUrl'
+  | 'linkedinUrl'
   | 'portfolioUrl'
   | 'skillIds';
 
@@ -79,9 +89,11 @@ function profileToFormState(profile: ProfileResponse): ProfileFormState {
     displayName: profile.displayName ?? '',
     username: profile.username ?? '',
     availability: profile.availability ?? '',
+    availableDays: sortWeekdays(profile.availableDays),
     bio: profile.bio ?? '',
     avatarUrl: profile.avatarUrl ?? '',
     githubUrl: profile.githubUrl ?? '',
+    linkedinUrl: profile.linkedinUrl ?? '',
     portfolioUrl: profile.portfolioUrl ?? '',
     selectedSkills: sortSkillsByName(profile.skills ?? []),
   };
@@ -114,9 +126,14 @@ function validateProfileForm(form: ProfileFormState): FieldErrors {
     errors.bio = `Bio must not exceed ${BIO_MAX} characters.`;
   }
 
-  const urlChecks: Array<{ key: 'avatarUrl' | 'githubUrl' | 'portfolioUrl'; label: string; value: string }> = [
+  const urlChecks: Array<{
+    key: 'avatarUrl' | 'githubUrl' | 'linkedinUrl' | 'portfolioUrl';
+    label: string;
+    value: string;
+  }> = [
     { key: 'avatarUrl', label: 'Avatar URL', value: form.avatarUrl },
     { key: 'githubUrl', label: 'GitHub URL', value: form.githubUrl },
+    { key: 'linkedinUrl', label: 'LinkedIn URL', value: form.linkedinUrl },
     { key: 'portfolioUrl', label: 'Portfolio URL', value: form.portfolioUrl },
   ];
 
@@ -177,6 +194,7 @@ export function ProfilePage() {
   const [debouncedSkillSearch, setDebouncedSkillSearch] = useState('');
   const [skillActionError, setSkillActionError] = useState<string | null>(null);
   const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
+  const [showAvatarUrlInput, setShowAvatarUrlInput] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -189,6 +207,7 @@ export function ProfilePage() {
   const bioRef = useRef<HTMLTextAreaElement | null>(null);
   const avatarUrlRef = useRef<HTMLInputElement | null>(null);
   const githubUrlRef = useRef<HTMLInputElement | null>(null);
+  const linkedinUrlRef = useRef<HTMLInputElement | null>(null);
   const portfolioUrlRef = useRef<HTMLInputElement | null>(null);
 
   const profileQuery = useQuery({
@@ -380,9 +399,11 @@ export function ProfilePage() {
       form.displayName !== baselineForm.displayName ||
       normalizeUsernameInput(form.username) !== baselineForm.username ||
       form.availability !== baselineForm.availability ||
+      sortWeekdays(form.availableDays).join(',') !== sortWeekdays(baselineForm.availableDays).join(',') ||
       form.bio !== baselineForm.bio ||
       form.avatarUrl !== baselineForm.avatarUrl ||
       form.githubUrl !== baselineForm.githubUrl ||
+      form.linkedinUrl !== baselineForm.linkedinUrl ||
       form.portfolioUrl !== baselineForm.portfolioUrl ||
       serializeSkillIds(form.selectedSkills) !== serializeSkillIds(baselineForm.selectedSkills)
     );
@@ -448,9 +469,20 @@ export function ProfilePage() {
       avatarUrlRef.current?.focus();
     } else if (errors.githubUrl) {
       githubUrlRef.current?.focus();
+    } else if (errors.linkedinUrl) {
+      linkedinUrlRef.current?.focus();
     } else if (errors.portfolioUrl) {
       portfolioUrlRef.current?.focus();
     }
+  };
+
+  const toggleAvailableDay = (dayCode: string) => {
+    if (!form) return;
+    const exists = form.availableDays.includes(dayCode);
+    const next = exists
+      ? form.availableDays.filter((item) => item !== dayCode)
+      : sortWeekdays([...form.availableDays, dayCode]);
+    updateField('availableDays', next);
   };
 
   const submitProfile = () => {
@@ -466,6 +498,7 @@ export function ProfilePage() {
 
     const trimmedAvatar = form.avatarUrl.trim();
     const trimmedGithub = form.githubUrl.trim();
+    const trimmedLinkedin = form.linkedinUrl.trim();
     const trimmedPortfolio = form.portfolioUrl.trim();
 
     const payload: UpdateProfileRequest = {
@@ -474,8 +507,10 @@ export function ProfilePage() {
       bio: form.bio.trim() || null,
       avatarUrl: trimmedAvatar ? normalizeHttpUrl(trimmedAvatar) : null,
       githubUrl: trimmedGithub ? normalizeHttpUrl(trimmedGithub) : null,
+      linkedinUrl: trimmedLinkedin ? normalizeHttpUrl(trimmedLinkedin) : null,
       portfolioUrl: trimmedPortfolio ? normalizeHttpUrl(trimmedPortfolio) : null,
       availability: form.availability || null,
+      availableDays: sortWeekdays(form.availableDays),
       skillIds: form.selectedSkills.map((skill) => skill.id),
     };
 
@@ -568,11 +603,20 @@ export function ProfilePage() {
   const normalizedPreviewGithub = trimmedGithubUrl ? normalizeHttpUrl(trimmedGithubUrl) : '';
   const hasValidGithub = isValidHttpUrl(normalizedPreviewGithub);
 
+  const trimmedLinkedinUrl = form.linkedinUrl.trim();
+  const normalizedPreviewLinkedin = trimmedLinkedinUrl ? normalizeHttpUrl(trimmedLinkedinUrl) : '';
+  const hasValidLinkedin = isValidHttpUrl(normalizedPreviewLinkedin);
+
   const trimmedPortfolioUrl = form.portfolioUrl.trim();
   const normalizedPreviewPortfolio = trimmedPortfolioUrl
     ? normalizeHttpUrl(trimmedPortfolioUrl)
     : '';
   const hasValidPortfolio = isValidHttpUrl(normalizedPreviewPortfolio);
+
+  const selectedDays = sortWeekdays(form.availableDays);
+  const avatarIsCloudinary = isCloudinaryUrl(trimmedAvatarUrl);
+  const shouldShowAvatarUrlInput =
+    showAvatarUrlInput || Boolean(fieldErrors.avatarUrl) || !mediaUploadConfigured;
 
   const trimmedBio = form.bio.trim();
   const catalogSkills = skillsQuery.data ?? [];
@@ -647,9 +691,23 @@ export function ProfilePage() {
               {previewUsername && <HandleBadge username={previewUsername} />}
               <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 6 }}>
                 Availability: {formatAvailability(form.availability || null)}
+                {selectedDays.length > 0 && ` · ${formatWeekdaySummary(selectedDays)}`}
               </p>
             </div>
           </div>
+
+          {selectedDays.length > 0 && (
+            <div className="profile-days-strip" aria-label="Preview available weekdays">
+              {WEEKDAY_OPTIONS.map((day) => (
+                <span
+                  key={day.value}
+                  className={`profile-day-dot${selectedDays.includes(day.value) ? ' is-active' : ''}`}
+                >
+                  {day.shortLabel}
+                </span>
+              ))}
+            </div>
+          )}
 
           {trimmedBio ? (
             <p style={{ fontSize: 14.5, color: 'var(--ink-primary)', whiteSpace: 'pre-wrap' }}>
@@ -662,36 +720,46 @@ export function ProfilePage() {
           )}
 
           <div className="profile-links">
-            <div>
-              <strong>GitHub: </strong>
-              {hasValidGithub ? (
+            <div className="profile-link-chips">
+              {hasValidGithub && (
                 <a
                   href={normalizedPreviewGithub}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="profile-ext-link"
+                  className="profile-link-pill"
                 >
-                  {formatLinkText(normalizedPreviewGithub)}{' '}
-                  <ExternalLink size={12} aria-hidden="true" style={{ display: 'inline' }} />
+                  <GitHubIcon size={14} />
+                  <span>{formatLinkText(normalizedPreviewGithub)}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
                 </a>
-              ) : (
-                <span style={{ color: 'var(--ink-subtle)' }}>Not added</span>
               )}
-            </div>
-            <div>
-              <strong>Portfolio: </strong>
-              {hasValidPortfolio ? (
+              {hasValidLinkedin && (
+                <a
+                  href={normalizedPreviewLinkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="profile-link-pill is-linkedin"
+                >
+                  <LinkedInIcon size={14} />
+                  <span>{formatLinkText(normalizedPreviewLinkedin)}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
+              {hasValidPortfolio && (
                 <a
                   href={normalizedPreviewPortfolio}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="profile-ext-link"
+                  className="profile-link-pill"
                 >
-                  {formatLinkText(normalizedPreviewPortfolio)}{' '}
-                  <ExternalLink size={12} aria-hidden="true" style={{ display: 'inline' }} />
+                  <span>{formatLinkText(normalizedPreviewPortfolio)}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
                 </a>
-              ) : (
-                <span style={{ color: 'var(--ink-subtle)' }}>Not added</span>
+              )}
+              {!hasValidGithub && !hasValidLinkedin && !hasValidPortfolio && (
+                <span style={{ color: 'var(--ink-subtle)', fontSize: 13.5 }}>
+                  Add your GitHub, LinkedIn, or portfolio link below.
+                </span>
               )}
             </div>
           </div>
@@ -848,7 +916,7 @@ export function ProfilePage() {
 
             <div className="field">
               <label htmlFor="profile-availability" className="field-label">
-                Availability
+                Commitment level
               </label>
               <select
                 id="profile-availability"
@@ -867,6 +935,46 @@ export function ProfilePage() {
               {fieldErrors.availability && (
                 <span className="field-error">{fieldErrors.availability}</span>
               )}
+            </div>
+
+            <div className="field">
+              <div className="weekday-matrix-header">
+                <span className="field-label">Available weekdays</span>
+                <div className="weekday-presets" role="group" aria-label="Availability presets">
+                  {WEEKDAY_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className="weekday-preset-btn"
+                      onClick={() => updateField('availableDays', preset.days)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="weekday-pills-grid" role="group" aria-label="Select available days">
+                {WEEKDAY_OPTIONS.map((day) => {
+                  const selected = selectedDays.includes(day.value);
+                  return (
+                    <button
+                      key={day.value}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={day.label}
+                      className={`weekday-pill${selected ? ' is-selected' : ''}`}
+                      onClick={() => toggleAvailableDay(day.value)}
+                    >
+                      {day.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="field-hint">
+                {selectedDays.length > 0
+                  ? `${formatWeekdaySummary(selectedDays)} — shown on your builder card so teammates know when you sprint.`
+                  : 'Pick the weekdays you are usually free for build sessions and calls.'}
+              </span>
             </div>
 
             <div className="field">
@@ -905,49 +1013,110 @@ export function ProfilePage() {
             <div className="field">
               <div className="label-row">
                 <label htmlFor="profile-avatar-url" className="field-label">
-                  Avatar photo
+                  Profile photo
                 </label>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                  <ImageUploadButton
-                    purpose="AVATAR"
-                    label="Upload photo"
-                    onUploaded={(url) => {
-                      setAvatarUploadError(null);
-                      updateField('avatarUrl', url);
-                    }}
-                    onError={(msg) => setAvatarUploadError(msg)}
-                  />
-                  <span className="mono-meta">max {URL_MAX}</span>
-                </div>
+                {mediaUploadConfigured && (
+                  <button
+                    type="button"
+                    className="btn-text"
+                    style={{ fontSize: 12.5 }}
+                    aria-expanded={showAvatarUrlInput}
+                    onClick={() => setShowAvatarUrlInput((open) => !open)}
+                  >
+                    {showAvatarUrlInput ? 'Hide link option' : 'Use external image link'}
+                  </button>
+                )}
               </div>
-              <input
-                ref={avatarUrlRef}
-                id="profile-avatar-url"
-                type="url"
-                className={`control${fieldErrors.avatarUrl || avatarUploadError ? ' is-error' : ''}`}
-                value={form.avatarUrl}
-                onChange={(e) => {
-                  setAvatarUploadError(null);
-                  updateField('avatarUrl', e.target.value);
-                }}
-                placeholder="https://example.org/avatar.png"
-                aria-invalid={Boolean(fieldErrors.avatarUrl || avatarUploadError)}
-                aria-describedby={
-                  fieldErrors.avatarUrl ? 'profile-avatar-url-error' : 'profile-avatar-url-hint'
-                }
-              />
+
+              <div className="photo-upload-surface">
+                <div className="photo-upload-main">
+                  <div className="photo-upload-identity">
+                    {showAvatarImage ? (
+                      <img
+                        src={normalizedPreviewAvatar}
+                        alt=""
+                        className="avatar-sm-img"
+                        style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <span className="avatar-sm" aria-hidden="true">
+                        {getInitials(previewName)}
+                      </span>
+                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <strong style={{ fontSize: 13.5 }}>
+                        {trimmedAvatarUrl
+                          ? avatarIsCloudinary
+                            ? 'Custom photo active'
+                            : 'External photo linked'
+                          : 'Using monogram initials'}
+                      </strong>
+                      <span className="field-hint">
+                        {avatarIsCloudinary
+                          ? 'Hosted securely — storage link stays hidden.'
+                          : 'JPG, PNG, WebP, or GIF shown across cards & workspaces.'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="photo-upload-actions">
+                    <ImageUploadButton
+                      purpose="AVATAR"
+                      label={trimmedAvatarUrl ? 'Change Photo' : 'Upload photo'}
+                      onUploaded={(url) => {
+                        setAvatarUploadError(null);
+                        setShowAvatarUrlInput(false);
+                        updateField('avatarUrl', url);
+                      }}
+                      onError={(msg) => setAvatarUploadError(msg)}
+                    />
+                    {trimmedAvatarUrl && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          setAvatarUploadError(null);
+                          updateField('avatarUrl', '');
+                        }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {shouldShowAvatarUrlInput && (
+                  <input
+                    ref={avatarUrlRef}
+                    id="profile-avatar-url"
+                    type="url"
+                    className={`control${fieldErrors.avatarUrl || avatarUploadError ? ' is-error' : ''}`}
+                    value={avatarIsCloudinary ? '' : form.avatarUrl}
+                    onChange={(e) => {
+                      setAvatarUploadError(null);
+                      updateField('avatarUrl', e.target.value);
+                    }}
+                    placeholder="https://example.org/avatar.png"
+                    aria-label="External avatar image URL"
+                    aria-invalid={Boolean(fieldErrors.avatarUrl || avatarUploadError)}
+                    aria-describedby={
+                      fieldErrors.avatarUrl ? 'profile-avatar-url-error' : 'profile-avatar-url-hint'
+                    }
+                  />
+                )}
+              </div>
+
               {fieldErrors.avatarUrl || avatarUploadError ? (
                 <span id="profile-avatar-url-error" className="field-error">
                   {fieldErrors.avatarUrl || avatarUploadError}
                 </span>
               ) : isValidHttpUrl(normalizedPreviewAvatar) && avatarLoadError ? (
                 <span id="profile-avatar-url-hint" className="field-hint">
-                  Preview image could not load from that URL; initials will be shown if saved as-is.
+                  Preview image could not load; initials will be shown if saved as-is.
                 </span>
               ) : (
                 <span id="profile-avatar-url-hint" className="field-hint">
                   {mediaUploadConfigured
-                    ? 'Upload a JPG, PNG, WebP, or GIF photo or paste an image link, then click Save Profile.'
+                    ? 'Upload a photo above or expand "Use external image link", then click Save Profile.'
                     : 'Optional image link (JPG, PNG, WebP, or GIF).'}
                 </span>
               )}
@@ -957,7 +1126,10 @@ export function ProfilePage() {
               <div className="field">
                 <div className="label-row">
                   <label htmlFor="profile-github-url" className="field-label">
-                    GitHub URL
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <GitHubIcon size={14} />
+                      <span>GitHub URL</span>
+                    </span>
                   </label>
                   <span className="mono-meta">max {URL_MAX}</span>
                 </div>
@@ -981,30 +1153,60 @@ export function ProfilePage() {
 
               <div className="field">
                 <div className="label-row">
-                  <label htmlFor="profile-portfolio-url" className="field-label">
-                    Portfolio URL
+                  <label htmlFor="profile-linkedin-url" className="field-label">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <LinkedInIcon size={14} />
+                      <span>LinkedIn URL</span>
+                    </span>
                   </label>
                   <span className="mono-meta">max {URL_MAX}</span>
                 </div>
                 <input
-                  ref={portfolioUrlRef}
-                  id="profile-portfolio-url"
+                  ref={linkedinUrlRef}
+                  id="profile-linkedin-url"
                   type="url"
-                  className={`control${fieldErrors.portfolioUrl ? ' is-error' : ''}`}
-                  value={form.portfolioUrl}
-                  onChange={(e) => updateField('portfolioUrl', e.target.value)}
-                  placeholder="https://your-site.example.org"
-                  aria-invalid={Boolean(fieldErrors.portfolioUrl)}
+                  className={`control${fieldErrors.linkedinUrl ? ' is-error' : ''}`}
+                  value={form.linkedinUrl}
+                  onChange={(e) => updateField('linkedinUrl', e.target.value)}
+                  placeholder="https://linkedin.com/in/your-handle"
+                  aria-invalid={Boolean(fieldErrors.linkedinUrl)}
                   aria-describedby={
-                    fieldErrors.portfolioUrl ? 'profile-portfolio-url-error' : undefined
+                    fieldErrors.linkedinUrl ? 'profile-linkedin-url-error' : undefined
                   }
                 />
-                {fieldErrors.portfolioUrl && (
-                  <span id="profile-portfolio-url-error" className="field-error">
-                    {fieldErrors.portfolioUrl}
+                {fieldErrors.linkedinUrl && (
+                  <span id="profile-linkedin-url-error" className="field-error">
+                    {fieldErrors.linkedinUrl}
                   </span>
                 )}
               </div>
+            </div>
+
+            <div className="field">
+              <div className="label-row">
+                <label htmlFor="profile-portfolio-url" className="field-label">
+                  Portfolio URL
+                </label>
+                <span className="mono-meta">max {URL_MAX}</span>
+              </div>
+              <input
+                ref={portfolioUrlRef}
+                id="profile-portfolio-url"
+                type="url"
+                className={`control${fieldErrors.portfolioUrl ? ' is-error' : ''}`}
+                value={form.portfolioUrl}
+                onChange={(e) => updateField('portfolioUrl', e.target.value)}
+                placeholder="https://your-site.example.org"
+                aria-invalid={Boolean(fieldErrors.portfolioUrl)}
+                aria-describedby={
+                  fieldErrors.portfolioUrl ? 'profile-portfolio-url-error' : undefined
+                }
+              />
+              {fieldErrors.portfolioUrl && (
+                <span id="profile-portfolio-url-error" className="field-error">
+                  {fieldErrors.portfolioUrl}
+                </span>
+              )}
             </div>
 
             <div className="field">

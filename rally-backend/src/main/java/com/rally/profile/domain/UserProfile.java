@@ -49,6 +49,12 @@ public class UserProfile implements Persistable<UUID> {
     @Column(name = "portfolio_url", length = 2048)
     private String portfolioUrl;
 
+    @Column(name = "linkedin_url", length = 2048)
+    private String linkedinUrl;
+
+    @Column(name = "available_days", length = 80)
+    private String availableDays;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "availability", length = 30)
     private Availability availability;
@@ -149,6 +155,22 @@ public class UserProfile implements Persistable<UUID> {
 
     public void setPortfolioUrl(String portfolioUrl) {
         this.portfolioUrl = portfolioUrl;
+    }
+
+    public String getLinkedinUrl() {
+        return linkedinUrl;
+    }
+
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
+    }
+
+    public String getAvailableDays() {
+        return availableDays;
+    }
+
+    public void setAvailableDays(String availableDays) {
+        this.availableDays = availableDays;
     }
 
     public Availability getAvailability() {

@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        var t = localStorage.getItem('rally_theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    </script>
     <title>Rally — Find builders who follow through</title>
     <link rel="icon" type="image/svg+xml" sizes="32x32" href="/brand/rally-favicon-32.svg" />
     <link rel="icon" type="image/svg+xml" sizes="16x16" href="/brand/rally-favicon-16.svg" />

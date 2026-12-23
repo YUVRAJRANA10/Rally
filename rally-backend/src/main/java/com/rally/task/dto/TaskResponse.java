@@ -22,6 +22,11 @@ public record TaskResponse(
         String createdByUsername,
         String createdByAvatarUrl,
         Instant dueDate,
+        String githubRepo,
+        Integer githubIssueNumber,
+        Integer githubPrNumber,
+        String githubUrl,
+        String githubState,
         Instant createdAt,
         Instant updatedAt
 ) {

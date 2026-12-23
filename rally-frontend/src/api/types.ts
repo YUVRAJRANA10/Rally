@@ -22,6 +22,7 @@ export type NotificationType =
   | 'MEMBER_REMOVED'
   | 'TASK_ASSIGNED'
   | 'MEETING_STARTED'
+  | 'MEETING_SCHEDULED'
   | 'OWNERSHIP_TRANSFERRED';
 
 export type Availability = 'FULL_TIME' | 'PART_TIME' | 'WEEKENDS' | 'FLEXIBLE';
@@ -38,7 +39,9 @@ export interface ProfileResponse {
   avatarUrl: string | null;
   githubUrl: string | null;
   portfolioUrl: string | null;
+  linkedinUrl?: string | null;
   availability: Availability | null;
+  availableDays?: string[];
   skills: SkillResponse[];
   updatedAt: string;
 }
@@ -49,7 +52,9 @@ export interface UpdateProfileRequest {
   avatarUrl: string | null;
   githubUrl: string | null;
   portfolioUrl: string | null;
+  linkedinUrl?: string | null;
   availability: Availability | null;
+  availableDays?: string[];
   skillIds: number[];
   username?: string | null;
 }
@@ -161,6 +166,7 @@ export interface UploadSignatureResponse {
   allowedFormats: string;
   maxFileSizeBytes: number;
   useFilename?: boolean;
+  deliveryType?: string | null;
 }
 
 export interface FieldViolation {
@@ -363,6 +369,11 @@ export interface TaskResponse {
   createdByUsername: string | null;
   createdByAvatarUrl?: string | null;
   dueDate: string | null;
+  githubRepo?: string | null;
+  githubIssueNumber?: number | null;
+  githubPrNumber?: number | null;
+  githubUrl?: string | null;
+  githubState?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -373,6 +384,11 @@ export interface CreateTaskRequest {
   priority: TaskPriority;
   assigneeId: string | null;
   dueDate: string | null;
+  githubRepo?: string | null;
+  githubIssueNumber?: number | null;
+  githubPrNumber?: number | null;
+  githubUrl?: string | null;
+  githubState?: string | null;
 }
 
 export type UpdateTaskRequest = CreateTaskRequest;
@@ -385,15 +401,24 @@ export interface ResourceResponse {
   addedByUsername: string | null;
   addedByAvatarUrl?: string | null;
   title: string;
-  url: string;
+  url: string | null;
   description: string | null;
   createdAt: string;
+  isFile?: boolean;
+  fileName?: string | null;
+  fileSizeBytes?: number | null;
+  downloadPath?: string | null;
 }
 
 export interface CreateResourceRequest {
   title: string;
-  url: string;
+  url?: string | null;
   description: string | null;
+  filePublicId?: string | null;
+  fileResourceType?: string | null;
+  fileFormat?: string | null;
+  originalFilename?: string | null;
+  fileSizeBytes?: number | null;
 }
 
 export interface ActivityEventResponse {
@@ -453,6 +478,12 @@ export interface OpenRoleRequest {
   requiredSkillIds: number[];
 }
 
+export interface StarterTaskRequest {
+  title: string;
+  description?: string | null;
+  priority: TaskPriority;
+}
+
 export interface CreateRallyRequest {
   title: string;
   description: string;
@@ -465,6 +496,7 @@ export interface CreateRallyRequest {
   logoUrl?: string | null;
   githubRepoUrl?: string | null;
   mediaItems?: RallyMediaRequest[] | null;
+  starterTasks?: StarterTaskRequest[] | null;
 }
 
 export type UpdateRallyRequest = CreateRallyRequest;
@@ -583,6 +615,34 @@ export interface CreateMeetingRequest {
   title?: string | null;
 }
 
+export type ScheduledMeetingStatus = 'SCHEDULED' | 'STARTED' | 'CANCELLED';
+
+export interface ScheduledMeetingResponse {
+  id: string;
+  rallyId: string;
+  createdBy: string;
+  createdByDisplayName: string;
+  createdByUsername: string | null;
+  createdByAvatarUrl?: string | null;
+  title: string;
+  notes: string | null;
+  scheduledAt: string;
+  durationMinutes: number;
+  status: ScheduledMeetingStatus;
+  startedMeetingId: string | null;
+  canManage: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateScheduledMeetingRequest {
+  title: string;
+  notes?: string | null;
+  scheduledAt: string;
+  durationMinutes: number;
+  notifyByEmail?: boolean;
+}
+
 export interface JoinMeetingResponse {
   meeting: MeetingResponse;
   livekitUrl: string;
@@ -595,4 +655,61 @@ export interface MeetingStatusEvent {
   eventType: 'STARTED' | 'UPDATED' | 'ENDED';
   rallyId: string;
   meeting: MeetingResponse;
+}
+
+export interface InviteLinkResponse {
+  active: boolean;
+  id: string | null;
+  rallyId: string;
+  token: string | null;
+  createdAt: string | null;
+}
+
+export interface InviteLinkPreviewResponse {
+  token: string;
+  rallyId: string;
+  title: string;
+  description: string;
+  category: RallyCategory;
+  status: RallyStatus;
+  recruitmentStatus: RecruitmentStatus;
+  maxMembers: number;
+  currentMemberCount: number;
+  isPublic: boolean;
+  logoUrl: string | null;
+  owner: OwnerSummary;
+  openRoles: OpenRoleResponse[];
+  isMember: boolean;
+  hasPendingApplication: boolean;
+  canApply: boolean;
+  cannotApplyReason: string | null;
+}
+
+export interface DiscordWebhookResponse {
+  configured: boolean;
+  maskedUrl: string | null;
+  enabled: boolean;
+  notifyApplications: boolean;
+  notifyMembers: boolean;
+  notifyTasks: boolean;
+  notifyMeetings: boolean;
+  updatedAt: string | null;
+}
+
+export interface DiscordStatusResponse {
+  configured: boolean;
+  enabled: boolean;
+  notifyApplications: boolean;
+  notifyMembers: boolean;
+  notifyTasks: boolean;
+  notifyMeetings: boolean;
+}
+
+export interface UpsertDiscordWebhookRequest {
+  webhookUrl?: string | null;
+  enabled?: boolean;
+  notifyApplications?: boolean;
+  notifyMembers?: boolean;
+  notifyTasks?: boolean;
+  notifyMeetings?: boolean;
 }

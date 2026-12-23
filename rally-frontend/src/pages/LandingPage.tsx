@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { DiscordIcon } from '../components/BrandIcons';
+import { HomeFeatureDeck } from '../components/HomeFeatureDeck';
 import { Reveal } from '../components/Reveal';
 import { CATEGORY_OPTIONS } from '../utils/formatters';
 
@@ -120,18 +122,26 @@ const WORKSPACE_MODULES: WorkspaceModuleItem[] = [
   {
     id: 'resources',
     name: 'Resources',
-    roleTag: 'SPECS & ASSETS',
+    roleTag: 'SPECS & FILES',
     summary:
-      'Organize Figma prototypes, engineering docs, test builds, and shared links so critical references stay easy to find.',
+      'Organize Figma prototypes, docs, and protected downloadable files with direct download controls and clean handoffs.',
     icon: <FolderKanban size={18} />,
   },
   {
     id: 'github',
     name: 'GitHub',
-    roleTag: 'CODE ACTIVITY',
+    roleTag: 'CODE & ISSUE SYNC',
     summary:
-      'Link your repository once to monitor recent commits, open pull requests, languages, and import open issues into tasks.',
+      'Link your repository once to monitor recent commits, open pull requests, and convert GitHub issues straight into tasks.',
     icon: <GitBranch size={18} />,
+  },
+  {
+    id: 'discord',
+    name: 'Discord',
+    roleTag: 'TEAM WEBHOOK ALERTS',
+    summary:
+      'Send automatic rich embeds to your team’s Discord channel whenever roles open, builders join, tasks update, or calls start.',
+    icon: <DiscordIcon size={18} />,
   },
   {
     id: 'chat',
@@ -144,9 +154,9 @@ const WORKSPACE_MODULES: WorkspaceModuleItem[] = [
   {
     id: 'meetings',
     name: 'Meetings',
-    roleTag: 'LIVE AUDIO & VIDEO',
+    roleTag: 'SCHEDULED & LIVE CALLS',
     summary:
-      'Spin up voice, video, or screen-share calls directly inside the workspace with a floating dock that stays active as you browse.',
+      'Schedule upcoming syncs with email + .ics calendar invites or spin up persistent audio/video calls across workspace tabs.',
     icon: <Video size={18} />,
   },
 ];
@@ -446,6 +456,10 @@ export function LandingPage() {
         </div>
       </section>
 
+      <Reveal>
+        <HomeFeatureDeck />
+      </Reveal>
+
       <section id="inside-workspace" className="band band-story">
         <div className="container">
           <Reveal>
@@ -534,7 +548,7 @@ export function LandingPage() {
                 <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700 }}>
                   Everything inside one Rally room
                 </h3>
-                <span className="mono-meta">SIX INTEGRATED WORKSPACE TABS</span>
+                <span className="mono-meta">SEVEN INTEGRATED WORKSPACE TABS</span>
               </div>
             </Reveal>
 

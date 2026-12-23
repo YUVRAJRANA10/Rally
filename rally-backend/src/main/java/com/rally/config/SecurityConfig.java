@@ -149,6 +149,7 @@ public class SecurityConfig {
                         "/api/v1/users/by-username/*/profile").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/skills").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/rallies", "/api/v1/rallies/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/invite-links/*").permitAll()
                 .requestMatchers("/ws/**").authenticated()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()

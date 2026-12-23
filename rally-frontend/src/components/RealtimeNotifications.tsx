@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useMeetingSession } from '../meeting/MeetingSessionContext';
 import { formatDateTimeShort } from '../utils/formatters';
 import { resolveNotificationDestination } from '../utils/notifications';
+import { playMeetingStartPing } from '../utils/notificationSound';
 import { buildStompWebSocketUrl } from '../utils/websocket';
 
 const TOAST_TTL_MS = 9000;
@@ -21,43 +22,92 @@ export function RealtimeNotifications() {
   const queryClient = useQueryClient();
   const [toasts, setToasts] = useState<NotificationResponse[]>([]);
   const timersRef = useRef<Map<string, number>>(new Map());
+  const alertedIdsRef = useRef<Set<string>>(new Set());
   const hasConnectedOnceRef = useRef(false);
+  const needsCookieRefreshRef = useRef(false);
   const activeCallRallyRef = useRef<string | null>(null);
   const leaveCallRef = useRef(leaveCall);
   activeCallRallyRef.current = activeCall?.rallyId ?? null;
   leaveCallRef.current = leaveCall;
 
-  const dismissToast = (id: string) => {
+  const dismissToast = useCallback((id: string) => {
     const timer = timersRef.current.get(id);
     if (timer) {
       window.clearTimeout(timer);
       timersRef.current.delete(id);
     }
     setToasts((prev) => prev.filter((item) => item.id !== id));
-  };
+  }, []);
+
+  const surfaceIncomingNotification = useCallback(
+    (incoming: NotificationResponse) => {
+      if (alertedIdsRef.current.has(incoming.id)) {
+        return;
+      }
+      alertedIdsRef.current.add(incoming.id);
+      if (alertedIdsRef.current.size > 100) {
+        const first = alertedIdsRef.current.values().next().value;
+        if (first) alertedIdsRef.current.delete(first);
+      }
+
+      if (incoming.type === 'MEETING_STARTED') {
+        playMeetingStartPing();
+        if (incoming.rallyId) {
+          queryClient.invalidateQueries({ queryKey: ['workspace-meetings', incoming.rallyId] });
+          queryClient.invalidateQueries({ queryKey: ['workspace-overview', incoming.rallyId] });
+        }
+      }
+
+      window.dispatchEvent(new CustomEvent('rally:notification-ping'));
+
+      setToasts((prev) => {
+        const filtered = prev.filter((item) => item.id !== incoming.id);
+        return [incoming, ...filtered].slice(0, MAX_VISIBLE_TOASTS);
+      });
+
+      const existingTimer = timersRef.current.get(incoming.id);
+      if (existingTimer) {
+        window.clearTimeout(existingTimer);
+      }
+      const timer = window.setTimeout(() => {
+        dismissToast(incoming.id);
+      }, TOAST_TTL_MS);
+      timersRef.current.set(incoming.id, timer);
+    },
+    [dismissToast, queryClient]
+  );
 
   useEffect(() => {
     if (isInitializing || !isAuthenticated || !user) {
       setToasts([]);
+      alertedIdsRef.current.clear();
       return;
     }
 
     let active = true;
     hasConnectedOnceRef.current = false;
+    needsCookieRefreshRef.current = false;
 
     const client = new Client({
       brokerURL: buildStompWebSocketUrl(API_BASE_URL),
-      reconnectDelay: 5000,
+      reconnectDelay: 4000,
       heartbeatIncoming: 15000,
       heartbeatOutgoing: 15000,
       beforeConnect: async () => {
-        if (hasConnectedOnceRef.current) {
+        if (hasConnectedOnceRef.current || needsCookieRefreshRef.current) {
           try {
             await refreshSessionCookies();
+            needsCookieRefreshRef.current = false;
           } catch {
             // Reconnect attempts handle expired sessions cleanly
           }
         }
+      },
+      onWebSocketClose: () => {
+        needsCookieRefreshRef.current = true;
+      },
+      onStompError: () => {
+        needsCookieRefreshRef.current = true;
       },
       onConnect: () => {
         if (!active) return;
@@ -123,21 +173,8 @@ export function RealtimeNotifications() {
               );
             }
 
-            setToasts((prev) => {
-              const filtered = prev.filter((item) => item.id !== incoming.id);
-              return [incoming, ...filtered].slice(0, MAX_VISIBLE_TOASTS);
-            });
-
-            const existingTimer = timersRef.current.get(incoming.id);
-            if (existingTimer) {
-              window.clearTimeout(existingTimer);
-            }
-            const timer = window.setTimeout(() => {
-              if (active) {
-                dismissToast(incoming.id);
-              }
-            }, TOAST_TTL_MS);
-            timersRef.current.set(incoming.id, timer);
+            queryClient.invalidateQueries({ queryKey: ['notifications-bell'] });
+            surfaceIncomingNotification(incoming);
           } catch {
             // Ignore malformed notification frame
           }
@@ -155,14 +192,27 @@ export function RealtimeNotifications() {
       timersRef.current.clear();
       void client.deactivate();
     };
-  }, [isInitializing, isAuthenticated, user?.id, queryClient]);
+  }, [isInitializing, isAuthenticated, user?.id, queryClient, surfaceIncomingNotification, dismissToast]);
 
-  if (toasts.length === 0) {
+  useEffect(() => {
+    const onFallbackPing = (event: Event) => {
+      const custom = event as CustomEvent<NotificationResponse>;
+      if (custom.detail) {
+        surfaceIncomingNotification(custom.detail);
+      }
+    };
+    window.addEventListener('rally:fallback-meeting-notification', onFallbackPing);
+    return () => window.removeEventListener('rally:fallback-meeting-notification', onFallbackPing);
+  }, [surfaceIncomingNotification]);
+
+  if (isInitializing || !isAuthenticated || !user) {
     return null;
   }
 
   return (
-    <div className="toast-stack" aria-live="polite" aria-label="Live notifications">
+    <>
+      {toasts.length > 0 && (
+        <div className="toast-stack" aria-live="polite" aria-label="Live notifications">
       {toasts.map((notif) => {
         const destination = resolveNotificationDestination(notif);
         return (
@@ -192,12 +242,13 @@ export function RealtimeNotifications() {
               {destination && (
                 <Link
                   to={destination.to}
-                  className="btn btn-secondary btn-sm"
+                  className={notif.type === 'MEETING_STARTED' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
                   onClick={() => {
                     dismissToast(notif.id);
                     if (!notif.isRead) {
                       void markNotificationRead(notif.id).then(() => {
                         queryClient.invalidateQueries({ queryKey: ['notifications'] });
+                        queryClient.invalidateQueries({ queryKey: ['notifications-bell'] });
                         queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
                       });
                     }
@@ -210,6 +261,8 @@ export function RealtimeNotifications() {
           </div>
         );
       })}
-    </div>
+        </div>
+      )}
+    </>
   );
 }

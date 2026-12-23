@@ -46,7 +46,11 @@ public record CreateRallyRequest(
 
         @Valid
         @Size(max = 5, message = "Cannot attach more than 5 showcase images")
-        List<RallyMediaRequest> mediaItems
+        List<RallyMediaRequest> mediaItems,
+
+        @Valid
+        @Size(max = 10, message = "Cannot seed more than 10 starter tasks")
+        List<StarterTaskRequest> starterTasks
 ) {
     public CreateRallyRequest(
             String title,
@@ -58,6 +62,22 @@ public record CreateRallyRequest(
             Boolean isPublic,
             List<OpenRoleRequest> openRoles) {
         this(title, description, category, maxMembers, recruitmentDeadline, projectDeadline,
-                isPublic, openRoles, null, null, null);
+                isPublic, openRoles, null, null, null, null);
+    }
+
+    public CreateRallyRequest(
+            String title,
+            String description,
+            RallyCategory category,
+            Integer maxMembers,
+            Instant recruitmentDeadline,
+            Instant projectDeadline,
+            Boolean isPublic,
+            List<OpenRoleRequest> openRoles,
+            String logoUrl,
+            String githubRepoUrl,
+            List<RallyMediaRequest> mediaItems) {
+        this(title, description, category, maxMembers, recruitmentDeadline, projectDeadline,
+                isPublic, openRoles, logoUrl, githubRepoUrl, mediaItems, null);
     }
 }

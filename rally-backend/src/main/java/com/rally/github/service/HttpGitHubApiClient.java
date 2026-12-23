@@ -20,7 +20,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class HttpGitHubApiClient implements GitHubApiClient {
@@ -243,6 +245,36 @@ public class HttpGitHubApiClient implements GitHubApiClient {
             return items;
         } catch (Exception ex) {
             return List.of();
+        }
+    }
+
+    @Override
+    public Optional<String> fetchIssueOrPullState(String repoSlug, int number) {
+        if (!StringUtils.hasText(repoSlug) || number <= 0) {
+            return Optional.empty();
+        }
+        try {
+            HttpResponse<String> res = sendGet("/repos/" + repoSlug + "/issues/" + number);
+            if (res.statusCode() < 200 || res.statusCode() >= 300) {
+                return Optional.empty();
+            }
+            JsonNode node = objectMapper.readTree(res.body());
+            String state = nullableText(node.get("state"));
+            if ("closed".equalsIgnoreCase(state) && node.hasNonNull("pull_request")) {
+                HttpResponse<String> prRes = sendGet("/repos/" + repoSlug + "/pulls/" + number);
+                if (prRes.statusCode() >= 200 && prRes.statusCode() < 300) {
+                    JsonNode prNode = objectMapper.readTree(prRes.body());
+                    if (prNode.hasNonNull("merged_at")) {
+                        return Optional.of("merged");
+                    }
+                }
+            }
+            return StringUtils.hasText(state)
+                    ? Optional.of(state.toLowerCase(Locale.ROOT))
+                    : Optional.empty();
+        } catch (Exception ex) {
+            log.debug("Could not refresh GitHub state for {}#{}: {}", repoSlug, number, ex.getMessage());
+            return Optional.empty();
         }
     }
 

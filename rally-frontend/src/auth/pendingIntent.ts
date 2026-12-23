@@ -90,3 +90,45 @@ export function consumeOAuthReturnTo(): string {
     return '/my-rallies';
   }
 }
+
+const PENDING_INVITE_JOIN_KEY = 'rally.pendingInviteJoin';
+
+export interface PendingInviteJoinDraft {
+  token: string;
+  openRoleId: string;
+  message: string;
+}
+
+export function savePendingInviteJoin(draft: PendingInviteJoinDraft): void {
+  try {
+    sessionStorage.setItem(PENDING_INVITE_JOIN_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage failures in restricted browsing contexts
+  }
+}
+
+export function readPendingInviteJoin(token: string): PendingInviteJoinDraft | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_INVITE_JOIN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingInviteJoinDraft>;
+    if (parsed.token === token) {
+      return {
+        token,
+        openRoleId: typeof parsed.openRoleId === 'string' ? parsed.openRoleId : '',
+        message: typeof parsed.message === 'string' ? parsed.message : '',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingInviteJoin(): void {
+  try {
+    sessionStorage.removeItem(PENDING_INVITE_JOIN_KEY);
+  } catch {
+    // Ignore storage failures
+  }
+}

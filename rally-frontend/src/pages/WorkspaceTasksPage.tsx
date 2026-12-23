@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { ExternalLink, GitBranch, Plus } from 'lucide-react';
 import { ApiError } from '../api/client';
 import {
   createWorkspaceTask,
@@ -19,6 +19,7 @@ import {
   TASK_STATUS_OPTIONS,
   formatDateShort,
   isoToLocalDateTimeInput,
+  isValidHttpUrl,
   localDateTimeInputToIso,
 } from '../utils/formatters';
 
@@ -379,6 +380,43 @@ export function WorkspaceTasksPage() {
                           <h3 className="task-title">{task.title}</h3>
                           <TaskPriorityChip priority={task.priority} />
                         </div>
+
+                        {(task.githubIssueNumber != null || task.githubPrNumber != null || task.githubUrl) && (
+                          <div className="task-github-strip">
+                            <span
+                              className={`chip ${
+                                task.githubState === 'closed' || task.githubState === 'merged'
+                                  ? 'chip-evergreen'
+                                  : 'chip-amber'
+                              }`}
+                              style={{ fontSize: 11 }}
+                            >
+                              <GitBranch size={11} aria-hidden="true" />
+                              <span>
+                                {task.githubPrNumber != null
+                                  ? `GitHub PR #${task.githubPrNumber}`
+                                  : task.githubIssueNumber != null
+                                    ? `GitHub #${task.githubIssueNumber}`
+                                    : 'GitHub'}
+                                {task.githubState
+                                  ? ` · ${task.githubState.charAt(0).toUpperCase()}${task.githubState.slice(1)}`
+                                  : ''}
+                              </span>
+                            </span>
+                            {task.githubUrl && isValidHttpUrl(task.githubUrl) && (
+                              <a
+                                href={task.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="resource-url"
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12 }}
+                              >
+                                <span>Open on GitHub</span>
+                                <ExternalLink size={11} aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        )}
 
                         {task.description && <p className="task-desc">{task.description}</p>}
 

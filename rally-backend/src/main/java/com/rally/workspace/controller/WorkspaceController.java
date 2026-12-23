@@ -101,4 +101,22 @@ public class WorkspaceController {
         resourceService.deleteResource(rallyId, resourceId, currentUserId);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/resources/{resourceId}/download")
+    @Operation(summary = "Download a private uploaded workspace resource file (active members only)")
+    public ResponseEntity<byte[]> downloadResource(
+            @PathVariable UUID rallyId,
+            @PathVariable UUID resourceId) {
+        ResourceService.DownloadedResourceFile file = resourceService.downloadResourceFile(rallyId, resourceId);
+        org.springframework.http.ContentDisposition disposition = org.springframework.http.ContentDisposition
+                .attachment()
+                .filename(file.filename(), java.nio.charset.StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM)
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .body(file.bytes());
+    }
 }

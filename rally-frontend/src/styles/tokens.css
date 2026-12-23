@@ -20,23 +20,23 @@
   --brand-marigold-ink: #1F1B12;
 
   /* Borders & Focus */
-  --border-subtle: #DCD2C0;
-  --border-card: #BDB2A0;
-  --border-input: #6D665B;
+  --border-subtle: rgba(31, 27, 18, 0.08);
+  --border-card: rgba(31, 27, 18, 0.13);
+  --border-input: #7A7265;
   --focus-ring: #1D5FA7;
 
   /* Elevations */
-  --shadow-header: 0 2px 10px rgba(31, 27, 18, 0.06);
-  --shadow-card: 0 2px 8px rgba(31, 27, 18, 0.06), 0 1px 2px rgba(31, 27, 18, 0.04);
-  --shadow-card-hover: 0 8px 20px rgba(31, 27, 18, 0.09), 0 2px 6px rgba(31, 27, 18, 0.05);
+  --shadow-header: 0 1px 0 rgba(31, 27, 18, 0.05), 0 4px 16px rgba(31, 27, 18, 0.035);
+  --shadow-card: 0 1px 2px rgba(31, 27, 18, 0.04), 0 6px 20px rgba(31, 27, 18, 0.045);
+  --shadow-card-hover: 0 4px 12px rgba(31, 27, 18, 0.07), 0 12px 28px rgba(31, 27, 18, 0.06);
 
   /* Semantic */
   --destructive: #B62419;
-  --destructive-bg: #FFEDEA;
-  --destructive-ink: #690001;
-  --success-bg: #C0FFD7;
-  --success-ink: #002111;
-  --success-border: #1B6B46;
+  --destructive-bg: rgba(182, 36, 25, 0.09);
+  --destructive-ink: #8E1B12;
+  --success-bg: rgba(0, 68, 45, 0.085);
+  --success-ink: #0B4D36;
+  --success-border: rgba(0, 68, 45, 0.22);
 
   /* Typography */
   --font-display: 'Alegreya', Georgia, serif;

@@ -1,0 +1,904 @@
+/* ==========================================================================
+   Theme Pull-Chain Lamp, Dark Mode Palette (Obsidian + Emerald),
+   Profile Depth Controls, & Interactive Home Showcase
+   ========================================================================== */
+
+.header-inner {
+  position: relative;
+}
+
+.auth-header {
+  position: relative;
+}
+
+.app-header {
+  overflow: visible;
+}
+
+/* Smooth Day <-> Night canvas transition */
+html,
+body,
+.app-header,
+.auth-header,
+.card,
+.ws-tabs,
+.story-stage-card,
+.site-footer {
+  transition:
+    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    color 240ms ease,
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hanging Pull-Chain Lamp Anchor (directly beneath right-side Sign Out / header actions) */
+.pull-lamp-anchor {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  z-index: 38;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pull-lamp-anchor--auth {
+  right: 28px;
+}
+
+.pull-lamp-beam {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 148px;
+  height: 120px;
+  transform: translateX(-50%) scaleY(0.75);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at top center,
+    rgba(251, 191, 36, 0.28) 0%,
+    rgba(245, 158, 11, 0.1) 42%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pull-lamp-anchor.is-lit .pull-lamp-beam {
+  opacity: 1;
+  transform: translateX(-50%) scaleY(1);
+}
+
+.pull-lamp-btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0 2px 2px;
+  cursor: pointer;
+  transform-origin: 50% 0%;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pull-lamp-btn:hover {
+  transform: rotate(-1.5deg);
+}
+
+.pull-lamp-btn:hover .lamp-chain {
+  transform: translateY(3px);
+}
+
+.pull-lamp-btn.is-pulling {
+  animation: lamp-pendulum-pull 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pull-lamp-btn.is-pulling .lamp-chain {
+  animation: lamp-chain-tug 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lamp-pendulum-pull {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  26% {
+    transform: translateY(4px) rotate(-4deg);
+  }
+  58% {
+    transform: translateY(-1px) rotate(3deg);
+  }
+  82% {
+    transform: translateY(0) rotate(-1.2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes lamp-chain-tug {
+  0% {
+    transform: translateY(0);
+  }
+  28% {
+    transform: translateY(9px);
+  }
+  60% {
+    transform: translateY(-1.5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.lamp-fixture {
+  transform-origin: 26px 4px;
+}
+
+.lamp-chain {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light-mode pendant materials */
+.lamp-mount {
+  fill: #3e382e;
+}
+
+.lamp-cord {
+  stroke: #4c453a;
+}
+
+.lamp-brass {
+  fill: #9b7742;
+}
+
+.lamp-shade {
+  fill: #23201b;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 0.7;
+}
+
+.lamp-rim {
+  fill: #4f4638;
+}
+
+.lamp-bulb {
+  fill: #ede7db;
+  stroke: rgba(109, 102, 91, 0.35);
+  stroke-width: 0.7;
+  transition: fill 280ms ease, filter 280ms ease;
+}
+
+.lamp-chain-line {
+  stroke: #6d665b;
+}
+
+.lamp-bead {
+  fill: #8d8476;
+}
+
+.lamp-knob {
+  fill: #b88b4a;
+}
+
+.lamp-knob-glint {
+  fill: #ecd2a4;
+}
+
+/* Lit state (Night Dark Mode active) */
+.pull-lamp-btn.is-lit .lamp-mount {
+  fill: #d4d4d8;
+}
+
+.pull-lamp-btn.is-lit .lamp-cord {
+  stroke: #94a39b;
+}
+
+.pull-lamp-btn.is-lit .lamp-brass {
+  fill: #eab308;
+}
+
+.pull-lamp-btn.is-lit .lamp-shade {
+  fill: #1b2420;
+  stroke: rgba(253, 224, 71, 0.34);
+}
+
+.pull-lamp-btn.is-lit .lamp-rim {
+  fill: #926c22;
+}
+
+.pull-lamp-btn.is-lit .lamp-bulb {
+  fill: #fef08a;
+  stroke: #f59e0b;
+  filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.95));
+}
+
+.pull-lamp-btn.is-lit .lamp-chain-line {
+  stroke: #a1a1aa;
+}
+
+.pull-lamp-btn.is-lit .lamp-bead {
+  fill: #e4e4e7;
+}
+
+.pull-lamp-btn.is-lit .lamp-knob {
+  fill: #f59e0b;
+}
+
+.pull-lamp-tag {
+  margin-top: -6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-card);
+  color: var(--ink-muted);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.pull-lamp-btn:hover .pull-lamp-tag,
+.pull-lamp-btn:focus-visible .pull-lamp-tag {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .pull-lamp-anchor {
+    right: 6px;
+    transform: scale(0.86);
+    transform-origin: top right;
+  }
+}
+
+/* ==========================================================================
+   Obsidian Dark Mode + Luminous Emerald Interactive Palette
+   ========================================================================== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-page: #090c0b;
+  --bg-card: #131917;
+  --bg-card-subtle: #18201d;
+  --bg-inset: #101513;
+  --bg-hover: #1e2723;
+  --bg-input: #0e1311;
+  --bg-nav-active: rgba(16, 185, 129, 0.16);
+
+  --ink-primary: #f2f5f1;
+  --ink-secondary: #c5d0c7;
+  --ink-muted: #8d9c93;
+  --ink-faint: #65736b;
+
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-card: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --brand-evergreen: #10b981;
+  --brand-evergreen-hover: #34d399;
+  --brand-evergreen-soft: rgba(16, 185, 129, 0.16);
+  --brand-coral: #fb7185;
+  --brand-coral-ink: #1a060b;
+  --brand-amber: #f59e0b;
+
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --success-ink: #6ee7b7;
+  --info-bg: rgba(56, 189, 248, 0.16);
+  --info-ink: #7dd3fc;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --warn-ink: #fcd34d;
+  --destructive-bg: rgba(244, 63, 94, 0.18);
+  --destructive-ink: #fda4af;
+
+  --focus-ring: #34d399;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(52, 211, 153, 0.24);
+  --shadow-header: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] body {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(560px circle at 90% 68px, rgba(251, 191, 36, 0.1), rgba(16, 185, 129, 0.04) 45%, transparent 74%),
+    radial-gradient(680px circle at 10% 18%, rgba(16, 185, 129, 0.07), transparent 62%);
+  background-attachment: fixed;
+}
+
+:root[data-theme='dark'] .app-header {
+  background: rgba(11, 15, 13, 0.8);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme='dark'] .auth-header {
+  background: rgba(13, 18, 16, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme='dark'] .brand-lockup--light {
+  color: #f2f5f1;
+}
+
+:root[data-theme='dark'] .card {
+  background: rgba(19, 25, 23, 0.88);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-color: var(--border-card);
+}
+
+:root[data-theme='dark'] .btn-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #032217;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+}
+
+:root[data-theme='dark'] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border-color: #6ee7b7;
+  color: #021a12;
+  box-shadow: 0 0 24px rgba(52, 211, 153, 0.42), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .btn-secondary {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--ink-primary);
+}
+
+:root[data-theme='dark'] .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .chip-category,
+:root[data-theme='dark'] .chip-neutral,
+:root[data-theme='dark'] .skill-chip {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ink-secondary);
+}
+
+:root[data-theme='dark'] .chip-evergreen,
+:root[data-theme='dark'] .hero-capability-pill {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+:root[data-theme='dark'] .chip-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+:root[data-theme='dark'] .chip-coral {
+  background: rgba(251, 113, 133, 0.16);
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.28);
+}
+
+:root[data-theme='dark'] .hero-visual {
+  background: linear-gradient(155deg, rgba(24, 32, 28, 0.96) 0%, rgba(12, 16, 14, 0.98) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='dark'] .ws-tabs {
+  background: rgba(17, 23, 20, 0.8);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='dark'] .ws-tab:hover,
+:root[data-theme='dark'] .story-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-primary);
+}
+
+:root[data-theme='dark'] .ws-tab.active,
+:root[data-theme='dark'] .story-tab.is-active {
+  background: var(--brand-evergreen);
+  color: #032217;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+}
+
+:root[data-theme='dark'] .story-photo-caption {
+  background: rgba(15, 20, 18, 0.94);
+  border-top-color: rgba(255, 255, 255, 0.09);
+  color: var(--ink-secondary);
+}
+
+:root[data-theme='dark'] .header-bell-btn,
+:root[data-theme='dark'] .back-to-top-btn {
+  background: rgba(20, 26, 23, 0.86);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--ink-primary);
+}
+
+:root[data-theme='dark'] .header-bell-btn:hover,
+:root[data-theme='dark'] .back-to-top-btn:hover {
+  background: #1c2521;
+  border-color: var(--brand-evergreen);
+  color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .notif-header-popover {
+  background: rgba(16, 21, 19, 0.93);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='dark'] .drawer-panel {
+  background: #111614;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='dark'] .callout-inset,
+:root[data-theme='dark'] .scheduled-meeting-card,
+:root[data-theme='dark'] .calendar-mini-link {
+  background: #141b18;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+:root[data-theme='dark'] .kickoff-template-card {
+  background: linear-gradient(180deg, rgba(22, 29, 26, 0.96) 0%, rgba(15, 20, 18, 0.98) 100%);
+  border-color: rgba(52, 211, 153, 0.24);
+}
+
+:root[data-theme='dark'] .kickoff-template-btn,
+:root[data-theme='dark'] .discord-toggle-item,
+:root[data-theme='dark'] .choice-card {
+  background: #131917;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--ink-primary);
+}
+
+:root[data-theme='dark'] .kickoff-template-btn.is-selected .kickoff-template-icon {
+  background: var(--brand-evergreen);
+  color: #032217;
+  border-color: var(--brand-evergreen);
+}
+
+:root[data-theme='dark'] .integration-summary-row {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme='dark'] .integration-summary-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+:root[data-theme='dark'] .brand-icon-well {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--ink-primary);
+}
+
+:root[data-theme='dark'] .brand-icon-well.is-github {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f0f6fc;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='dark'] .brand-icon-well.is-discord {
+  background: rgba(88, 101, 242, 0.22);
+  color: #8b95ff;
+  border-color: rgba(139, 149, 255, 0.35);
+}
+
+:root[data-theme='dark'] .pull-lamp-tag {
+  background: rgba(24, 30, 27, 0.94);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+}
+
+:root[data-theme='dark'] .site-footer {
+  background: #060807;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme='dark'] .cta-banner {
+  background: linear-gradient(135deg, #0b2920 0%, #101f19 60%, #181713 100%);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  color: #f2f5f1;
+}
+
+/* ==========================================================================
+   Profile Depth UI: Weekday Availability Matrix, LinkedIn, & Clean Upload Cards
+   ========================================================================== */
+.weekday-matrix-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.weekday-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.weekday-preset-btn {
+  border: 1px solid var(--border-card);
+  background: var(--bg-inset);
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.weekday-preset-btn:hover {
+  border-color: var(--brand-evergreen);
+  color: var(--brand-evergreen);
+}
+
+.weekday-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .weekday-pills-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.weekday-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms ease;
+}
+
+.weekday-pill:hover {
+  border-color: var(--brand-evergreen);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.weekday-pill.is-selected {
+  background: var(--brand-evergreen);
+  border-color: var(--brand-evergreen);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 68, 45, 0.2);
+}
+
+:root[data-theme='dark'] .weekday-pill.is-selected {
+  color: #032217;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.34);
+}
+
+.photo-upload-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-inset);
+}
+
+.photo-upload-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.photo-upload-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.photo-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-link-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-card);
+  background: var(--bg-inset);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.profile-link-pill:hover {
+  border-color: var(--brand-evergreen);
+  color: var(--brand-evergreen);
+  transform: translateY(-1px);
+}
+
+.profile-link-pill.is-linkedin {
+  color: #0a66c2;
+  border-color: rgba(10, 102, 194, 0.24);
+  background: rgba(10, 102, 194, 0.08);
+}
+
+:root[data-theme='dark'] .profile-link-pill.is-linkedin {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.3);
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.profile-days-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.profile-day-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-day-dot.is-active {
+  background: var(--brand-evergreen-soft);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--brand-evergreen);
+}
+
+/* ==========================================================================
+   Interactive Apple-Inspired Feature Deck & Unified Home Showcase
+   ========================================================================== */
+.home-product-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .home-product-deck {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-deck-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-deck-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.home-deck-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-evergreen);
+}
+
+.home-deck-btn.is-active {
+  border-color: var(--brand-evergreen);
+  background: var(--bg-nav-active);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.home-deck-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-inset);
+  color: var(--brand-evergreen);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.home-deck-btn.is-active .home-deck-icon {
+  background: var(--brand-evergreen);
+  color: #ffffff;
+  border-color: var(--brand-evergreen);
+}
+
+:root[data-theme='dark'] .home-deck-btn.is-active .home-deck-icon {
+  color: #032217;
+}
+
+.home-deck-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 22px;
+  border: 1.5px solid var(--border-card);
+  background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-inset) 100%);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  animation: story-fade 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-deck-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-deck-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.home-mock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  font-size: 13px;
+}
+
+.home-capability-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-deck-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mac-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mac-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.mac-dot.is-close {
+  background: #ff5f57;
+}
+
+.mac-dot.is-min {
+  background: #febc2e;
+}
+
+.mac-dot.is-max {
+  background: #28c840;
+}
+
+.home-bento-band {
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 68, 45, 0.035) 50%, transparent 100%);
+}
+
+:root[data-theme='dark'] .home-bento-band {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(16, 185, 129, 0.055) 50%,
+    transparent 100%
+  );
+}
+
+/* Ensure dark form controls & native select option popups stay legible at night */
+:root[data-theme='dark'] .control,
+:root[data-theme='dark'] input.control,
+:root[data-theme='dark'] select.control,
+:root[data-theme='dark'] textarea.control,
+:root[data-theme='dark'] .status-select {
+  background-color: var(--bg-input);
+  color: var(--ink-primary);
+  border-color: var(--border-card);
+}
+
+:root[data-theme='dark'] .control option,
+:root[data-theme='dark'] select option {
+  background-color: #111614;
+  color: #f2f5f1;
+}
+
+:root[data-theme='dark'] .band-inset {
+  background: rgba(15, 20, 18, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='dark'] .step-card,
+:root[data-theme='dark'] .cat-card,
+:root[data-theme='dark'] .role-card,
+:root[data-theme='dark'] .rally-card,
+:root[data-theme='dark'] .filter-panel,
+:root[data-theme='dark'] .story-stage-card {
+  background: rgba(19, 25, 23, 0.88);
+  border-color: var(--border-card);
+}

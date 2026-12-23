@@ -1,6 +1,7 @@
 package com.rally.meeting;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.dto.MemberResponse;
 import com.rally.membership.domain.MemberRole;
 import com.rally.membership.service.MembershipService;
@@ -70,6 +71,8 @@ class MeetingServiceTest {
     private LiveKitRoomClient liveKitRoomClient;
     @Mock
     private MeetingRealtimePublisher realtimePublisher;
+    @Mock
+    private DiscordWebhookService discordWebhookService;
 
     private LiveKitConfigProperties config;
     private MeetingService meetingService;
@@ -95,7 +98,8 @@ class MeetingServiceTest {
                 config,
                 tokenService,
                 liveKitRoomClient,
-                realtimePublisher
+                realtimePublisher,
+                discordWebhookService
         );
     }
 

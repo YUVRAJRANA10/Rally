@@ -1,5 +1,6 @@
 package com.rally.recruitment;
 
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.service.MembershipService;
 import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
@@ -64,6 +65,9 @@ class InvitationServiceTest {
     @Mock
     private ActivityService activityService;
 
+    @Mock
+    private DiscordWebhookService discordWebhookService;
+
     private InvitationService invitationService;
 
     @BeforeEach
@@ -75,7 +79,8 @@ class InvitationServiceTest {
                 membershipService,
                 profileService,
                 notificationService,
-                activityService
+                activityService,
+                discordWebhookService
         );
     }
 

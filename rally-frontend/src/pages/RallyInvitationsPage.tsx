@@ -22,6 +22,7 @@ import {
 import { EmptyState, ErrorBanner } from '../components/Feedback';
 import { BuilderAvatar } from '../components/BuilderAvatar';
 import { BuilderIdentityLink } from '../components/HandleBadge';
+import { ShareableInviteLinkCard } from '../components/ShareableInviteLinkCard';
 import {
   formatAvailability,
   formatDateShort,
@@ -336,6 +337,13 @@ export function RallyInvitationsPage() {
           </span>
         </div>
       )}
+
+      <ShareableInviteLinkCard
+        rallyId={rally.id}
+        rallyTitle={rally.title}
+        isReadOnly={rally.status === 'ARCHIVED' || rally.status === 'CANCELLED'}
+        canRecruit={canInviteNow}
+      />
 
       <div className="resources-layout">
         {/* Left: Sent Invitations List */}

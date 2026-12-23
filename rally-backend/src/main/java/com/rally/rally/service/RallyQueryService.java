@@ -103,6 +103,15 @@ public class RallyQueryService {
     }
 
     @Transactional(readOnly = true)
+    public RallyResponse getRallyForInviteLink(UUID rallyId, UUID currentUserId) {
+        Rally rally = rallyRepository.findById(rallyId)
+                .orElseThrow(() -> new NotFoundException("Rally not found: " + rallyId));
+        boolean isMember = currentUserId != null && membershipService.isActiveMember(rallyId, currentUserId);
+        List<MemberResponse> members = isMember ? membershipService.getActiveMembers(rallyId) : null;
+        return rallyMapper.toDetailResponse(rally, currentUserId, members);
+    }
+
+    @Transactional(readOnly = true)
     public List<RallySummaryResponse> getMyRallies(UUID userId) {
         List<UUID> rallyIds = membershipService.getActiveRallyIdsForUser(userId);
         if (rallyIds.isEmpty()) {

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { BrandLogo } from './BrandLogo';
@@ -7,6 +7,7 @@ export interface NavItem {
   to: string;
   label: string;
   end?: boolean;
+  icon?: ReactNode;
   badge?: number;
   badgeLabel?: string;
 }
@@ -70,7 +71,10 @@ export function MobileDrawer({
               onClick={onClose}
               className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
             >
-              <span>{item.label}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
               {typeof item.badge === 'number' && item.badge > 0 && (
                 <span className="nav-badge" aria-label={`${item.badge} unread`}>
                   {item.badge > 99 ? '99+' : item.badge}

@@ -1,5 +1,6 @@
 package com.rally.recruitment.service;
 
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.notification.domain.NotificationType;
@@ -40,6 +41,7 @@ public class ApplicationService {
     private final ProfileService profileService;
     private final NotificationService notificationService;
     private final ActivityService activityService;
+    private final DiscordWebhookService discordWebhookService;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
@@ -49,7 +51,8 @@ public class ApplicationService {
             RallyAuthorizationService rallyAuthorizationService,
             ProfileService profileService,
             NotificationService notificationService,
-            ActivityService activityService) {
+            ActivityService activityService,
+            DiscordWebhookService discordWebhookService) {
         this.applicationRepository = applicationRepository;
         this.rallyService = rallyService;
         this.rallyQueryService = rallyQueryService;
@@ -58,10 +61,27 @@ public class ApplicationService {
         this.profileService = profileService;
         this.notificationService = notificationService;
         this.activityService = activityService;
+        this.discordWebhookService = discordWebhookService;
     }
 
     @Transactional
     public ApplicationResponse submitApplication(UUID rallyId, UUID applicantId, SubmitApplicationRequest request) {
+        return submitApplicationInternal(rallyId, applicantId, request, false);
+    }
+
+    @Transactional
+    public ApplicationResponse submitApplicationViaInviteLink(
+            UUID rallyId,
+            UUID applicantId,
+            SubmitApplicationRequest request) {
+        return submitApplicationInternal(rallyId, applicantId, request, true);
+    }
+
+    private ApplicationResponse submitApplicationInternal(
+            UUID rallyId,
+            UUID applicantId,
+            SubmitApplicationRequest request,
+            boolean viaInviteLink) {
         UUID openRoleId = request != null ? request.openRoleId() : null;
         String rawMessage = request != null ? request.message() : null;
         String normalizedMessage = StringUtils.hasText(rawMessage) ? rawMessage.trim() : null;
@@ -71,7 +91,7 @@ public class ApplicationService {
         if (membershipService.isActiveMember(rallyId, applicantId)) {
             throw new ConflictException("You are already an active member of this rally");
         }
-        if (!rally.isPublic()) {
+        if (!viaInviteLink && !rally.isPublic()) {
             throw new ForbiddenException("Private rallies are invite-only and do not accept applications");
         }
 
@@ -84,13 +104,28 @@ public class ApplicationService {
         Application application = new Application(rallyId, applicantId, openRoleId, normalizedMessage);
         try {
             Application saved = applicationRepository.saveAndFlush(application);
+            String applicantName = profileService.getDisplayName(applicantId);
             notificationService.createNotification(
                     rally.getOwnerId(),
                     rallyId,
                     NotificationType.APPLICATION_RECEIVED,
-                    "New application for " + rally.getTitle(),
-                    "A user applied to join your rally.",
+                    viaInviteLink
+                            ? "Join request via invite link: " + rally.getTitle()
+                            : "New application for " + rally.getTitle(),
+                    viaInviteLink
+                            ? applicantName + " requested to join via your shareable invite link."
+                            : applicantName + " applied to join your rally.",
                     Map.of("applicationId", saved.getId().toString(), "applicantId", applicantId.toString())
+            );
+            String roleTitle = openRoleId != null
+                    ? rallyQueryService.getOpenRoleTitlesByIds(Set.of(openRoleId)).get(openRoleId)
+                    : null;
+            discordWebhookService.notifyApplicationReceived(
+                    rallyId,
+                    rally.getTitle(),
+                    applicantName,
+                    roleTitle,
+                    viaInviteLink
             );
             return toResponse(saved);
         } catch (DataIntegrityViolationException ex) {
@@ -159,6 +194,7 @@ public class ApplicationService {
                 memberName + " joined the rally",
                 Map.of("source", "APPLICATION", "applicationId", saved.getId().toString())
         );
+        discordWebhookService.notifyMemberJoined(rallyId, rally.getTitle(), memberName, "Application accepted");
 
         return toResponse(saved);
     }

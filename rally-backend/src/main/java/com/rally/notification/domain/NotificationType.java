@@ -12,5 +12,6 @@ public enum NotificationType {
     MEMBER_REMOVED,
     TASK_ASSIGNED,
     MEETING_STARTED,
+    MEETING_SCHEDULED,
     OWNERSHIP_TRANSFERRED
 }

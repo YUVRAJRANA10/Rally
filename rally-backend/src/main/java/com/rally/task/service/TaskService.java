@@ -1,5 +1,6 @@
 package com.rally.task.service;
 
+import com.rally.integration.service.DiscordWebhookService;
 import com.rally.membership.service.MembershipService;
 import com.rally.membership.service.RallyAuthorizationService;
 import com.rally.notification.domain.NotificationType;
@@ -7,6 +8,7 @@ import com.rally.notification.service.NotificationService;
 import com.rally.profile.service.ProfileService;
 import com.rally.rally.service.RallyQueryService;
 import com.rally.shared.exception.BadRequestException;
+import com.rally.shared.exception.ConflictException;
 import com.rally.shared.exception.ForbiddenException;
 import com.rally.shared.exception.NotFoundException;
 import com.rally.task.domain.Task;
@@ -22,8 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -39,6 +44,7 @@ public class TaskService {
     private final NotificationService notificationService;
     private final ActivityService activityService;
     private final RallyQueryService rallyQueryService;
+    private final DiscordWebhookService discordWebhookService;
 
     public TaskService(
             TaskRepository taskRepository,
@@ -47,7 +53,8 @@ public class TaskService {
             ProfileService profileService,
             NotificationService notificationService,
             ActivityService activityService,
-            RallyQueryService rallyQueryService) {
+            RallyQueryService rallyQueryService,
+            DiscordWebhookService discordWebhookService) {
         this.taskRepository = taskRepository;
         this.membershipService = membershipService;
         this.rallyAuthorizationService = rallyAuthorizationService;
@@ -55,6 +62,7 @@ public class TaskService {
         this.notificationService = notificationService;
         this.activityService = activityService;
         this.rallyQueryService = rallyQueryService;
+        this.discordWebhookService = discordWebhookService;
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +103,7 @@ public class TaskService {
 
         String title = request.title().trim();
         String description = normalizeOptional(request.description());
-        Task saved = taskRepository.saveAndFlush(new Task(
+        Task task = new Task(
                 rallyId,
                 title,
                 description,
@@ -103,7 +111,9 @@ public class TaskService {
                 request.assigneeId(),
                 creatorId,
                 request.dueDate()
-        ));
+        );
+        applyGitHubMetadataIfPresent(rallyId, task, request);
+        Task saved = taskRepository.saveAndFlush(task);
 
         String actorName = profileService.getDisplayName(creatorId);
         activityService.recordEvent(
@@ -114,7 +124,7 @@ public class TaskService {
                 Map.of("taskId", saved.getId().toString(), "title", saved.getTitle())
         );
 
-        notifyAssigneeIfNeeded(rallyId, saved.getId(), saved.getTitle(), creatorId, saved.getAssigneeId());
+        notifyAssigneeIfNeeded(saved, creatorId);
         return toResponse(saved);
     }
 
@@ -135,7 +145,7 @@ public class TaskService {
         Task saved = taskRepository.saveAndFlush(task);
 
         if (!Objects.equals(previousAssignee, saved.getAssigneeId())) {
-            notifyAssigneeIfNeeded(rallyId, saved.getId(), saved.getTitle(), updaterId, saved.getAssigneeId());
+            notifyAssigneeIfNeeded(saved, updaterId);
         }
         return toResponse(saved);
     }
@@ -184,17 +194,105 @@ public class TaskService {
         }
     }
 
-    private void notifyAssigneeIfNeeded(UUID rallyId, UUID taskId, String taskTitle, UUID actorId, UUID assigneeId) {
-        if (assigneeId != null && !assigneeId.equals(actorId)) {
+    private void applyGitHubMetadataIfPresent(UUID rallyId, Task task, CreateTaskRequest request) {
+        Integer issueNumber = request.githubIssueNumber();
+        Integer prNumber = request.githubPrNumber();
+        String rawRepo = normalizeOptional(request.githubRepo());
+        String rawUrl = normalizeOptional(request.githubUrl());
+        String rawState = normalizeOptional(request.githubState());
+
+        if (issueNumber == null && prNumber == null && rawRepo == null && rawUrl == null) {
+            return;
+        }
+        if (issueNumber != null && prNumber != null) {
+            throw new BadRequestException("A task can link to either a GitHub issue or a pull request, not both");
+        }
+
+        String repoSlug = rawRepo;
+        if (repoSlug != null && repoSlug.toLowerCase(Locale.ROOT).startsWith("https://github.com/")) {
+            repoSlug = repoSlug.substring("https://github.com/".length()).replaceAll("/+$", "");
+        }
+        if (repoSlug == null && (issueNumber != null || prNumber != null)) {
+            repoSlug = rallyQueryService.getGithubRepoSlug(rallyId);
+        }
+
+        if (repoSlug != null && issueNumber != null) {
+            taskRepository.findByRallyIdAndGithubRepoIgnoreCaseAndGithubIssueNumber(rallyId, repoSlug, issueNumber)
+                    .ifPresent(existing -> {
+                        throw new ConflictException(
+                                "GitHub issue #" + issueNumber + " is already linked to task \"" + existing.getTitle() + "\"");
+                    });
+        }
+        if (repoSlug != null && prNumber != null) {
+            taskRepository.findByRallyIdAndGithubRepoIgnoreCaseAndGithubPrNumber(rallyId, repoSlug, prNumber)
+                    .ifPresent(existing -> {
+                        throw new ConflictException(
+                                "GitHub PR #" + prNumber + " is already linked to task \"" + existing.getTitle() + "\"");
+                    });
+        }
+
+        String normalizedUrl = normalizeHttpUrl(rawUrl);
+        if (normalizedUrl == null && repoSlug != null) {
+            if (issueNumber != null) {
+                normalizedUrl = "https://github.com/" + repoSlug + "/issues/" + issueNumber;
+            } else if (prNumber != null) {
+                normalizedUrl = "https://github.com/" + repoSlug + "/pull/" + prNumber;
+            }
+        }
+
+        String normalizedState = rawState != null
+                ? rawState.toLowerCase(Locale.ROOT)
+                : ((issueNumber != null || prNumber != null) ? "open" : null);
+
+        task.attachGitHubLink(repoSlug, issueNumber, prNumber, normalizedUrl, normalizedState);
+    }
+
+    private String normalizeHttpUrl(String rawUrl) {
+        if (!StringUtils.hasText(rawUrl)) {
+            return null;
+        }
+        String trimmed = rawUrl.trim();
+        try {
+            URI uri = new URI(trimmed);
+            String scheme = uri.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+                throw new BadRequestException("GitHub link URL must start with http:// or https://");
+            }
+            if (!StringUtils.hasText(uri.getHost())) {
+                throw new BadRequestException("Invalid GitHub link URL");
+            }
+            return trimmed;
+        } catch (URISyntaxException ex) {
+            throw new BadRequestException("Invalid GitHub link URL");
+        }
+    }
+
+    private void notifyAssigneeIfNeeded(Task saved, UUID actorId) {
+        UUID assigneeId = saved.getAssigneeId();
+        if (assigneeId == null) {
+            return;
+        }
+        if (!assigneeId.equals(actorId)) {
             notificationService.createNotification(
                     assigneeId,
-                    rallyId,
+                    saved.getRallyId(),
                     NotificationType.TASK_ASSIGNED,
-                    "Assigned to task: " + taskTitle,
+                    "Assigned to task: " + saved.getTitle(),
                     "You were assigned a task in your rally workspace.",
-                    Map.of("taskId", taskId.toString(), "assignedBy", actorId.toString())
+                    Map.of("taskId", saved.getId().toString(), "assignedBy", actorId.toString())
             );
         }
+        String assigneeName = profileService.getDisplayName(assigneeId);
+        String rallyTitle = rallyQueryService.getRallyTitlesByIds(Set.of(saved.getRallyId()))
+                .getOrDefault(saved.getRallyId(), "Rally Workspace");
+        discordWebhookService.notifyTaskAssigned(
+                saved.getRallyId(),
+                rallyTitle,
+                saved.getTitle(),
+                saved.getPriority().name(),
+                assigneeName,
+                saved.getGithubUrl()
+        );
     }
 
     private String normalizeOptional(String value) {
@@ -238,6 +336,11 @@ public class TaskService {
                             creator != null ? creator.username() : null,
                             creator != null ? creator.avatarUrl() : null,
                             t.getDueDate(),
+                            t.getGithubRepo(),
+                            t.getGithubIssueNumber(),
+                            t.getGithubPrNumber(),
+                            t.getGithubUrl(),
+                            t.getGithubState(),
                             t.getCreatedAt(),
                             t.getUpdatedAt()
                     );

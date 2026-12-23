@@ -24,4 +24,16 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
             UUID assigneeId);
 
     long countByRallyIdAndStatus(UUID rallyId, TaskStatus status);
+
+    Optional<Task> findByRallyIdAndGithubRepoIgnoreCaseAndGithubIssueNumber(
+            UUID rallyId,
+            String githubRepo,
+            Integer githubIssueNumber);
+
+    Optional<Task> findByRallyIdAndGithubRepoIgnoreCaseAndGithubPrNumber(
+            UUID rallyId,
+            String githubRepo,
+            Integer githubPrNumber);
+
+    List<Task> findAllByRallyIdAndGithubRepoIgnoreCase(UUID rallyId, String githubRepo);
 }
