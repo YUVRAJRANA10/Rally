@@ -7,6 +7,7 @@ import type { ProfileResponse } from '../api/types';
 import * as AuthModule from '../auth/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { RallyForm } from '../components/RallyForm';
+import { PublicLayout } from '../layouts/PublicLayout';
 import { BuilderProfilePage } from '../pages/BuilderProfilePage';
 import { LandingPage } from '../pages/LandingPage';
 import { ProfilePage } from '../pages/ProfilePage';
@@ -281,5 +282,40 @@ describe('ThemePullLamp dark mode toggle, Profile depth, Hidden Cloudinary URLs,
     ).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Discord' })).toBeInTheDocument();
+  });
+
+  it('renders artistic maker attribution and feedback links in PublicLayout footer without forbidden copy', () => {
+    vi.spyOn(AuthModule, 'useAuth').mockReturnValue(
+      makeAuthValue({ isAuthenticated: false, user: null })
+    );
+
+    const { container } = render(
+      <QueryClientProvider client={makeQueryClient()}>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/']}>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route index element={<LandingPage />} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText(/Crafted with care by/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Yuvraj Singh' })).toHaveAttribute(
+      'href',
+      'https://github.com/YUVRAJRANA10'
+    );
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/YUVRAJRANA10'
+    );
+    expect(screen.getByRole('link', { name: 'Send Feedback' })).toHaveAttribute(
+      'href',
+      'mailto:yuvraj.r0810@gmail.com?subject=Rally%20Feedback'
+    );
+    expect(container.textContent).not.toMatch(/\bindependently\b/i);
   });
 });
