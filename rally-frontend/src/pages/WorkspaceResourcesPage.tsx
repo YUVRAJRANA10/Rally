@@ -404,7 +404,7 @@ export function WorkspaceResourcesPage() {
             <p className="field-hint" style={{ marginTop: 4 }}>
               {isReadOnly
                 ? `This Rally is ${rally.status.toLowerCase()}. New resources cannot be added.`
-                : 'Share a project web link or upload a private workspace file for download by team members.'}
+                : 'Share a project link or upload a file for your team.'}
             </p>
           </div>
 
@@ -425,7 +425,7 @@ export function WorkspaceResourcesPage() {
           {!isReadOnly && mediaUploadConfigured && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                <span className="field-hint">Upload private file:</span>
+                <span className="field-hint">Upload file:</span>
                 <ResourceFileUploadButton
                   rallyId={rally.id}
                   label="Upload File or Image"
@@ -437,7 +437,7 @@ export function WorkspaceResourcesPage() {
                     }
                     setUploadError(null);
                     setUploadedFileNote(
-                      `Uploaded "${uploaded.fileName}" privately. Click Save Private File below to share it cleanly for member download only.`
+                      `Uploaded "${uploaded.fileName}". Click Save Private File below to share it with your team.`
                     );
                     setFormErrors((prev) => ({ ...prev, url: undefined }));
                   }}
@@ -448,7 +448,7 @@ export function WorkspaceResourcesPage() {
                 />
               </div>
               <span className="field-hint" style={{ fontSize: 12 }}>
-                PDF, Word, Slides, Excel, TXT/MD/CSV/JSON, ZIP, or images (max 5 MB, members-only download).
+                PDF, Word, Slides, Excel, TXT/MD/CSV/JSON, ZIP, or images (max 5 MB).
               </span>
             </div>
           )}

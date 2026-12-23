@@ -5,7 +5,7 @@
       "/assets/*",
       "/brand/*",
       "/images/*",
-      "/*.{css,js,png,jpg,jpeg,gif,webp,svg,ico,json,txt,woff2}"
+      "/*.{css,js,png,jpg,jpeg,gif,webp,svg,ico,json,txt,xml,woff2}"
     ]
   },
   "globalHeaders": {
@@ -15,6 +15,7 @@
   },
   "mimeTypes": {
     ".json": "application/json",
-    ".svg": "image/svg+xml"
+    ".svg": "image/svg+xml",
+    ".xml": "application/xml"
   }
 }

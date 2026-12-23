@@ -1053,7 +1053,7 @@ export function ProfilePage() {
                       </strong>
                       <span className="field-hint">
                         {avatarIsCloudinary
-                          ? 'Hosted securely — storage link stays hidden.'
+                          ? 'Photo ready across your profile and team cards.'
                           : 'JPG, PNG, WebP, or GIF shown across cards & workspaces.'}
                       </span>
                     </div>
@@ -1116,7 +1116,7 @@ export function ProfilePage() {
               ) : (
                 <span id="profile-avatar-url-hint" className="field-hint">
                   {mediaUploadConfigured
-                    ? 'Upload a photo above or expand "Use external image link", then click Save Profile.'
+                    ? 'Upload a photo or paste an image link, then click Save Profile.'
                     : 'Optional image link (JPG, PNG, WebP, or GIF).'}
                 </span>
               )}

@@ -57,7 +57,7 @@ const DECK_STAGES: DeckStage[] = [
     summary:
       'Link a repository once in Project Details. Browse recent commits, open pull requests, and create linked workspace tasks straight from GitHub issues with automatic status visibility.',
     windowLabel: 'Workspace · GitHub Sync',
-    statusChip: 'Tier 1 Live Sync',
+    statusChip: 'Live Issue Sync',
     highlights: [
       'One-click import of GitHub issues as Rally tasks',
       'Live commit & PR feed inside the workspace dock',
@@ -93,7 +93,7 @@ const DECK_STAGES: DeckStage[] = [
     summary:
       'Drop in a Discord webhook URL once—no heavy bot permissions required. Choose exactly which Rally events post crisp rich embeds to your team channel.',
     windowLabel: 'Workspace · Discord Integration',
-    statusChip: 'Zero-Bot Setup',
+    statusChip: 'Instant Webhook',
     highlights: [
       'Event toggles for calls, tasks, invites, and open roles',
       'Live embed preview before saving your webhook',
@@ -106,12 +106,12 @@ const DECK_STAGES: DeckStage[] = [
     id: 'collaboration',
     eyebrow: 'Team Flow',
     title: 'Resources, Chat & Deep Profiles',
-    shortDesc: 'Protected file downloads, real-time chat, and weekday schedule profiles.',
+    shortDesc: 'Shared team files, real-time chat, and weekday schedule profiles.',
     headline: 'Built for late-night builds from file handoffs to scheduling',
     summary:
-      'Share Figma/Notion links or upload downloadable docs safely without exposing storage links, chat live with unread badges, and match teammates by GitHub, LinkedIn, and weekday availability.',
+      'Share Figma or Notion links and downloadable team files, chat live with unread badges, and match teammates by GitHub, LinkedIn, and weekday availability.',
     windowLabel: 'Workspace & Profiles · Continuity',
-    statusChip: 'Protected Files',
+    statusChip: 'Team Files',
     highlights: [
       'Clean file uploads with secure direct-download controls',
       'Weekday availability badges + LinkedIn & GitHub profiles',
@@ -155,7 +155,7 @@ export function HomeFeatureDeck() {
               Every Rally workflow, working together
             </h2>
             <p className="section-sub">
-              Explore the complete toolkit — from AI-free kickoff blueprints and invite links to
+              Explore the complete toolkit — from kickoff blueprints and invite links to
               GitHub task imports, Discord embeds, scheduled `.ics` calls, and deep builder profiles.
             </p>
           </div>
@@ -251,7 +251,7 @@ export function HomeFeatureDeck() {
                   <div className="home-mock-row">
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <FolderGit2 size={15} color="var(--brand-evergreen)" aria-hidden="true" />
-                      <strong>#42 · OAuth session refresh fallback</strong>
+                      <strong>#42 · Improve mobile sidebar navigation</strong>
                     </span>
                     <span className="chip chip-evergreen">Linked to Task</span>
                   </div>
@@ -305,9 +305,9 @@ export function HomeFeatureDeck() {
                   <div className="home-mock-row">
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <Download size={15} color="var(--brand-evergreen)" aria-hidden="true" />
-                      <strong>architecture-v2.pdf · Direct Download</strong>
+                      <strong>architecture-v2.pdf · Team Spec</strong>
                     </span>
-                    <span className="chip chip-evergreen">Protected</span>
+                    <span className="chip chip-evergreen">Downloadable</span>
                   </div>
                   <div className="home-mock-row">
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>

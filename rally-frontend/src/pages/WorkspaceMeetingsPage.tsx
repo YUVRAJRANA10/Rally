@@ -868,7 +868,7 @@ export function WorkspaceMeetingsPage() {
             </label>
             {emailDeliveryConfigured === false && (
               <span className="field-hint" style={{ fontSize: 12.5 }}>
-                In-app and Discord alerts will be delivered; email invites apply once mail delivery is active.
+                Teammates receive instant in-app and Discord alerts for scheduled meetings.
               </span>
             )}
 

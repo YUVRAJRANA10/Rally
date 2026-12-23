@@ -124,7 +124,7 @@ const WORKSPACE_MODULES: WorkspaceModuleItem[] = [
     name: 'Resources',
     roleTag: 'SPECS & FILES',
     summary:
-      'Organize Figma prototypes, docs, and protected downloadable files with direct download controls and clean handoffs.',
+      'Organize Figma prototypes, engineering specs, and downloadable project files in one calm place.',
     icon: <FolderKanban size={18} />,
   },
   {
